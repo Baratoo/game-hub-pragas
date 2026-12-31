@@ -101,3 +101,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** atualização real da 0.1.0 para a 0.2.0 sem conectar de novo; sessões preservadas e dados novos iguais no computador e no site; reabrir o coletor não reenviou nada. Processamento de até 5 ms por chamada.
 - **Segundo computador:** coletor conectado e sessões recebidas. Falta a confirmação do segundo colaborador de que o README bastou (GH-046).
 - **Próximo passo:** o segundo colaborador atualizar para a 0.2.0; integração com a API da Steam (GH-037).
+
+## 31/12/2026: Coletor no segundo computador e sessões curtas
+
+- **Feito:** coletor 0.1.0 instalado e conectado no segundo computador (GH-046). O mínimo de uma sessão caiu de 1 minuto para 10 segundos, a pedido de um dos responsáveis (GH-053).
+- **Validações:** 172 sessões do histórico marcadas como enviadas no segundo computador; 30 testes do coletor, incluindo os limites de 9 e 10 segundos.
+- **Não comprovado:** sessão ao vivo no segundo computador e sessão curta no site. A regra nova só vale depois de publicar e instalar outra versão do coletor.
+- **Próximo passo:** publicar a versão nova do coletor.
