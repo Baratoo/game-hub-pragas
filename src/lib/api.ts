@@ -1,6 +1,13 @@
 // Conversa com a API do Worker. Os formatos espelham worker/index.ts.
 
-export type Device = { id: number; name: string; createdAt: number; lastSeenAt: number | null };
+export type Device = {
+  id: number;
+  name: string;
+  createdAt: number;
+  lastSeenAt: number | null;
+  /** Versão do coletor. null antes da 0.4.0, que não a informava. */
+  version: string | null;
+};
 
 export type Me = {
   name: string | null;

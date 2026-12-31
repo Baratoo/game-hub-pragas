@@ -37,7 +37,21 @@ const FAMILY = {
   ],
 };
 
-async function open(page: Page, path: string, family: object | null = FAMILY, status = 200) {
+const pc = (version: string | null) => ({
+  id: 1,
+  name: "PC",
+  createdAt: 1,
+  lastSeenAt: now,
+  version,
+});
+
+async function open(
+  page: Page,
+  path: string,
+  family: object | null = FAMILY,
+  status = 200,
+  devices: object[] = [],
+) {
   await page.route("https://*.steamstatic.com/**", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
@@ -45,7 +59,7 @@ async function open(page: Page, path: string, family: object | null = FAMILY, st
     }),
   );
   await page.route("**/api/me", (route) =>
-    route.fulfill({ json: { name: "Ana", steamId: "1", summary: {}, devices: [] } }),
+    route.fulfill({ json: { name: "Ana", steamId: "1", summary: {}, devices } }),
   );
   await page.route("**/api/sessions*", (route) =>
     route.fulfill({ json: { items: [], next: null } }),
@@ -108,12 +122,26 @@ test("os jogos da família entram na Biblioteca e têm página", async ({ page }
 });
 
 test("sem família, ensina a conectar; com leitura parada, avisa", async ({ page }) => {
-  await open(page, "/familia", null);
+  await open(page, "/familia", null, 200, [pc("0.4.0")]);
   await expect(page.getByRole("heading", { name: "Falta conectar a família" })).toBeVisible();
+  await expect(page.getByText(/precisa do coletor/)).toHaveCount(0);
   await page.unrouteAll({ behavior: "ignoreErrors" });
   const old = { ...FAMILY, family: { ...FAMILY.family, observedAt: now - 10 * 86400 } };
   await open(page, "/familia", old);
   await expect(page.getByText(/Abra o coletor no computador/)).toBeVisible();
+});
+
+test("diz qual versão do coletor a tela precisa", async ({ page }) => {
+  await open(page, "/familia", null, 200, [pc(null)]);
+  await expect(page.getByText("Seu coletor precisa ser atualizado")).toBeVisible();
+  await expect(page.getByText(/precisa do coletor 0\.3\.0 ou mais novo/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Baixar o coletor para Windows" })).toBeVisible();
+  await page.goto("/computadores");
+  await expect(page.getByText(/Versão antiga do coletor/)).toBeVisible();
+
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await open(page, "/familia", null, 200, []);
+  await expect(page.getByText("Falta instalar o coletor")).toBeVisible();
 });
 
 test("falha da família não impede a Biblioteca", async ({ page }) => {

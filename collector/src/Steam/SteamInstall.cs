@@ -32,6 +32,10 @@ public sealed class SteamInstall(string root)
         return value is int id && id != 0 ? unchecked((uint)id) : null;
     }
 
+    /// <summary>Há um jogo da Steam aberto agora?</summary>
+    public static bool IsPlaying() =>
+        Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "RunningAppID", null) is int id && id != 0;
+
     /// <summary>Nomes dos jogos instalados, em todas as bibliotecas.</summary>
     public Dictionary<uint, string> InstalledNames()
     {

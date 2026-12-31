@@ -70,6 +70,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-071 | Loja: cálculo da recomendação pessoal           | P1         | Em revisão | GH-070                 |
 | GH-072 | Loja: página                                    | P1         | Em revisão | GH-071                 |
 | GH-073 | Loja: banners e descobertas                     | P1         | Em revisão | GH-072                 |
+| GH-074 | Coletor que se atualiza sozinho                 | P1         | Em revisão | GH-067                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -685,6 +686,19 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-072
 - [x] Banners escolhidos sozinhos, cada um com o motivo real
 - [x] Espaço para jogos fora dos gêneros principais
 - [ ] Site publicado e conferido com conta real
+
+### GH-074: Coletor que se atualiza sozinho
+
+Pedido de um dos responsáveis: não instalar cada versão à mão, e cada tela dizer de qual versão precisa (D-033).
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-067
+
+- [x] Procura de hora em hora, baixa do GitHub do projeto e confere conteúdo e versão antes de trocar
+- [x] Não baixa nem troca durante um jogo; falha não interrompe a coleta nem repete o download no mesmo dia
+- [x] "Procurar atualização" no menu do ícone
+- [x] Versão de cada computador na página Computadores; tela que depende do coletor diz a versão mínima
+- [ ] Migration `0009` aplicada, site publicado e coletor 0.4.0 lançado, com autorização
+- [ ] Troca automática vista de ponta a ponta, na primeira versão depois da 0.4.0
 
 ## Fase 3: Biblioteca pessoal
 

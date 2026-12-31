@@ -81,6 +81,6 @@ export async function syncSessions(request: Request, env: Env) {
   }
   const time = now();
   const sessions = body.sessions.map((item) => parseSession(item, time));
-  const changed = await db.saveSessions(env.DB, device.id, device.deviceId, sessions, time);
+  const changed = await db.saveSessions(env.DB, device, sessions, time);
   return json({ received: sessions.length, changed });
 }

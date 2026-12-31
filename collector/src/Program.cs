@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using GameHub.Collector;
 using GameHub.Collector.App;
@@ -26,6 +27,8 @@ internal static class Program
         catch (Exception error)
         {
             Log.Write($"Falha ao abrir: {error}");
+            // Atualização sozinha não interrompe ninguém: a versão antiga já voltou a rodar.
+            if (args.Contains("--atualizar")) return;
             MessageBox.Show("O coletor não conseguiu abrir. Os detalhes estão em:\n" + Log.File, "Game Hub Pragas");
         }
     }
@@ -36,14 +39,17 @@ internal static class Program
         if (instance is null) return;
         var site = SiteAddress();
         using var store = Store.Open(Path.Combine(Installer.DataFolder, "coletor.db"));
-        using var http = ApiClient.CreateHttp(site);
-        var api = new ApiClient(http);
+        using var http = ApiClient.CreateHttp(site, Installer.Version);
+        var api = new ApiClient(http, Installer.Version);
         using var steamHttp = SteamSession.CreateHttp();
         var steam = new SteamSession(steamHttp);
         var family = new FamilySync(store, steam, new FamilyClient(steamHttp), TimeProvider.System);
         var engine = new Engine(store, api, SteamInstall.Find, SteamInstall.ActiveAccount, TimeProvider.System, family);
+        using var updateHttp = Updater.CreateHttp();
+        var updater = new Updater(updateHttp, Version.Parse(Installer.Version), Path.Combine(Installer.DataFolder, "atualizacao"),
+            TimeProvider.System, file => FileVersionInfo.GetVersionInfo(file).ProductVersion);
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-        using var tray = new Tray(engine, api, steam, site);
+        using var tray = new Tray(engine, api, steam, updater, site);
         instance.OnCloseRequested(tray.RequestQuit);
         Application.Run(tray);
     }

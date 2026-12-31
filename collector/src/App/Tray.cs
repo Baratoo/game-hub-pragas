@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using GameHub.Collector.Family;
+using GameHub.Collector.Steam;
 using GameHub.Collector.Sync;
 
 namespace GameHub.Collector.App;
@@ -7,6 +8,7 @@ namespace GameHub.Collector.App;
 /// <summary>Ícone perto do relógio: mostra a situação e as poucas ações disponíveis.</summary>
 public sealed class Tray : ApplicationContext
 {
+    private static readonly TimeSpan UpdateInterval = TimeSpan.FromHours(1);
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _status = new() { Enabled = false };
     private readonly ToolStripMenuItem _unidentified = new() { Enabled = false, Visible = false };
@@ -19,6 +21,8 @@ public sealed class Tray : ApplicationContext
     private readonly Engine _engine;
     private readonly ApiClient _api;
     private readonly SteamSession _steam;
+    private readonly Updater _updater;
+    private readonly ToolStripMenuItem _update = new("Procurar atualização");
     private readonly string _site;
     private readonly CancellationTokenSource _stop = new();
     private readonly Task _loop;
@@ -27,11 +31,12 @@ public sealed class Tray : ApplicationContext
     private bool _familyWarned;
     private QrWindow? _qr;
 
-    public Tray(Engine engine, ApiClient api, SteamSession steam, string site)
+    public Tray(Engine engine, ApiClient api, SteamSession steam, Updater updater, string site)
     {
-        (_engine, _api, _steam, _site) = (engine, api, steam, site);
+        (_engine, _api, _steam, _updater, _site) = (engine, api, steam, updater, site);
         _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         _connect.Click += async (_, _) => await Connect();
+        _update.Click += async (_, _) => await Update(asked: true);
         _family.Click += async (_, _) => await ToggleFamily();
 
         var startup = new ToolStripMenuItem("Iniciar com o Windows") { Checked = Installer.StartsWithWindows };
@@ -41,7 +46,7 @@ public sealed class Tray : ApplicationContext
         menu.Items.AddRange([_status, _problem, _pending, _lastSync, _unidentified, new ToolStripSeparator(),
             new ToolStripMenuItem("Abrir o site", null, (_, _) => OpenBrowser(_site)), _connect, _family, startup,
             new ToolStripSeparator(),
-            new ToolStripMenuItem($"Versão {Application.ProductVersion.Split('+')[0]}") { Enabled = false }, new ToolStripMenuItem("Sair", null, (_, _) => Quit())]);
+            new ToolStripMenuItem($"Versão {Installer.Version}") { Enabled = false }, _update, new ToolStripMenuItem("Sair", null, (_, _) => Quit())]);
         _icon = new NotifyIcon
         {
             Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
@@ -58,6 +63,75 @@ public sealed class Tray : ApplicationContext
         Render();
         _engine.Changed += () => _ui.Post(_ => Render(), null);
         _loop = Task.Run(() => _engine.Run(_stop.Token));
+        if (_updater.Finish()) Notify($"Coletor atualizado para a versão {Installer.Version}.");
+        // Fora da instalação, como nos testes, o programa não se troca.
+        _update.Visible = Installer.IsInstalled;
+        if (Installer.IsInstalled) _ = KeepUpdated();
+    }
+
+    private async Task KeepUpdated()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromMinutes(2), _stop.Token);
+            while (true)
+            {
+                await UntilFree();
+                await Update(asked: false);
+                await Task.Delay(UpdateInterval, _stop.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Programa fechando.
+        }
+    }
+
+    /// <summary>Procura, baixa e troca o programa. Sozinho, espera a pessoa parar de jogar.</summary>
+    private async Task Update(bool asked)
+    {
+        if (!_update.Enabled) return;
+        _update.Enabled = false;
+        try
+        {
+            if (await _updater.Find(asked, _stop.Token) is not { } release)
+            {
+                if (asked) Notify($"Você já tem a versão mais nova, a {Installer.Version}.");
+                return;
+            }
+            _update.Text = $"Baixando a versão {release.Version}…";
+            if (asked) Notify($"Baixando a versão {release.Version}. O coletor vai se trocar sozinho.");
+            var file = await Task.Run(() => _updater.Download(release, _stop.Token), _stop.Token);
+            _update.Text = $"Versão {release.Version} pronta: troca ao fechar o jogo";
+            await UntilFree();
+            _updater.MarkTried(release);
+            // O arquivo novo pede para este fechar, ocupa o lugar dele e abre de novo.
+            Process.Start(new ProcessStartInfo(file, "--atualizar") { UseShellExecute = true })?.Dispose();
+            Log.Write($"Atualizando para a versão {release.Version}");
+            // Se em um minuto este ainda estiver aberto, a troca não aconteceu: o menu volta ao normal.
+            await Task.Delay(TimeSpan.FromMinutes(1), _stop.Token);
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+        {
+            // Programa fechando, inclusive para ser trocado.
+        }
+        catch (Exception error)
+        {
+            Log.Write($"Falha ao atualizar: {(error is InvalidDataException ? error.Message : error.GetType().Name)}");
+            if (asked) Notify("Não foi possível atualizar agora. O coletor continua funcionando e tenta de novo depois.");
+        }
+        finally
+        {
+            _update.Text = "Procurar atualização";
+            _update.Enabled = true;
+        }
+    }
+
+    /// <summary>Não baixa nem fecha durante um jogo, nem com uma conexão em andamento.</summary>
+    private async Task UntilFree()
+    {
+        while (SteamInstall.IsPlaying() || _qr is not null || _pairing is not null)
+            await Task.Delay(TimeSpan.FromMinutes(1), _stop.Token);
     }
 
     private void Render()

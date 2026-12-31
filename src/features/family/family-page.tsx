@@ -10,12 +10,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAccount } from "@/features/account/account";
+import { CollectorNotice } from "@/features/account/collector-notice";
 import { Fact } from "@/features/games/fact";
 import { SELECT_CLASS } from "@/features/games/game-card";
 import { formatDate, formatHours } from "@/features/history/format";
 import { LoadError, SignedOut } from "@/features/history/messages";
 import { Page, Section } from "@/features/shell/page";
-import { DOWNLOAD, playUrl } from "@/lib/links";
+import { collectorState } from "@/lib/collector";
+import { playUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import { type FamilyResponse, type Member, useFamily } from "./data";
@@ -49,26 +52,25 @@ const plural = (count: number, one: string, many: string) =>
 
 /** Como conectar. O QR Code só existe no coletor: o site nunca vê a sessão da Steam. */
 function HowToConnect() {
+  const ready = collectorState(useAccount().me.devices, "family") === "ready";
   return (
     <Section id="conectar" title="Falta conectar a família">
+      <CollectorNotice need="family" />
       <div className="flex max-w-prose flex-col gap-4 text-muted-foreground">
         <p>
           Se alguém da sua família Steam já conectou, os jogos aparecem aqui sozinhos. Senão, basta
           uma pessoa fazer isto uma vez:
         </p>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-foreground">
-          <li>Instale a versão mais nova do coletor, por cima da atual.</li>
+          {!ready && <li>Instale ou atualize o coletor, como no aviso acima.</li>}
           <li>
-            Clique com o botão direito no ícone dele, perto do relógio, e escolha “Conectar a
+            Clique com o botão direito no ícone do coletor, perto do relógio, e escolha “Conectar a
             Família Steam”.
           </li>
           <li>No celular, abra o aplicativo da Steam, toque no escudo e leia o QR Code.</li>
         </ol>
         <p>A sessão fica só no seu computador. Este site recebe apenas a lista de jogos.</p>
       </div>
-      <a className={buttonVariants({ size: "lg", className: "self-start" })} href={DOWNLOAD}>
-        Baixar o coletor para Windows
-      </a>
     </Section>
   );
 }

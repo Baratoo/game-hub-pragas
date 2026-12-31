@@ -16,6 +16,8 @@ public static class Installer
     private static string ProgramFolder => Path.Combine(LocalAppData, "Programs", "GameHubPragas");
     private static string ProgramFile => Path.Combine(ProgramFolder, Name + ".exe");
 
+    public static string Version => Application.ProductVersion.Split('+')[0];
+
     public static bool IsInstalled =>
         string.Equals(Environment.ProcessPath, ProgramFile, StringComparison.OrdinalIgnoreCase);
 
@@ -54,7 +56,7 @@ public static class Installer
         {
             key.SetValue("DisplayName", Title);
             key.SetValue("DisplayIcon", ProgramFile);
-            key.SetValue("DisplayVersion", Application.ProductVersion.Split('+')[0]);
+            key.SetValue("DisplayVersion", Version);
             key.SetValue("Publisher", "Game Hub Pragas");
             key.SetValue("UninstallString", $"\"{ProgramFile}\" --desinstalar");
             key.SetValue("NoModify", 1);

@@ -210,3 +210,14 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Sem dados suficientes** (menos de três jogos com uma hora, favoritos ou "Quero jogar"), só há destaques gerais, com esse nome.
 - **Ficam de fora** os jogos da biblioteca, os removidos, os que a família já compartilha e outras edições do mesmo jogo, comparadas pelo nome.
 - **Todo motivo mostrado é verificável:** cita um jogo da própria pessoa e o que se sabe dele.
+
+## D-033: O coletor se atualiza sozinho pelas versões do GitHub
+
+31/12/2026 · Pedida por um dos responsáveis.
+
+- **Fonte única:** a última versão publicada em `Baratoo/game-hub-pragas`, por HTTPS. O programa só aceita arquivo desse endereço, com o tamanho e o SHA-256 informados pelo GitHub e a versão igual à da etiqueta. Nunca volta para uma versão menor.
+- **Limite dessa conferência:** ela garante que o arquivo é o publicado, não quem publicou. Quem invadir uma conta com acesso ao repositório pode lançar um programa malicioso. Assinar o arquivo reduziria o risco, mas certificado é pago e uma chave própria precisaria ficar nos dois computadores. A proteção é a verificação em duas etapas no GitHub.
+- **Lançar passa a ser instalar.** Cada versão do coletor continua exigindo autorização.
+- **Reaproveita o instalador:** o arquivo baixado fecha o antigo e ocupa o lugar dele, com o mesmo código de quem abre à mão. Se a troca falhar, o antigo volta a rodar.
+- **Versão mínima por tela**, em `src/lib/collector.ts`. O coletor informa a versão no cabeçalho de cada envio; sem essa informação, é tratado como antigo.
+- **Sem biblioteca nova.**

@@ -145,7 +145,7 @@ export async function syncLocal(request: Request, env: Env, ctx: ExecutionContex
 
   const time = now();
   const parse = parser(time);
-  const owner = { userId: device.id, deviceId: device.deviceId };
+  const owner = { userId: device.id, deviceId: device.deviceId, version: device.version };
   let save: () => Promise<void>;
   if (part === "installed") {
     const list = items.map(parse.installed);

@@ -27,15 +27,18 @@ public sealed record DeviceCredentials(string Token, string SteamId);
 /// <summary>Rejected: o site entendeu e não aceitou; repetir igual não adianta. Unsupported: o site ainda não tem essa rota.</summary>
 public enum SyncResult { Ok, Retry, Disconnected, Rejected, Unsupported }
 
-public sealed class ApiClient(HttpClient http)
+/// <param name="version">Versão deste programa, para o site saber o que ele já consegue enviar.</param>
+public sealed class ApiClient(HttpClient http, string? version = null)
 {
+    public string? Version => version;
+
     private sealed record PairingRequest(string Code, string Verifier);
     private sealed record SyncRequest(string SteamId, IReadOnlyList<SessionPayload> Sessions);
 
     private sealed record LocalRequest(string SteamId, string Computer, string Part, uint? AppId, IReadOnlyList<object> Items);
 
     /// <summary>Endereço do site. HTTPS é obrigatório; HTTP só vale para testes neste computador.</summary>
-    public static HttpClient CreateHttp(string address)
+    public static HttpClient CreateHttp(string address, string? version = null)
     {
         var uri = new Uri(address);
         if (uri.Scheme != Uri.UriSchemeHttps && !uri.IsLoopback)
@@ -46,7 +49,7 @@ public sealed class ApiClient(HttpClient http)
             BaseAddress = uri,
             Timeout = TimeSpan.FromSeconds(30),
         };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("GameHubColetor");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd(version is null ? "GameHubColetor" : $"GameHubColetor/{version}");
         return http;
     }
 

@@ -78,6 +78,28 @@ public sealed class SyncTests : IDisposable
     }
 
     [Fact]
+    public async Task Versao_nova_avisa_o_site_uma_vez_mesmo_sem_nada_a_enviar()
+    {
+        await _engine.Connect(Device, default);
+        _server.Calls.Clear();
+        var updated = new Engine(_store, new ApiClient(new HttpClient(_server) { BaseAddress = new("https://site.example") }, "9.9.9"),
+            () => _folder.Steam, () => null, _clock,
+            new FamilySync(_store, new SteamSession(new HttpClient(_server)), new FamilyClient(new HttpClient(_server)), _clock));
+
+        _server.Answer = null;
+        await updated.Tick(default);
+        Assert.Equal(Status.WaitingInternet, updated.Current.Status);
+        _server.Answer = HttpStatusCode.OK;
+        _clock.Time += TimeSpan.FromSeconds(16);
+        await updated.Tick(default);
+        await updated.Tick(default);
+        var (path, _, body) = Assert.Single(_server.Calls);
+        Assert.Equal("/api/sync/sessions", path);
+        Assert.Equal(0, body.GetProperty("sessions").GetArrayLength());
+        Assert.Equal("GameHubColetor/9.9.9", ApiClient.CreateHttp("https://site.example", "9.9.9").DefaultRequestHeaders.UserAgent.ToString());
+    }
+
+    [Fact]
     public async Task Sem_internet_guarda_espera_e_retoma()
     {
         _server.Answer = null;

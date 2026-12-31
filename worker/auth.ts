@@ -93,5 +93,8 @@ export async function requireDevice(request: Request, env: Env) {
   const device = token && (await db.findDeviceUser(env.DB, await sha256(token)));
   if (!device || !(device.invited || isAdmin(env, device.steamId)))
     throw new HttpError(401, "device_revoked");
-  return device;
+  // O coletor só informa a versão a partir da 0.4.0. Texto fora do formato vale como não informado.
+  const agent = request.headers.get("User-Agent") ?? "";
+  const version = /^GameHubColetor\/(\d{1,4}\.\d{1,4}\.\d{1,4})$/.exec(agent)?.[1] ?? null;
+  return { ...device, version };
 }

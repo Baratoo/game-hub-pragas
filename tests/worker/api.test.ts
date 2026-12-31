@@ -158,6 +158,27 @@ describe("pareamento do coletor", () => {
     expect((await api.post("/api/pairing/token", late)).status).toBe(400);
   });
 
+  it("guarda a versão que o coletor informa e ignora texto estranho", async () => {
+    const { session } = await api.login(ANA);
+    const { token } = await pairedToken(session);
+    const contact = async (agent: string) => {
+      const response = await api.call("/api/sync/sessions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          "User-Agent": agent,
+        },
+        body: JSON.stringify({ steamId: ANA, sessions: [] }),
+      });
+      expect(response.status).toBe(200);
+      return (await (await api.site(session, "/api/me")).json()).devices.at(-1).version;
+    };
+    expect(await contact("GameHubColetor/0.4.0")).toBe("0.4.0");
+    expect(await contact("GameHubColetor/<b>1.0.0</b>")).toBeNull();
+    expect(await contact("GameHubColetor")).toBeNull();
+  });
+
   it("guarda só o resumo do token e permite revogar", async () => {
     const { session } = await api.login(ANA);
     const { token } = await pairedToken(session);

@@ -28,7 +28,7 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 | ----------------------------------- | ---------------------------------------------------------------------- |
 | `users`                             | SteamID e nome público                                                 |
 | `web_sessions`                      | Resumo (hash) do acesso do navegador e validade                        |
-| `devices`                           | Computador pareado, hash do token e último contato                     |
+| `devices`                           | Computador pareado, hash do token, último contato e versão do coletor  |
 | `login_nonces`                      | Entradas já usadas, para recusar repetição                             |
 | `pairing_codes`                     | Códigos temporários de pareamento                                      |
 | `games`                             | Número, nome e endereço da capa                                        |
@@ -71,6 +71,7 @@ collector/src/Engine.cs  ciclo de 15 segundos: ler, guardar, enviar
 - **Família Steam:** opcional (D-031). Lida a cada 6 horas pela API da Steam, com nova tentativa em 30 minutos se falhar. Vai ao site quando muda e, sem mudança, uma vez por dia, para a tela saber que a leitura está em dia.
 - **O que não pôde ser lido não é enviado:** disco desconectado ou arquivo sendo gravado mantém o que se sabia, sem virar desinstalação.
 - **Falhas:** sessões e biblioteca são lidas em separado; um registro recusado pelo site não trava os outros; o banco local tem cópia diária e é recuperado sozinho se for danificado. O menu do ícone mostra problema, pendências, último envio e versão.
+- **Atualização:** de hora em hora procura a versão mais nova no GitHub do projeto. Baixa, confere tamanho, SHA-256 e versão, e abre o arquivo novo, que fecha o antigo e ocupa o lugar dele (D-033). Espera a pessoa parar de jogar.
 - **Consumo medido em 31/12/2026:** 13 MB de memória própria, 55 MB contando partes compartilhadas do Windows, e 0,17 s de processador a cada 30 segundos parado.
 
 ## Stack

@@ -90,6 +90,16 @@ dotnet publish collector/src -o collector/publish
 
 O endereço do site fica gravado no programa (`Site`, em `collector/src/GameHub.Collector.csproj`). O arquivo vai para as versões do GitHub, que o site oferece para baixar.
 
+**Lançar uma versão instala nos computadores de todos, sem clique** (D-033). Por isso:
+
+1. Peça autorização, com os testes do coletor e o CI verdes.
+2. Se o coletor envia algo novo, publique antes a migration e o site.
+3. Aumente `Version` em `collector/Directory.Build.props` e gere o arquivo a partir da `main`.
+4. Crie a versão com a etiqueta `v` mais o mesmo número (`v0.4.0`) e o arquivo `GameHubColetor.exe`. Etiqueta diferente do programa é recusada.
+5. Para desfazer, lance um número maior com o código anterior: o coletor nunca volta para uma versão menor.
+
+Quem pode criar versões no repositório pode instalar programas nos dois computadores. Mantenha a verificação em duas etapas ligada nas contas do GitHub.
+
 ## Mudar de conta da Cloudflare
 
 Feito em 31/12/2026, com menos de um minuto entre a pausa e a conferência dos dados. A cópia tem dados pessoais: guarde fora do repositório.

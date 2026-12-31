@@ -91,7 +91,9 @@ async function signedIn(page: Page) {
         name: "Ana",
         steamId: "1",
         summary: { sessions: 3, games: 3, seconds: 16_200 },
-        devices: [{ id: 7, name: "PC da sala", createdAt: start, lastSeenAt: start }],
+        devices: [
+          { id: 7, name: "PC da sala", createdAt: start, lastSeenAt: start, version: null },
+        ],
       },
     }),
   );

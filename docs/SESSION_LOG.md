@@ -345,3 +345,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisão:** D-032.
 - **Não comprovado:** processamento na Cloudflare, contas reais e celular de verdade.
 - **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
+## 31/12/2026: Coletor que se atualiza sozinho (GH-074)
+
+- **Feito:** atualização automática no coletor 0.4.0, versão de cada computador no site e versão mínima por tela.
+- **Validado de verdade:** procura, download e conferência da 0.3.0 pelo GitHub, sem instalar.
+- **Decisão:** D-033.
+- **Não comprovado:** a troca automática completa, que só pode ser vista na primeira versão depois da 0.4.0.
+- **Próximo passo:** com autorização, migration `0009`, site e coletor 0.4.0, nesta ordem.

@@ -12,6 +12,8 @@ Atualizado em 31/12/2026.
 
 **Aba Loja pronta na `main`, ainda não publicada** (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Não precisa de migration. Depois de publicar, falta medir o processamento na Cloudflare e conferir com contas reais.
 
+**Coletor que se atualiza sozinho pronto, falta publicar** (GH-074, D-033). Ordem, com autorização: migration `0009`, site e coletor 0.4.0. É a última instalação manual em cada computador.
+
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
 **Painel de filtros da Biblioteca** (GH-068, D-030) publicado em 31/12/2026, com a migration `0007` aplicada. Os jogos fora da conta de um dos responsáveis foram removidos, com a lista aprovada por ele. Conferido com a conta real: não voltam pela leitura da conta nem pelo coletor.

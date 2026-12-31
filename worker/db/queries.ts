@@ -139,11 +139,17 @@ export function findDeviceUser(db: D1Database, tokenHash: string) {
 export async function listDevices(db: D1Database, userId: number) {
   const { results } = await db
     .prepare(
-      `SELECT id, name, created_at AS createdAt, last_seen_at AS lastSeenAt
+      `SELECT id, name, created_at AS createdAt, last_seen_at AS lastSeenAt, version
        FROM devices WHERE user_id = ? ORDER BY id`,
     )
     .bind(userId)
-    .all<{ id: number; name: string; createdAt: number; lastSeenAt: number | null }>();
+    .all<{
+      id: number;
+      name: string;
+      createdAt: number;
+      lastSeenAt: number | null;
+      version: string | null;
+    }>();
   return results;
 }
 
@@ -163,11 +169,11 @@ export async function deleteDevice(db: D1Database, userId: number, deviceId: num
  */
 export async function saveSessions(
   db: D1Database,
-  userId: number,
-  deviceId: number,
+  device: { id: number; deviceId: number; version: string | null },
   sessions: SyncSession[],
   now: number,
 ) {
+  const userId = device.id;
   // Um único parâmetro JSON evita o limite de 100 parâmetros por consulta do D1.
   const rows = JSON.stringify(
     sessions.map((s) => [s.appId, s.name, s.startedAt, s.endedAt, s.source, s.endApprox ? 1 : 0]),
@@ -198,8 +204,8 @@ export async function saveSessions(
       )
       .bind(userId, rows),
     db
-      .prepare("UPDATE devices SET last_seen_at = ? WHERE id = ? AND user_id = ?")
-      .bind(now, deviceId, userId),
+      .prepare("UPDATE devices SET last_seen_at = ?, version = ? WHERE id = ? AND user_id = ?")
+      .bind(now, device.version, device.deviceId, userId),
   ]);
   return results[2]?.meta.changes ?? 0;
 }
