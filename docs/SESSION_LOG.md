@@ -136,3 +136,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** testes da API, incluindo convidado tentando administrar e corte imediato do acesso; testes no navegador; formato da resposta conferido com a Steam real.
 - **Não comprovado:** falta aplicar a migration `0003_allowed_people.sql` e publicar. **A migration vem antes do deploy:** sem a tabela, ninguém consegue entrar.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Coletor 0.2.1 no segundo computador
+
+- **Feito:** atualização da 0.1.0 para a 0.2.1 no segundo computador, sem conectar de novo.
+- **Validações:** as 211 sessões locais foram preservadas; uma sessão ao vivo de 35 segundos foi registrada e aceita pelo site. O segundo colaborador confirmou as capas que faltavam no histórico.
+- **Não comprovado:** falta o segundo colaborador confirmar que a sessão de 35 segundos aparece no site (GH-053).
+- **Próximo passo:** essa confirmação e a do README (GH-046).
