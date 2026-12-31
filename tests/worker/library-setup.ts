@@ -32,7 +32,12 @@ afterAll(async () => {
 
 export const sql = async (text: string) =>
   ((await api.worker.getEnv()) as { DB: D1Like }).DB.prepare(text).all();
-export const sync = (session = ana) => api.site(session, "/api/library/sync", "POST");
+/** Como a página: lê a biblioteca e, em outro pedido, as conquistas. */
+export const sync = async (session = ana) => {
+  const response = await api.site(session, "/api/library/sync", "POST");
+  if (response.ok) await api.site(session, "/api/library/achievements", "POST");
+  return response;
+};
 export const read = async (session = ana) => (await api.site(session, "/api/local")).json();
 export const game = async (appId: number, session = ana): Promise<Row | undefined> =>
   (await read(session)).games.find((item: Row) => item.appId === appId);

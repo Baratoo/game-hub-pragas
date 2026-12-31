@@ -130,12 +130,36 @@ test("lê a conta sozinha quando está atrasada e atualiza a lista", async ({ pa
   await expect(names(page)).toHaveCount(4);
   await expect(page.getByText(/Conta Steam lida agora|há 2 minutos/)).toBeVisible();
 
-  await page.route("**/api/library/sync", (route) =>
-    route.fulfill({ status: 429, json: { error: "too_soon" } }),
-  );
-  await page.getByRole("button", { name: "Atualizar agora" }).click();
-  await expect(page.getByText(/Espere cinco minutos/)).toBeVisible();
+  // Sem botão: a leitura é automática.
+  await expect(page.getByRole("button", { name: /Atualizar/ })).toHaveCount(0);
+});
+
+test("falha na leitura avisa sem esconder os jogos, e voltar à página tenta de novo", async ({
+  page,
+}) => {
+  let calls = 0;
+  await page.route("**/api/library/sync", (route) => {
+    calls += 1;
+    return route.fulfill(calls === 1 ? { status: 500, json: {} } : { json: synced });
+  });
+  await open(page, "/biblioteca", { attemptedAt: recently - 3600 });
+  await expect(page.getByText(/O site tenta de novo sozinho/)).toBeVisible();
   await expect(names(page)).toHaveCount(4);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText(/Conta Steam lida/)).toBeVisible();
+  expect(calls).toBe(2);
+});
+
+test("lê as conquistas que faltam aos poucos e para quando a fila não anda", async ({ page }) => {
+  const left = [5, 2, 2, 0];
+  let calls = 0;
+  await page.route("**/api/library/achievements", (route) =>
+    route.fulfill({ json: { ...synced, pendingAchievements: left[calls++] } }),
+  );
+  await open(page, "/biblioteca", { pendingAchievements: 9 });
+  await expect.poll(() => calls).toBe(3);
+  await expect(names(page)).toHaveCount(4);
+  expect(calls).toBe(3);
 });
 
 test("explica o perfil fechado e a falta da chave, sem esconder os jogos", async ({ page }) => {
@@ -145,7 +169,6 @@ test("explica o perfil fechado e a falta da chave, sem esconder os jogos", async
 
   await open(page, "/biblioteca", { configured: false, syncedAt: null, library: null });
   await expect(page.getByText(/Falta ligar a leitura da conta Steam/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Atualizar agora" })).toHaveCount(0);
 });
 
 test("a capa que falha dá lugar a outra, e sem nenhuma aparece o nome", async ({ page }) => {

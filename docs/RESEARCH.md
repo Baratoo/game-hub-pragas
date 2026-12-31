@@ -166,6 +166,7 @@ Testado em 31/12/2026, sem chave, com jogos públicos:
 - **"Profile is not public" também vale para um jogo só:** com o perfil aberto, a Steam recusa alguns jogos que não estão na conta, e responde outros. Só dá para concluir que o perfil está fechado quando os jogos da própria conta também são recusados.
 - **A categoria 22 da loja não é confiável:** RuneScape: Dragonwilds não a tem, mas a Steam informa 50 conquistas. Não a use para pular jogos.
 - **Jogos fora da loja:** 4 de 6 ainda tinham capa em `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/<jogo>/library_600x900.jpg`. **Em uso.**
+- **Aplicativos internos:** a loja não informa nome nem tipo de 218, 480, 241100 e 1182480. O registro local da Steam (`appcache/appinfo/`, 31/12/2026) diz: Source SDK Base 2007 (ferramenta), Spacewar, Steam Input Configs e EALink (configuração). O 480 é o [aplicativo de exemplo da Valve](https://partner.steamgames.com/doc/sdk/api/example); jogos de fora da loja podem usar esse número, e o tempo fica registrado nele. Nomes gravados na migration `0006`.
 - **D1:** um `UNION` aceita no máximo cinco partes.
 
 ### Histórico e sessões (GH-014)

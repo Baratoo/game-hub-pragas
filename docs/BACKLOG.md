@@ -62,6 +62,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-063 | Site em monitores maiores que o Full HD         | P1         | Concluída  | GH-062                 |
 | GH-064 | Ler a biblioteca completa da conta Steam        | P0         | Em revisão | GH-058                 |
 | GH-065 | Acertos da Biblioteca com contas reais          | P1         | Concluída  | GH-064                 |
+| GH-066 | Leitura automática e aplicativos sem nome       | P1         | Em revisão | GH-065                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -586,6 +587,20 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-064
 - [x] Jogo recusado pela Steam não é mais tratado como perfil fechado e não trava a fila
 - [x] Capas dos jogos recentes chegam primeiro, sem passar do limite de processamento
 - [x] Site publicado em 31/12/2026
+
+### GH-066: Leitura automática e aplicativos sem nome
+
+Pedido de um dos responsáveis: tirar o botão Atualizar e explicar itens como "Jogo 480".
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-065
+
+- [x] Sem botão: lê ao abrir a Biblioteca ou voltar a ela depois de dez minutos, e de hora em hora no servidor
+- [x] Aplicativos internos da Steam com nome e só no filtro Programas
+- [x] Jogos encerrados e uma demo com nome
+- [x] Biblioteca, conquistas e loja em pedidos separados e menores, para caber em 10 ms
+- [ ] Processamento medido de novo depois de publicar
+- [ ] Migration `0006_internal_apps.sql` aplicada e site publicado
+- [ ] Descobrir o nome dos jogos 704580, 2757800, 3424520 e 4747510, vistos em outra conta
 
 ## Fase 3: Biblioteca pessoal
 

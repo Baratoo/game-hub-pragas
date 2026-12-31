@@ -127,3 +127,9 @@ it("tempo escondido pela pessoa é desconhecido, nunca zero", async () => {
   await sync();
   expect(await game(100)).toMatchObject({ steamApi: { minutes: null } });
 });
+
+it("aplicativo interno da Steam tem nome e não conta como jogo", async () => {
+  const send = await collector(ana);
+  await send("totals", [{ appId: 480, minutes: 30, lastPlayedAt: AT }]);
+  expect(await game(480)).toMatchObject({ name: "Spacewar", program: true });
+});
