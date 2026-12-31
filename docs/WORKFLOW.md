@@ -27,6 +27,7 @@ Para ver antes de integrar, diga "não faça o merge ainda". A revisão do outro
 - `main` fica sempre estável e só recebe mudanças por Pull Request com o CI verde. A aprovação do outro colaborador não é exigida (D-013).
 - Uma branch por alteração ou sessão: `feature/GH-024-steam-library`, `fix/GH-027-session-duration`, `docs/GH-010-steam-auth`.
 - Se os dois trabalharem na mesma tarefa, usem finais diferentes: `feature/GH-024-library-list` e `feature/GH-024-library-filters`.
+- Depois do merge, o GitHub exclui a branch do Pull Request. A `main` e as branches ainda não integradas ficam. A cópia local continua no computador.
 - Commits em inglês, no padrão Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
 
 ## Trabalho simultâneo
