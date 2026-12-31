@@ -34,7 +34,7 @@ internal static class Program
         using var instance = SingleInstance.TryAcquire(TimeSpan.Zero);
         if (instance is null) return;
         var site = SiteAddress();
-        using var store = new Store(Path.Combine(Installer.DataFolder, "coletor.db"));
+        using var store = Store.Open(Path.Combine(Installer.DataFolder, "coletor.db"));
         using var http = ApiClient.CreateHttp(site);
         var api = new ApiClient(http);
         var engine = new Engine(store, api, SteamInstall.Find, SteamInstall.ActiveAccount, TimeProvider.System);

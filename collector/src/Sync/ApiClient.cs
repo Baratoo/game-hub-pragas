@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using GameHub.Collector.Library;
 using GameHub.Collector.Sessions;
 
 namespace GameHub.Collector.Sync;
@@ -14,14 +15,24 @@ public sealed record SessionPayload(
         item.Live ? "live" : "history", item.Session.EndApprox);
 }
 
+// O mesmo vale para os dados da biblioteca (docs/DECISIONS.md, D-022).
+public sealed record InstalledPayload(uint AppId, string? Name, long SizeBytes, long? UpdatedAt, string? License);
+public sealed record TotalPayload(uint AppId, long? Minutes, long? LastPlayedAt);
+public sealed record FamilyPayload(uint AppId, long FirstUsedAt, long LastUsedAt);
+public sealed record InstallEventPayload(uint AppId, string Kind, long At);
+public sealed record WorkshopPayload(string ItemId, long? UpdatedAt, bool Subscribed);
+
 public sealed record DeviceCredentials(string Token, string SteamId);
 
-public enum SyncResult { Ok, Retry, Disconnected }
+/// <summary>Rejected: o site entendeu e não aceitou; repetir igual não adianta. Unsupported: o site ainda não tem essa rota.</summary>
+public enum SyncResult { Ok, Retry, Disconnected, Rejected, Unsupported }
 
 public sealed class ApiClient(HttpClient http)
 {
     private sealed record PairingRequest(string Code, string Verifier);
     private sealed record SyncRequest(string SteamId, IReadOnlyList<SessionPayload> Sessions);
+
+    private sealed record LocalRequest(string SteamId, string Computer, string Part, uint? AppId, IReadOnlyList<object> Items);
 
     /// <summary>Endereço do site. HTTPS é obrigatório; HTTP só vale para testes neste computador.</summary>
     public static HttpClient CreateHttp(string address)
@@ -47,12 +58,16 @@ public sealed class ApiClient(HttpClient http)
             ?? throw new HttpRequestException("Resposta vazia.");
     }
 
-    public async Task<SyncResult> Send(DeviceCredentials device, IReadOnlyList<SessionPayload> sessions, CancellationToken stop)
+    public Task<SyncResult> Send(DeviceCredentials device, IReadOnlyList<SessionPayload> sessions, CancellationToken stop) =>
+        Post(device, "/api/sync/sessions", JsonContent.Create(new SyncRequest(device.SteamId, sessions)), stop);
+
+    public Task<SyncResult> Send(DeviceCredentials device, string computer, LocalPart part, CancellationToken stop) =>
+        Post(device, "/api/sync/local",
+            JsonContent.Create(new LocalRequest(device.SteamId, computer, part.Part, part.AppId, part.Items)), stop);
+
+    private async Task<SyncResult> Post(DeviceCredentials device, string path, HttpContent content, CancellationToken stop)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/sync/sessions")
-        {
-            Content = JsonContent.Create(new SyncRequest(device.SteamId, sessions)),
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", device.Token);
         // O tamanho precisa ir no cabeçalho para o servidor recusar excessos antes de ler.
         await request.Content.LoadIntoBufferAsync(stop);
@@ -61,8 +76,13 @@ public sealed class ApiClient(HttpClient http)
             using var response = await http.SendAsync(request, stop);
             if (response.IsSuccessStatusCode) return SyncResult.Ok;
             Log.Write($"Envio recusado: {(int)response.StatusCode}");
-            return response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Conflict
-                ? SyncResult.Disconnected : SyncResult.Retry;
+            return response.StatusCode switch
+            {
+                HttpStatusCode.Unauthorized or HttpStatusCode.Conflict => SyncResult.Disconnected,
+                HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge => SyncResult.Rejected,
+                HttpStatusCode.NotFound => SyncResult.Unsupported,
+                _ => SyncResult.Retry,
+            };
         }
         catch (Exception error) when (error is HttpRequestException
             || (error is OperationCanceledException && !stop.IsCancellationRequested))

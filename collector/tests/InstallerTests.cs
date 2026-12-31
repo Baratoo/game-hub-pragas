@@ -32,6 +32,9 @@ public sealed class InstallerTests : IDisposable
     public void Atualizacao_desiste_se_o_arquivo_nunca_for_liberado()
     {
         using var busy = new FileStream(Old, FileMode.Open, FileAccess.Read, FileShare.Read);
-        Assert.Throws<IOException>(() => Installer.Replace(New, Old, TimeSpan.FromMilliseconds(300)));
+        Assert.ThrowsAny<SystemException>(() => Installer.Replace(New, Old, TimeSpan.FromMilliseconds(300)));
+        // O programa antigo continua inteiro, sem sobras ao lado.
+        Assert.Equal("antigo", new StreamReader(busy).ReadToEnd());
+        Assert.Equal(2, Directory.GetFiles(_folder).Length);
     }
 }
