@@ -71,6 +71,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-072 | Loja: página                                    | P1         | Em revisão | GH-071                 |
 | GH-073 | Loja: banners e descobertas                     | P1         | Em revisão | GH-072                 |
 | GH-074 | Coletor que se atualiza sozinho                 | P1         | Em revisão | GH-067                 |
+| GH-075 | Loja: prévia com trailer em todas as seções     | P1         | Em revisão | GH-072                 |
 | GH-076 | Aviso de versão nova do site e do coletor       | P1         | Em revisão | GH-074                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
@@ -687,6 +688,17 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-072
 - [x] Banners escolhidos sozinhos, cada um com o motivo real
 - [x] Espaço para jogos fora dos gêneros principais
 - [ ] Site publicado e conferido com conta real
+
+### GH-075: Loja, prévia com trailer em todas as seções
+
+Mesma prévia da visão geral (`Showcase`), pedida por um dos responsáveis. As fileiras já a usavam; faltavam os mais vendidos e o preço, que ficava coberto.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-072
+
+- [x] Prévia em recomendados, ofertas, em alta, descobertas e mais vendidos, com o preço
+- [x] Trailer carregado só quando a prévia abre, um por vez, e parado para quem prefere menos movimento
+- [x] No toque, a capa continua sendo um link para a Steam
+- [ ] Site publicado
 
 ### GH-074: Coletor que se atualiza sozinho
 

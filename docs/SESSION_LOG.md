@@ -361,6 +361,12 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** a troca automática, a primeira leitura da família e a Loja com contas reais.
 - **Próximo passo:** instalar a 0.4.0 nos dois computadores e ler o QR Code da família em um deles.
 
+## 31/12/2026: Prévia dos jogos na Loja
+
+- **Feito:** prévia da visão geral também nos mais vendidos, e preço dentro da prévia (GH-075), sem criar outro componente.
+- **Validações:** e2e com mouse, toque e movimento reduzido; trailers reais da Steam tocando nas cinco seções, em demonstração local.
+- **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
 ## 31/12/2026: Aviso de versão nova (GH-076)
 
 - **Feito:** avisos separados do site e do coletor, versões no rodapé e botão que pede a atualização ao coletor 0.5.0. Testes de navegador deixaram de poder falar com o GitHub (`tests/e2e/test.ts`).
