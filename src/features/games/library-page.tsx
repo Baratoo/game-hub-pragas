@@ -250,7 +250,7 @@ function GameGrid({ games }: { games: Game[] }) {
       ) : (
         <ul
           aria-label="Jogos"
-          className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 xl:gap-x-5 2xl:grid-cols-7"
+          className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 xl:gap-x-5 2xl:grid-cols-7 3xl:grid-cols-9 4xl:grid-cols-12 5xl:grid-cols-14"
         >
           {found.slice(0, limit).map((game, index) => (
             <LibraryCard key={game.appId} game={game} priority={index < FIRST_COVERS} />
@@ -280,7 +280,7 @@ function RecentEvents({ events }: { events: LocalEvent[] }) {
       title="Instalações recentes"
       about="As últimas instalações e desinstalações anotadas pela Steam no computador."
     >
-      <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3 4xl:grid-cols-6">
         {(all ? recent : recent.slice(0, FIRST_EVENTS)).map((event) => (
           <li key={eventKey(event)} className="relative flex items-center gap-3">
             <GameCover src={event.imageUrl} className="w-24" />

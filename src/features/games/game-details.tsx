@@ -88,7 +88,7 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
       <div className="overflow-hidden rounded-lg bg-card">
         {/* O espaço fica reservado enquanto a loja responde: a página não pula. */}
         {store.status === "loading" && (
-          <Skeleton className="aspect-460/215 w-full rounded-none sm:aspect-1920/520" />
+          <Skeleton className="aspect-460/215 w-full rounded-none sm:aspect-1920/520 3xl:aspect-1920/420 4xl:aspect-1920/320" />
         )}
         {banner && (
           <Image
@@ -98,7 +98,7 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
             height={620}
             priority
             unoptimized
-            className="aspect-460/215 w-full bg-muted object-cover sm:aspect-1920/520"
+            className="aspect-460/215 w-full bg-muted object-cover sm:aspect-1920/520 3xl:aspect-1920/420 4xl:aspect-1920/320"
           />
         )}
         <div className="flex gap-4 p-4 sm:gap-6 sm:p-6 lg:px-8">

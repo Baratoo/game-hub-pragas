@@ -354,3 +354,23 @@ test("conecta o coletor e devolve o código a este computador", async ({ page })
 
   await expect(page).toHaveURL(`http://127.0.0.1:5123/?codigo=codigo-teste&estado=${token}`);
 });
+
+test("a página acompanha monitores maiores que o Full HD", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Só vale para monitor.");
+  await signedIn(page);
+  await page.goto("/");
+  const hero = page.getByRole("region", { name: "Continuar jogando" });
+  for (const [width, height] of [
+    [1920, 950],
+    [2560, 1310],
+    [3440, 1310],
+    [3840, 2030],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    // As margens continuam do mesmo tamanho: o espaço a mais vai para o conteúdo.
+    const margin = async () => Math.round(((await hero.boundingBox())?.x ?? 0) / 10) * 10;
+    await expect.poll(margin).toBe(170);
+    await expect(hero.getByRole("link", { name: /Jogar/ })).toBeInViewport({ ratio: 1 });
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  }
+});

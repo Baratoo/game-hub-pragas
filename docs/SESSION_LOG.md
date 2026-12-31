@@ -226,10 +226,30 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** uso com conta real e tempo de processamento de `/api/store` na Cloudflare.
 - **Próximo passo:** publicar, com autorização.
 
+## 31/12/2026: Publicação da vitrine
+
+- **Feito:** GH-062 publicada, versão `96aee594`, sem migration.
+- **Validações:** páginas e `/api/health` com 200; `/api/store` recusa quem não entrou; arquivos no ar iguais aos do build.
+- **Não comprovado:** vitrine com conta real no site publicado e tempo de processamento de `/api/store` na Cloudflare.
+- **Próximo passo:** um dos responsáveis conferir a página inicial, já com a conta dele.
+
+## 31/12/2026: Site em monitores grandes
+
+- **Feito:** GH-063. A largura das páginas acompanha a tela acima do Full HD, com 6, 8 ou 10 capas por linha e o texto do destaque ao lado do banner.
+- **Validações:** testes unitários e e2e, com um teste novo em 1920, 2560, 3440 e 3840 px; jogos reais em banco descartável.
+- **Limite conhecido:** no Histórico, a capa do jogo mais jogado passa do tamanho original da imagem e pode perder nitidez em telas muito largas.
+- **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Publicação do ajuste para monitores grandes
+
+- **Feito:** GH-063 publicada, versão `fc535549`, sem migration.
+- **Validações:** páginas e `/api/health` com 200; arquivos no ar iguais aos do build.
+- **Atenção:** o PR #44, aberto, também usa o número GH-063 e mexe na página inicial, na aba Jogos e no menu. Precisa de outro número e de atualizar com a `main`.
+
 ## 31/12/2026: Biblioteca completa da Steam
 
-- **Feito:** GH-063. Leitura da conta pela API oficial, aba Biblioteca e página do jogo em abas.
-- **Validações:** testes unitários, da API com Steam falsa e e2e; o código do servidor rodou contra os endereços públicos da Steam; capturas em 390, 820, 1440 e 1920 px.
+- **Feito:** GH-064. Leitura da conta pela API oficial, aba Biblioteca e página do jogo em abas.
+- **Validações:** testes unitários, da API com Steam falsa e e2e; o código do servidor rodou contra os endereços públicos da Steam; capturas em 390, 820, 1440, 1920, 2560 e 3840 px.
 - **Decisão:** D-029.
 - **Não comprovado:** tudo que exige a chave (biblioteca, horas, datas e conquistas da pessoa) com conta real, e o tempo de processamento na Cloudflare.
 - **Próximo passo:** cadastrar a chave, aplicar a migration `0005` e publicar, com autorização.

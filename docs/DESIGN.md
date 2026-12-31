@@ -67,5 +67,6 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
 - **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta na fileira, para não ser cortada.
 - **Vitrine** só na visão geral: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre.
-- Confira em 390, 820, 1440 e 1920 px de largura, só com o teclado, e com nomes de jogo compridos.
+- **Largura:** `max-w-page` em toda página e no menu. Até o Full HD, 104rem; acima, cresce com a tela e mantém as margens. Telas grandes usam `3xl` (Quad HD), `4xl` (ultralarga) e `5xl` (4K): ganham mais capas por linha, não capas enormes. Texto corrido continua com até 70 letras por linha.
+- Confira em 390, 820, 1440, 1920 e 2560 px de largura, só com o teclado, e com nomes de jogo compridos.
 - Contraste mínimo: 4,5 em textos e 3 em barras e contornos.

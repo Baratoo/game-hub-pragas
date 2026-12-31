@@ -16,7 +16,7 @@ export function Page({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-[104rem] flex-col gap-8 px-4 py-6 sm:px-8 lg:gap-10 lg:px-10 lg:py-9">
+    <div className="mx-auto flex w-full max-w-page flex-col gap-8 px-4 py-6 sm:px-8 lg:gap-10 lg:px-10 lg:py-9">
       <header className={cn("flex flex-col gap-2", hideTitle && "sr-only")}>
         {typeof title === "string" ? (
           <h1 className="text-3xl type-title lg:text-4xl">{title}</h1>

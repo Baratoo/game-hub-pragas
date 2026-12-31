@@ -191,7 +191,10 @@ function List({ items, known }: { items: Achievement[]; known: boolean }) {
             : "Não falta nenhuma conquista."}
         </p>
       ) : (
-        <ul aria-label="Conquistas" className="grid gap-x-10 xl:grid-cols-2">
+        <ul
+          aria-label="Conquistas"
+          className="grid gap-x-10 xl:grid-cols-2 3xl:grid-cols-3 5xl:grid-cols-4"
+        >
           {visible.slice(0, limit).map((item) => (
             <AchievementRow key={item.id} item={item} />
           ))}

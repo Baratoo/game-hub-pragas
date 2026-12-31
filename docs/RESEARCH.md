@@ -153,7 +153,7 @@ Fonte: [termos da Steam Web API](https://steamcommunity.com/dev/apiterms) (Ofici
 - **Alternativa:** mostrar só o nome e uma arte própria quando a capa faltar.
 - Jogos removidos da loja podem não retornar nada. Guardar nome e dados quando forem obtidos.
 
-### Biblioteca completa e página do jogo (GH-063)
+### Biblioteca completa e página do jogo (GH-064)
 
 Testado em 31/12/2026, sem chave, com jogos públicos:
 

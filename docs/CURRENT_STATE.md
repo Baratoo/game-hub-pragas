@@ -6,7 +6,7 @@ Atualizado em 31/12/2026.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
-**Biblioteca completa da Steam pronta, ainda não publicada** (GH-063, D-029). Faltam a [chave da Steam](INFRASTRUCTURE.md#chave-da-steam), a migration `0005` e o deploy, nessa ordem ou com a chave por último: sem ela, o site só avisa que falta ligar. **Aplique a migration antes do deploy**: o código novo não abre a biblioteca sem ela.
+**Biblioteca completa da Steam pronta, ainda não publicada** (GH-064, D-029). Faltam a [chave da Steam](INFRASTRUCTURE.md#chave-da-steam), a migration `0005` e o deploy, nessa ordem ou com a chave por último: sem ela, o site só avisa que falta ligar. **Aplique a migration antes do deploy**: o código novo não abre a biblioteca sem ela.
 
 **Segunda etapa concluída.** Coleta local ampliada (GH-048 a GH-052) publicada em 31/12/2026. O contrato com a API da Steam é a [D-022](DECISIONS.md).
 

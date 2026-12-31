@@ -129,7 +129,7 @@ export function TopBar({ me }: { me: Me }) {
   const exit = `Sair${me.name ? ` de ${me.name}` : ""}`;
   return (
     <header className="sticky top-0 z-40 border-b bg-sidebar">
-      <div className="mx-auto flex h-16 max-w-[104rem] items-center gap-4 px-4 sm:px-8 lg:gap-8 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 sm:px-8 lg:gap-8 lg:px-10">
         <Link
           href="/"
           prefetch={false}

@@ -238,3 +238,17 @@ test("com a loja fora do ar, o resto da página do jogo continua", async ({ page
   await page.getByRole("tab", { name: "Sobre o jogo" }).click();
   await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
 });
+
+test("a biblioteca e a página do jogo acompanham monitores grandes", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Só vale para monitor.");
+  await open(page, "/biblioteca");
+  await expect(names(page).first()).toBeVisible();
+  for (const [width, height] of [
+    [1920, 950],
+    [2560, 1310],
+    [3840, 2030],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  }
+});

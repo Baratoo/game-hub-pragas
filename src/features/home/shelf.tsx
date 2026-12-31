@@ -89,7 +89,7 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
 
   return (
     <div className="@container relative min-w-0">
-      <div className="[--shelf-count:1.25] [--shelf-item:calc((100cqw-(var(--shelf-count)-1)*1.25rem)/var(--shelf-count))] sm:[--shelf-count:2] md:[--shelf-count:3] xl:[--shelf-count:4] 2xl:[--shelf-count:5]">
+      <div className="[--shelf-count:1.25] [--shelf-item:calc((100cqw-(var(--shelf-count)-1)*1.25rem)/var(--shelf-count))] sm:[--shelf-count:2] md:[--shelf-count:3] xl:[--shelf-count:4] 2xl:[--shelf-count:5] 3xl:[--shelf-count:6] 4xl:[--shelf-count:8] 5xl:[--shelf-count:10]">
         <ul
           id={id}
           ref={list}
