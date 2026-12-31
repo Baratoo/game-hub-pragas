@@ -80,7 +80,7 @@ export function GameCard({
   const last = lastPlayedAt(game);
   return (
     <li className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <div className="relative flex flex-col gap-2">
+      <div className="group/game relative flex flex-col gap-2">
         <GameCover src={game.imageUrl} className="w-full" />
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 text-sm">

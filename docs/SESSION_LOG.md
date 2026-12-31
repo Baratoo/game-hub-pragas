@@ -210,3 +210,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** site publicado com a GH-060, com autorização. Skill `emil-design-eng` copiada, com autorização, depois de lida inteira.
 - **Validações:** conta e migrations conferidas antes; páginas e `/api/health` responderam 200, com os mesmos arquivos do build.
 - **Não comprovado:** telas com login no site publicado.
+
+## 31/12/2026: Acabamento da interface
+
+- **Feito:** resposta ao clique, contorno nas capas e abertura do menu do celular (GH-061). As regras de movimento estão no `DESIGN.md`.
+- **Validações:** 225 testes, 40 testes e2e e medição dos efeitos no navegador, com dados simulados.
+- **Não comprovado:** a sensação em um celular de verdade; nada foi publicado.
+- **Próximo passo:** publicar, com autorização.

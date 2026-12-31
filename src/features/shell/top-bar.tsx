@@ -97,7 +97,10 @@ function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
                     prefetch={false}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
-                    className={cn(row, active && "bg-primary text-primary-foreground")}
+                    className={cn(
+                      row,
+                      active ? "bg-primary text-primary-foreground" : "active:bg-secondary",
+                    )}
                   >
                     <Icon aria-hidden className="size-5" />
                     {label}
@@ -107,7 +110,11 @@ function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
             })}
           </ul>
         </nav>
-        <button type="button" onClick={leave} className={cn(row, "text-muted-foreground")}>
+        <button
+          type="button"
+          onClick={leave}
+          className={cn(row, "text-muted-foreground active:bg-secondary")}
+        >
           <LogOutIcon aria-hidden className="size-5" />
           Sair{name && ` de ${name}`}
         </button>
