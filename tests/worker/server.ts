@@ -1,0 +1,126 @@
+import { mkdirSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+
+import { createTestHarness } from "wrangler";
+
+// Contas fictícias: nenhum dado real entra nos testes.
+export const ANA = "76561190000000001";
+export const BIA = "76561190000000002";
+export const INTRUSO = "76561190000000009";
+
+/** Imita os três endereços da Steam usados pela API. */
+export async function startFakeSteam() {
+  const state = { valid: true, online: true, checks: 0 };
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? "/", "http://steam");
+    if (!state.online) return void response.writeHead(503).end();
+    if (url.pathname === "/openid/login") {
+      state.checks += 1;
+      return void response.end(`ns:x\nis_valid:${state.valid}\n`);
+    }
+    if (url.pathname.startsWith("/profiles/")) {
+      return void response.end("<profile><steamID><![CDATA[Jogadora <b>]]></steamID></profile>");
+    }
+    const appId = url.searchParams.get("appids") ?? "";
+    const data = {
+      name: `Jogo ${appId}`,
+      header_image: `https://shared.akamai.steamstatic.com/${appId}.jpg`,
+    };
+    response.end(JSON.stringify({ [appId]: appId === "999" ? { success: false } : { data } }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return { state, base, close: () => server.close() };
+}
+
+export async function startApi() {
+  // O Worker exige a pasta do site, que só existe depois do build.
+  mkdirSync("out", { recursive: true });
+  const steam = await startFakeSteam();
+  const server = createTestHarness({
+    workers: [
+      {
+        configPath: "./wrangler.jsonc",
+        vars: {
+          STEAM_OPENID_URL: `${steam.base}/openid/login`,
+          STEAM_PROFILE_URL: `${steam.base}/profiles/`,
+          STEAM_STORE_URL: `${steam.base}/appdetails`,
+        },
+        secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}` },
+      },
+    ],
+  });
+  await server.listen();
+  const worker = server.getWorker();
+  await worker.applyD1Migrations("DB");
+  const { url } = await server.listen();
+  const origin = url.origin;
+
+  const call = (path: string, init: RequestInit = {}) =>
+    fetch(origin + path, { redirect: "manual", ...init });
+  const cookieOf = (response: Response, name: string) =>
+    response.headers
+      .getSetCookie()
+      .find((value) => value.startsWith(`${name}=`))
+      ?.split(";")[0];
+
+  /** Percorre a entrada e devolve a resposta final; "change" adultera a volta da Steam. */
+  async function login(steamId: string, change: (params: URLSearchParams) => void = () => {}) {
+    const start = await call("/api/auth/steam");
+    const sent = new URL(start.headers.get("Location") ?? "").searchParams;
+    const returnTo = sent.get("openid.return_to") ?? "";
+    const back = new URL(returnTo);
+    const id = `https://steamcommunity.com/openid/id/${steamId}`;
+    const nonce = `${new Date().toISOString().slice(0, 19)}Z${Math.random()}`;
+    for (const [key, value] of Object.entries({
+      ns: "http://specs.openid.net/auth/2.0",
+      mode: "id_res",
+      op_endpoint: `${steam.base}/openid/login`,
+      claimed_id: id,
+      identity: id,
+      return_to: returnTo,
+      response_nonce: nonce,
+      assoc_handle: "1",
+      signed: "signed,op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle",
+      sig: "x",
+    })) {
+      back.searchParams.set(`openid.${key}`, value);
+    }
+    change(back.searchParams);
+    const path = back.pathname + back.search;
+    const loginCookie = cookieOf(start, "__Host-ghp_login") ?? "";
+    const response = await call(path, { headers: { Cookie: loginCookie } });
+    return { response, path, loginCookie, session: cookieOf(response, "__Host-ghp_session") };
+  }
+
+  /** Chamada feita pelo site, já autenticada. */
+  const site = (session: string | undefined, path: string, method = "GET", body?: unknown) =>
+    call(path, {
+      method,
+      headers: {
+        Cookie: session ?? "",
+        "Sec-Fetch-Site": "same-origin",
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+  const post = (path: string, body: unknown, token?: string) =>
+    call(path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+
+  const close = async () => {
+    await server.close();
+    steam.close();
+  };
+  return { steam, worker, call, login, site, post, close };
+}
+
+export type Api = Awaited<ReturnType<typeof startApi>>;

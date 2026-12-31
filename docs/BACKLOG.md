@@ -34,14 +34,14 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-037 | Confirmar a API da Steam com uma chave real    | P1         | Pendente   | GH-011, GH-012         |
 | GH-038 | Investigar arquitetura desktop ou híbrida      | P1         | Concluída  | GH-014, GH-016         |
 | GH-039 | Preparar o repositório para web, API e coletor | P0         | Concluída  | nenhuma                |
-| GH-040 | Criar o banco D1 e a base da API               | P0         | Pendente   | GH-039                 |
-| GH-022 | Entrar com a Steam                             | P0         | Pendente   | GH-040                 |
+| GH-040 | Criar o banco D1 e a base da API               | P0         | Concluída  | GH-039                 |
+| GH-022 | Entrar com a Steam                             | P0         | Em revisão | GH-040                 |
 | GH-026 | Publicar na Cloudflare                         | P0         | Pendente   | GH-022                 |
 | GH-041 | Parear o coletor com a conta                   | P0         | Pendente   | GH-022                 |
 | GH-042 | Recuperar o histórico local da Steam           | P0         | Pendente   | GH-039                 |
 | GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Pendente   | GH-042                 |
 | GH-044 | Sincronizar sem duplicar                       | P0         | Pendente   | GH-041, GH-043         |
-| GH-045 | Mostrar o histórico de sessões no site         | P0         | Pendente   | GH-040, GH-022         |
+| GH-045 | Mostrar o histórico de sessões no site         | P0         | Concluída  | GH-040, GH-022         |
 | GH-046 | Validar a primeira versão de ponta a ponta     | P0         | Pendente   | GH-026, GH-044, GH-045 |
 | GH-024 | Mostrar a biblioteca pessoal                   | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos           | P1         | Pendente   | GH-024                 |
@@ -263,21 +263,21 @@ Prioridade: P0 · Status: Concluída · Depende de: nenhuma
 
 Tabelas, migrations e estrutura da API, tudo local.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-039
+Prioridade: P0 · Status: Concluída · Depende de: GH-039
 
-- [ ] Migrations aplicadas em um banco local
-- [ ] Testes comprovam que um usuário não lê nem grava dados do outro
-- [ ] Entrada inválida é recusada
+- [x] Migrations aplicadas em um banco local
+- [x] Testes comprovam que um usuário não lê nem grava dados do outro
+- [x] Entrada inválida é recusada
 
 ### GH-022: Entrar com a Steam
 
 OpenID da Steam, lista de pessoas permitidas e sessão por cookie seguro.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-040
+Prioridade: P0 · Status: Em revisão · Depende de: GH-040
 
-- [ ] Resposta forjada, repetida ou de outro endereço é recusada, com teste
-- [ ] Quem está fora da lista não entra
-- [ ] Sair encerra a sessão
+- [x] Resposta forjada, repetida ou de outro endereço é recusada, com teste
+- [x] Quem está fora da lista não entra
+- [x] Sair encerra a sessão
 
 ### GH-026: Publicar na Cloudflare
 
@@ -335,11 +335,11 @@ Prioridade: P0 · Status: Pendente · Depende de: GH-041, GH-043
 
 Lista por dia, com jogo, horários, duração e origem.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-040, GH-022
+Prioridade: P0 · Status: Concluída · Depende de: GH-040, GH-022
 
-- [ ] Funciona em celular e desktop
-- [ ] Estados de carregando, vazio e erro
-- [ ] Fim aproximado identificado
+- [x] Funciona em celular e desktop
+- [x] Estados de carregando, vazio e erro
+- [x] Fim aproximado identificado
 
 ### GH-046: Validar a primeira versão de ponta a ponta
 
