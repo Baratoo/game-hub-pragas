@@ -1,4 +1,5 @@
 import { HttpError } from "./http";
+import { type StoreTrailers, pickTrailers } from "./trailers";
 
 // Conversa com os servidores da Steam. Entrada: OpenID 2.0, sem chave e sem senha.
 // https://partner.steamgames.com/doc/features/auth#website
@@ -136,7 +137,7 @@ type StoreItem = {
     active_discounts?: { discount_end_date?: unknown }[];
   };
   screenshots?: { all_ages_screenshots?: unknown };
-  trailers?: { highlights?: { microtrailer?: { filename?: unknown; type?: unknown }[] }[] };
+  trailers?: StoreTrailers;
 };
 
 const byIds = (appIds: number[]) => ({ ids: appIds.map((appid) => ({ appid })) });
@@ -303,8 +304,6 @@ export async function fetchDetails(storeUrl: string, appIds: number[]) {
   return details;
 }
 
-const TRAILERS = "https://video.akamai.steamstatic.com/store_trailers/";
-const TRAILER_FILE = /^[\w/-]+\.(webm|mp4)$/;
 const DAY = 24 * 60 * 60 * 1000;
 let tagNames: { names: Map<number, string>; expiresAt: number } | null = null;
 
@@ -348,17 +347,13 @@ export async function fetchShowcase(storeUrl: string, tagsUrl: string, appId: nu
   const { percent_positive: positive, review_count: count } = item.reviews?.summary_filtered ?? {};
   const releasedAt = item.release?.steam_release_date;
   const explicit = Array.isArray(warnings) && warnings.some((id) => ADULT.includes(id));
-  const files = explicit ? [] : (item.trailers?.highlights?.[0]?.microtrailer ?? []);
   return {
     about: text(info?.short_description, 1000),
     tags: Array.isArray(tagids) ? tagids.slice(0, 5).flatMap((id) => names.get(id) ?? []) : [],
     developer: text(info?.developers?.[0]?.name, 100),
     releasedAt: typeof releasedAt === "number" ? releasedAt : null,
     reviews: typeof positive === "number" && typeof count === "number" ? { positive, count } : null,
-    trailer: files.flatMap(({ filename }) => {
-      const kind = typeof filename === "string" ? TRAILER_FILE.exec(filename)?.[1] : undefined;
-      return kind ? [{ type: `video/${kind}`, url: `${TRAILERS}${filename}` }] : [];
-    }),
+    trailer: explicit ? [] : pickTrailers(String(item.name), item.trailers),
   };
 }
 

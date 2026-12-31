@@ -400,3 +400,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Comprovado:** um dos responsáveis abriu a Loja publicada e confirmou que as sugestões combinam (GH-071).
 - **Medido em produção:** em 9 minutos de uso, nenhum erro. Os detalhes da prévia tiveram um pico de 9 ms em 62 pedidos.
 - **Próximo passo:** a conferência do outro responsável e um teste em celular de verdade.
+
+## 31/12/2026: Trailer certo em qualquer posição (GH-078)
+
+- **Causa:** o servidor lia só o primeiro vídeo dos destaques da Steam. O Far Cry 3 não tem destaques, e os três trailers dele ficavam de fora.
+- **Feito:** todos os vídeos são avaliados pelo título. Vale para a visão geral e a Loja.
+- **Validações:** em 511 jogos, 19 que apareciam sem trailer passaram a ter, e nenhum com vídeo ficou sem. Far Cry 3, Skyrim, Hotline Miami e Cyberpunk 2077 tocaram o vídeo escolhido no navegador. Com o primeiro bloqueado, o segundo assumiu.
+- **Limite:** a escolha depende do título dado pelo estúdio. Em jogos com muitos lançamentos, pode vencer o de uma expansão.
+- **Próximo passo:** publicar, com o ok de um dos responsáveis.

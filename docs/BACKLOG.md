@@ -74,6 +74,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-075 | Loja: prévia com trailer em todas as seções     | P1         | Em revisão | GH-072                 |
 | GH-076 | Aviso de versão nova do site e do coletor       | P1         | Em revisão | GH-074                 |
 | GH-077 | Loja: prévia sem cobrir os vizinhos             | P1         | Em revisão | GH-075                 |
+| GH-078 | Trailer certo em qualquer posição da galeria    | P1         | Em revisão | GH-062                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -743,6 +744,18 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-075
 - [x] Mesma prévia em todas as seções; os mais vendidos viraram uma fileira numerada
 - [x] Teclado, toque e movimento reduzido conferidos; visão geral sem mudança
 - [x] Site publicado em 31/12/2026
+
+### GH-078: Trailer certo em qualquer posição da galeria
+
+Pedida por um dos responsáveis: o Far Cry 3 tem três trailers na Steam e aparecia sem nenhum.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-062
+
+- [x] Todos os vídeos da loja são avaliados, dos destaques e da lista `other_trailers`
+- [x] Preferência por título: lançamento, oficial, revelação, história e jogabilidade; prêmios, temporadas, atualizações e DLC ficam por último
+- [x] Se um vídeo não carregar, o navegador tenta os dois seguintes
+- [x] Far Cry 3 conferido com o vídeo real, sem regra só para ele
+- [ ] Site publicado
 
 ## Fase 3: Biblioteca pessoal
 
