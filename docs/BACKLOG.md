@@ -43,6 +43,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-044 | Sincronizar sem duplicar                       | P0         | Em revisão | GH-041, GH-043         |
 | GH-045 | Mostrar o histórico de sessões no site         | P0         | Concluída  | GH-040, GH-022         |
 | GH-046 | Validar a primeira versão de ponta a ponta     | P0         | Pendente   | GH-026, GH-044, GH-045 |
+| GH-047 | Aplicar a identidade do Pragas Club            | P1         | Concluída  | GH-045                 |
 | GH-024 | Mostrar a biblioteca pessoal                   | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos           | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões            | P1         | Pendente   | GH-046                 |
@@ -340,6 +341,15 @@ Prioridade: P0 · Status: Concluída · Depende de: GH-040, GH-022
 - [x] Funciona em celular e desktop
 - [x] Estados de carregando, vazio e erro
 - [x] Fim aproximado identificado
+
+### GH-047: Aplicar a identidade do Pragas Club
+
+Emblema, rato e cores do clube no lugar do besouro.
+
+Prioridade: P1 · Status: Concluída · Depende de: GH-045
+
+- [x] Emblema na entrada; rato no cabeçalho, no ícone do site e no do coletor
+- [x] Paleta do emblema em todas as telas, conferida em celular e desktop
 
 ### GH-046: Validar a primeira versão de ponta a ponta
 

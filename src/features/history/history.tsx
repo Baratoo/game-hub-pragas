@@ -36,7 +36,7 @@ function SessionItem({ session }: { session: PlaySession }) {
           {session.endApprox && ", com fim aproximado"}
         </p>
       </div>
-      <p className="col-start-2 font-semibold text-primary tabular-nums sm:col-start-3 sm:text-lg">
+      <p className="col-start-2 font-semibold text-gold tabular-nums sm:col-start-3 sm:text-lg">
         {formatDuration(session.endedAt - session.startedAt)}
       </p>
     </li>
@@ -85,7 +85,7 @@ export function History() {
 
       {groupByDay(items).map((day) => (
         <section key={day.key} aria-labelledby={`dia-${day.key}`}>
-          <header className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-2">
+          <header className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-gold/50 pb-2">
             <h3 id={`dia-${day.key}`} className="first-letter:uppercase">
               {day.label}
             </h3>
