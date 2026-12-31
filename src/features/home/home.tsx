@@ -17,6 +17,7 @@ import type { LocalGame } from "@/features/games/types";
 import { Page, Section } from "@/features/shell/page";
 import type { PlaySession } from "@/lib/api";
 import { playUrl } from "@/lib/links";
+import { cn } from "@/lib/utils";
 
 import { useDiscover } from "./discover";
 import { Shelf, SHELF_ITEM, StoreCard } from "./shelf";
@@ -60,7 +61,14 @@ function Continue({
   const title = gameTitle(session);
   const details = useStoreDetails(session.appId);
   return (
-    <section aria-labelledby="continuar" className="relative overflow-hidden rounded-lg bg-card">
+    <section
+      aria-labelledby="continuar"
+      className={cn(
+        "relative overflow-hidden rounded-lg bg-card",
+        // Em tela muito larga, o texto vai para o lado: em cima, o banner tomaria a tela toda.
+        banner && "3xl:grid 3xl:grid-cols-[65%_35%]",
+      )}
+    >
       {banner ? (
         <Image
           src={banner}
@@ -69,13 +77,13 @@ function Continue({
           height={620}
           priority
           unoptimized
-          className="aspect-460/215 w-full bg-muted object-cover sm:aspect-1920/620"
+          className="aspect-460/215 w-full bg-muted object-cover sm:aspect-1920/620 3xl:h-full"
         />
       ) : (
         <GameCover src={session.imageUrl} priority className="w-full max-w-xl rounded-none" />
       )}
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 p-5 sm:p-6 lg:px-8">
-        <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 p-5 sm:p-6 lg:px-8 3xl:content-center">
+        <div className="flex min-w-0 flex-col gap-2 3xl:w-full">
           <h2 id="continuar" className="text-sm text-brand-text">
             Continuar jogando
           </h2>

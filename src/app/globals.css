@@ -44,6 +44,12 @@
 
 /* Curva única de movimento: responde rápido e assenta devagar. A padrão do CSS é fraca demais. */
 @theme {
+  /* Largura das páginas: até o Full HD, 104rem; acima, cresce com a tela e mantém as margens. */
+  --container-page: max(104rem, 100vw - 16rem);
+  /* Telas maiores que o Full HD: Quad HD, ultralarga e 4K. */
+  --breakpoint-3xl: 136rem;
+  --breakpoint-4xl: 180rem;
+  --breakpoint-5xl: 225rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
