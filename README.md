@@ -89,12 +89,11 @@ Na primeira vez, baixe o navegador dos testes: `pnpm exec playwright install chr
 ## Trabalhar em dupla
 
 1. Comece com "vamos começar": o Claude verifica o que o outro fez.
-2. Trabalhe em uma branch, em mudanças pequenas. Os dois podem mexer na mesma funcionalidade.
-3. Termine com "terminei": o Claude valida e atualiza a documentação.
-4. Autorize commit, push, Pull Request e merge, um de cada vez.
-5. O merge exige o CI verde. A revisão do outro é bem-vinda, mas opcional.
+2. Peça a alteração em linguagem natural. Os dois podem mexer na mesma funcionalidade.
+3. O Claude implementa, testa e leva até a `main` por Pull Request, sem pedir confirmação a cada passo.
+4. O merge só acontece com o CI verde. A revisão do outro é bem-vinda, mas opcional.
 
-O Claude sempre pergunta antes dessas operações. Um push nunca publica o site. Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/WORKFLOW.md](docs/WORKFLOW.md).
+O Claude ainda pergunta antes de instalar dependências, mudar a arquitetura ou a infraestrutura, fazer deploy ou arriscar perder trabalho. Um push nunca publica o site. Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 ## Problemas comuns
 

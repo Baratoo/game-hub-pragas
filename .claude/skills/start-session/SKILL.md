@@ -46,8 +46,8 @@ Apresente em linguagem simples:
 
 1. Branch atual, alterações locais e diferença para o remoto.
 2. Possíveis conflitos.
-3. Se vale sincronizar. **Peça autorização antes de `pull`, `merge`, `rebase` ou troca de branch.**
+3. O que foi sincronizado. Sem alterações locais e com a `main` atrasada, rode `git pull --ff-only`. Com trabalho em andamento, preserve-o e explique antes de integrar.
 4. A próxima tarefa: maior prioridade sem dependência pendente, com o motivo.
 5. Um plano proporcional: uma ou duas frases para mudança simples; etapas só quando houver várias partes.
 
-Espere a aprovação antes de alterar arquivos. Se a pessoa já escolheu outra tarefa, siga a escolha dela.
+Se a pessoa já pediu algo claro, faça: o pedido é a aprovação, e ela inclui o versionamento (`prepare-commit`). Se foi você quem sugeriu a tarefa, espere a escolha.

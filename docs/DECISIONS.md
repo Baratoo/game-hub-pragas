@@ -44,7 +44,7 @@ Uma decisão substituída não é apagada: marque-a como substituída e aponte a
 
 ## D-011: Autorizações reforçadas por permissões e hook
 
-31/12/2026 · Aceita. Instruções podem ser esquecidas; permissões e hook funcionam sempre que o Claude usa a ferramenta. Não são barreira absoluta: a proteção real da `main` será a do GitHub.
+31/12/2026 · Aceita. Instruções podem ser esquecidas; permissões e hook funcionam sempre que o Claude usa a ferramenta. Não são barreira absoluta: a proteção real da `main` é a do GitHub. O que exige confirmação mudou na D-015.
 
 ## D-012: Deploy somente manual
 
@@ -57,3 +57,7 @@ Uma decisão substituída não é apagada: marque-a como substituída e aponte a
 ## D-014: Processo proporcional à tarefa
 
 31/12/2026 · Aceita. Notebooks são lidos uma vez por sessão, do backlog só as tarefas relevantes, e o fluxo completo do Superpowers fica para trabalho complexo. Reduz tokens e espera sem mudar as autorizações.
+
+## D-015: Versionamento automático após a aprovação
+
+31/12/2026 · Aceita, pedida pelo responsável do projeto. Aprovar uma alteração autoriza branch, commit, push, Pull Request e merge com CI verde, sem confirmação a cada passo. Confirmar tudo era burocracia demais para dois amigos. A segurança vem da `main` protegida, do CI e do hook, que ainda pergunta ou bloqueia quando há risco de perder trabalho. Dependências, arquitetura, infraestrutura e deploy continuam exigindo autorização.

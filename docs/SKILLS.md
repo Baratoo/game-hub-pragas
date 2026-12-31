@@ -14,7 +14,7 @@ As regras do [CLAUDE.md](../CLAUDE.md) prevalecem sobre tudo que está aqui.
 | ---------------------- | ----------------------------------------------- |
 | `start-session`        | Ao abrir o projeto ou procurar a próxima tarefa |
 | `finish-session`       | Ao terminar uma tarefa ou parar                 |
-| `prepare-commit`       | Antes de salvar no Git                          |
+| `prepare-commit`       | Levar a alteração aprovada até a `main`         |
 | `research-integration` | Para saber se uma API oferece o que queremos    |
 
 Peça em linguagem natural ou digite `/nome-da-skill`. Skills e subagents consomem tokens: use só quando a tarefa precisar.
@@ -24,7 +24,7 @@ Peça em linguagem natural ou digite `/nome-da-skill`. Skills e subagents consom
 - Versão 7.0.2, licença MIT, commit `22f0b463e7a5e579904dd6211a520321035526f7`, de [obra/superpowers](https://github.com/obra/superpowers), pelo marketplace oficial da Anthropic.
 - Usado para planejamento, depuração, testes, revisão e verificação. O fluxo completo fica para funcionalidade nova, mudança de arquitetura ou trabalho de várias partes; em mudança simples, não é necessário.
 - Tem um hook que, no início da sessão, apenas acrescenta instruções ao contexto.
-- Os modelos dele preveem commits, branches e worktrees. Aqui isso continua exigindo autorização.
+- Os modelos dele preveem commits, branches e worktrees. Aqui vale a skill `prepare-commit`, sem worktrees.
 
 **Cada pessoa instala uma vez.** O `.claude/settings.json` já o declara, mas não o baixa. No Claude Code do VS Code, digite `/plugins`, procure `superpowers` e instale para o projeto. No terminal: `claude plugin install superpowers@claude-plugins-official --scope project`. Depois, abra uma nova sessão. As versões podem diferir entre os computadores se um atualizar antes do outro; confira em `/plugins`.
 
@@ -79,14 +79,16 @@ Revisão de código e testes já são cobertos pelo Superpowers e pelo `/code-re
 
 Em [.claude/settings.json](../.claude/settings.json), compartilhado:
 
-- **Permissões:** liberam consultas e validações, perguntam nas operações controladas e bloqueiam as proibidas. O modo que ignora permissões está desligado.
+- **Permissões:** liberam consultas, validações e o fluxo Git normal, perguntam nas operações controladas e bloqueiam as proibidas. O modo que ignora permissões está desligado.
 - **Hook** [guard-command.mjs](../.claude/hooks/guard-command.mjs): analisa cada comando do Bash e do PowerShell e cada ferramenta MCP. Reconhece variações como `git -C pasta push`, comandos encadeados e subcomandos. As regras ficam em [guard-rules.mjs](../.claude/hooks/guard-rules.mjs), com testes em `tests/unit/guard-command.test.ts`.
 
-| Decisão  | Exemplos                                                                                                   |
-| -------- | ---------------------------------------------------------------------------------------------------------- |
-| Libera   | `git status`, `git fetch`, `pnpm test`, `gh pr view`                                                       |
-| Pergunta | commit, push, pull, merge, branches, instalações, `npx`, exclusões, Vercel, Supabase, MCP que altera dados |
-| Bloqueia | force push, `reset --hard`, `clean -f`, leitura ou inclusão de `.env`, modos que ignoram permissões        |
+| Decisão  | Exemplos                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Libera   | consultas, `pnpm test`, commit, push da branch, pull, merge, `git switch`, `git stash`, criar e integrar Pull Request                                        |
+| Pergunta | instalações, `npx`, `pnpm exec shadcn add`, exclusões, `rebase`, `restore`, `checkout`, `commit --amend`, `merge -X`, Vercel, Supabase, MCP que altera dados |
+| Bloqueia | force push, push direto na `main`, `gh pr merge --admin`, `reset --hard`, `clean -f`, leitura ou inclusão de `.env`, modos que ignoram permissões            |
+
+Um "pergunta" ou "bloqueia" do hook vale mesmo quando a permissão libera o comando ([documentação](https://code.claude.com/docs/en/permissions)). Para trocar de branch, use `git switch`: `git checkout` também descarta arquivos, por isso ainda pergunta.
 
 Se o hook falhar, a ação é bloqueada. Isso exige Node instalado e Claude Code 2.1.295 ou mais recente.
 

@@ -16,7 +16,7 @@ Use a skill `start-session` uma vez, no início da sessão. Ela cobre:
 4. Identificar alterações locais, trabalho simultâneo e possíveis conflitos.
 5. Recomendar a próxima tarefa conforme prioridade e dependências.
 6. Apresentar um plano proporcional: uma ou duas frases para mudança simples.
-7. **Esperar aprovação antes de implementar.**
+7. **Ter a alteração aprovada antes de implementar.** Pedido claro e simples já é aprovação: diga o que vai fazer e faça. Se for grande, ambíguo ou tiver mais de um caminho, apresente o plano e espere a resposta.
 
 Nas tarefas seguintes da mesma sessão, não repita tudo: confira o Git e releia um documento só se ele mudou ou se o conteúdo não está mais no contexto.
 
@@ -30,23 +30,26 @@ Nas tarefas seguintes da mesma sessão, não repita tudo: confira o Git e releia
 
 ## Depois
 
-Use a skill `finish-session`: validar, testar, atualizar os notebooks afetados e o status da tarefa, resumir resultados e limitações, recomendar o próximo passo e **perguntar se a pessoa deseja fazer commit**.
+Use a skill `finish-session`: validar, testar, atualizar os notebooks afetados e o status da tarefa, resumir resultados e limitações, levar a alteração até a `main` com `prepare-commit` e recomendar o próximo passo.
 
-## Sempre peça autorização explícita antes de
+## Versionamento automático
 
-- Criar ou alterar repositórios; criar ou trocar branches.
-- `pull`, `commit`, `push`, Pull Request, `merge`, `rebase`.
+Alteração aprovada inclui o versionamento até a `main`, **sem confirmação a cada passo**: sincronizar, criar e trocar branches, commit, push da branch, Pull Request, esperar o CI, corrigir falhas da própria alteração, merge com CI verde, atualizar a `main` local e resolver conflitos simples preservando os dois lados. Use `prepare-commit`.
+
+## Peça autorização antes de
+
 - Instalar ou atualizar dependências, skills e plugins. Isso inclui os lembretes de atualização do Next.js.
-- Alterar infraestrutura, rodar migrations remotas ou fazer deploy.
-- Excluir arquivos importantes ou dados e qualquer operação destrutiva.
+- Mudar a arquitetura de forma significativa.
+- Alterar infraestrutura ou configurações do GitHub, rodar migrations remotas ou fazer deploy. Merge não autoriza deploy.
+- Qualquer ação com risco de descartar trabalho ou dados, como excluir branches ou arquivos importantes.
 
-Cada autorização vale para uma operação: commit não autoriza push, e push não autoriza merge nem deploy. Isso também vale para subagents, plugins, hooks, scripts e MCP. Antes do commit, use `prepare-commit`.
+Isso também vale para subagents, plugins, hooks, scripts e MCP.
 
-**Nunca:** force push, `reset --hard`, descartar trabalho para resolver conflito, contornar os hooks ou usar modos que ignoram permissões.
+**Nunca:** force push, `reset --hard`, push direto na `main`, merge sem CI verde, descartar trabalho para resolver conflito, contornar os hooks ou as proteções do GitHub, ou usar modos que ignoram permissões.
 
 ## Trabalho simultâneo
 
-Os dois podem trabalhar na mesma funcionalidade; as tarefas não têm dono. Prefira branches separadas, mudanças pequenas e sincronização frequente. Em conflito, entenda os dois lados, preserve ambos, **proponha a resolução antes de aplicar** e teste depois. Detalhes em `docs/WORKFLOW.md`.
+Os dois podem trabalhar na mesma funcionalidade; as tarefas não têm dono. Prefira branches separadas, mudanças pequenas e sincronização frequente. Em conflito, entenda os dois lados, preserve ambos, teste depois e, se algo for descartado ou a mesma lógica mudou nos dois lados, **proponha antes de aplicar**. Detalhes em `docs/WORKFLOW.md`.
 
 ## Segurança
 
@@ -57,7 +60,7 @@ O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Nã
 - Documentação e textos da tela em português; código, branches e commits em inglês.
 - Branches: `feature/GH-000-descricao`, `fix/...`, `docs/...`. Commits: Conventional Commits.
 - TypeScript strict. Sem Docker, Prisma, Redis, microsserviços ou outra tecnologia nova sem aprovação.
-- Com o Superpowers: os planos vão para `docs/superpowers/`, **sem commit automático**; não crie worktrees ou branches sem autorização. O fluxo completo (brainstorming, plano escrito, execução por etapas) é só para funcionalidade nova, mudança de arquitetura ou trabalho de várias partes. Isto prevalece sobre a regra do plugin de acionar uma skill "com 1% de chance".
+- Com o Superpowers: os planos vão para `docs/superpowers/`, sem worktrees; commits, branches e integração seguem `prepare-commit`, não as skills do plugin. O fluxo completo (brainstorming, plano escrito, execução por etapas) é só para funcionalidade nova, mudança de arquitetura ou trabalho de várias partes. Isto prevalece sobre a regra do plugin de acionar uma skill "com 1% de chance".
 
 ## Comandos
 

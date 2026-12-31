@@ -5,20 +5,22 @@ O objetivo é facilitar o trabalho a dois, sem burocracia.
 ## Uma sessão típica
 
 1. Abra o Claude Code na pasta do projeto e diga "vamos começar" (skill `start-session`).
-2. Escolha a tarefa e aprove o plano.
-3. Trabalhe em uma branch própria, em passos pequenos.
-4. Diga "terminei" (skill `finish-session`).
-5. Autorize o commit, depois o push e depois o Pull Request, um de cada vez.
-6. Com o CI verde, autorize o merge. A revisão do outro colaborador é bem-vinda, mas não obrigatória.
+2. Peça a alteração em linguagem natural. Se for grande, aprove o plano.
+3. O Claude implementa, valida e leva até a `main`: branch, commit, push, Pull Request, CI e merge (skill `prepare-commit`).
+4. Leia o resumo e teste o resultado.
+
+Para ver antes de integrar, diga "não faça o merge ainda". A revisão do outro colaborador é bem-vinda, mas não obrigatória.
 
 ## Autorizações
 
-O Claude pergunta antes de: criar ou alterar repositórios; criar ou trocar branches; `pull`, `commit`, `push`, Pull Request, `merge` e `rebase`; instalar ou atualizar dependências, skills e plugins; alterar infraestrutura; rodar migrations remotas; fazer deploy; excluir arquivos importantes ou dados; qualquer operação destrutiva.
+**Uma aprovação basta.** Aprovar a alteração autoriza todo o versionamento dela: sincronizar, criar e trocar branches, commit, push da branch, Pull Request, corrigir falhas do CI, merge com CI verde e resolver conflitos simples (D-015).
 
-- Cada autorização vale para uma operação. Commit não autoriza push. Push não autoriza merge nem deploy.
+**O Claude ainda pergunta antes de:** instalar ou atualizar dependências, skills e plugins; mudar a arquitetura de forma significativa; alterar infraestrutura ou configurações do GitHub; rodar migrations remotas; fazer deploy; qualquer ação com risco de descartar trabalho ou dados.
+
+**Proibido:** force push, `reset --hard`, push direto na `main`, merge sem CI verde e atalhos contra as proteções.
+
 - Vale também para subagents, plugins, hooks, scripts e MCP.
-- Antes do commit, o Claude mostra: branch atual, resumo, arquivos modificados, resultado dos testes e mensagem sugerida.
-- Consultas como `git status`, `git diff`, `git log` e `git fetch` são livres: não mudam seus arquivos.
+- Merge não autoriza deploy.
 
 ## Branches e commits
 
@@ -31,7 +33,7 @@ O Claude pergunta antes de: criar ou alterar repositórios; criar ou trocar bran
 
 Os dois podem mexer na mesma funcionalidade. As tarefas não têm dono.
 
-**Antes de começar ou de uma alteração relevante:** ver a branch e o estado local, rodar `git fetch`, comparar commits locais e remotos, procurar sobreposição com outras branches e ler os notebooks que mudaram. Se for preciso sincronizar, o Claude recomenda e espera autorização.
+**Antes de começar ou de uma alteração relevante:** ver a branch e o estado local, rodar `git fetch`, comparar commits locais e remotos, procurar sobreposição com outras branches e ler os notebooks que mudaram. O Claude sincroniza sozinho quando não há risco para o trabalho local.
 
 **Antes de commit, push ou merge:** verificar o remoto de novo, avaliar incompatibilidades e rodar as validações.
 
@@ -44,7 +46,7 @@ Conflito é o Git avisando que os dois mudaram o mesmo trecho. Não é erro.
 1. Listar os arquivos e trechos envolvidos.
 2. Entender o objetivo dos dois lados, lendo commits e PRs.
 3. Propor uma resolução que preserve os dois trabalhos.
-4. Aplicar somente após autorização, principalmente se algo for descartado ou modificado.
+4. Conflito simples, com os dois lados preservados: aplicar e avisar. Se algo for descartado ou os dois mudaram a mesma lógica: esperar autorização.
 5. Rodar os testes.
 
 Proibido: force push, `reset --hard` e descartar alterações automaticamente. Os hooks bloqueiam os casos comuns.
