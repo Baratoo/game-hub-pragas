@@ -267,3 +267,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** GH-065 publicada, versão `87b649d7`, sem migration.
 - **Validações:** páginas e `/api/health` com 200; `/api/local` recusa quem não entrou.
 - **Próximo passo:** cada pessoa conferir horas, datas e conquistas da própria conta com a Steam (GH-037).
+
+## 31/12/2026: Botão Atualizar mais leve
+
+- **Feito:** o botão lê a biblioteca e as conquistas; as capas ficam só para a tarefa periódica (GH-065).
+- **Motivo:** medido em produção, o pedido gastou 12 ms, acima dos 10 ms do plano gratuito, sem falhar.
+- **Validações:** 241 testes de unidade e API e 57 no navegador.
+- **Próximo passo:** medir de novo depois de publicar.

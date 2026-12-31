@@ -84,12 +84,8 @@ export async function requestSync(env: Env, user: User, ctx: ExecutionContext) {
     throw new HttpError(429, "too_soon");
   }
   const synced = await syncLibrary(env, user);
-  ctx.waitUntil(
-    (async () => {
-      if (synced) await syncProgress(env, user);
-      await completeGames(env);
-    })(),
-  );
+  // As capas ficam para a tarefa periódica: junto com elas, o pedido mediu 12 dos 10 ms permitidos.
+  if (synced) ctx.waitUntil(syncProgress(env, user));
   return json(await readSyncStatus(env, user));
 }
 
