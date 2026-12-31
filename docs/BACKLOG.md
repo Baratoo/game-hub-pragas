@@ -49,6 +49,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-050 | Coletar uso da família e itens da Oficina       | P1         | Em revisão | GH-048                 |
 | GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Em revisão | GH-044                 |
 | GH-052 | Mostrar os dados do computador no site          | P1         | Em revisão | GH-048                 |
+| GH-053 | Registrar sessões a partir de 10 segundos       | P1         | Em revisão | GH-043                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -364,7 +365,7 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-026, GH-044, GH-045
 
 - [x] Histórico real aparece no site e confere com o registro local
 - [x] Sessão nova aparece sem ação manual
-- [ ] Coletor instalado no segundo computador pelo README
+- [x] Coletor instalado no segundo computador pelo README
 
 ## Segunda etapa: evolução da coleta local
 
@@ -418,6 +419,15 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-048
 - [x] Tempo da Steam e tempo medido pelo coletor aparecem separados
 - [x] Funciona em celular e desktop, com carregando, vazio e erro
 - [ ] Conferido no site publicado, com os dados reais
+
+### GH-053: Registrar sessões a partir de 10 segundos
+
+Antes, sessões com menos de 1 minuto eram descartadas. Vale para sessões novas: as curtas já lidas não voltam.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-043
+
+- [x] Sessão de 10 segundos ou mais é guardada; abaixo disso, não
+- [ ] Sessão curta real aparece no site com a versão nova do coletor
 
 ## Fase 3: Biblioteca pessoal
 

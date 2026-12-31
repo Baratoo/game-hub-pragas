@@ -94,3 +94,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Limites:** a Oficina traz só códigos, sem nomes. Jogos sem nome no computador esperam a tarefa diária ou a API da Steam.
 - **Não comprovado:** nada disto foi publicado na Cloudflare nem instalado; falta a migration `0002_local_data.sql`.
 - **Próximo passo:** publicar, com autorização, e conferir com dados reais.
+
+## 31/12/2026: Coletor no segundo computador e sessões curtas
+
+- **Feito:** coletor 0.1.0 instalado e conectado no segundo computador (GH-046). O mínimo de uma sessão caiu de 1 minuto para 10 segundos, a pedido de um dos responsáveis (GH-053).
+- **Validações:** 172 sessões do histórico marcadas como enviadas no segundo computador; 30 testes do coletor, incluindo os limites de 9 e 10 segundos.
+- **Não comprovado:** sessão ao vivo no segundo computador e sessão curta no site. A regra nova só vale depois de publicar e instalar outra versão do coletor.
+- **Próximo passo:** publicar a versão nova do coletor.
