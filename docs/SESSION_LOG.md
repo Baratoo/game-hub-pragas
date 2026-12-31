@@ -239,3 +239,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** testes unitários e e2e, com um teste novo em 1920, 2560, 3440 e 3840 px; jogos reais em banco descartável.
 - **Limite conhecido:** no Histórico, a capa do jogo mais jogado passa do tamanho original da imagem e pode perder nitidez em telas muito largas.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Publicação do ajuste para monitores grandes
+
+- **Feito:** GH-063 publicada, versão `fc535549`, sem migration.
+- **Validações:** páginas e `/api/health` com 200; arquivos no ar iguais aos do build.
+- **Atenção:** o PR #44, aberto, também usa o número GH-063 e mexe na página inicial, na aba Jogos e no menu. Precisa de outro número e de atualizar com a `main`.
