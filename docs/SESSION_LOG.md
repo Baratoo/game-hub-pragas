@@ -394,3 +394,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Medido em produção:** com uma conta real, as rotas da Loja gastaram até 3 ms.
 - **Não comprovado:** se as sugestões fazem sentido para cada pessoa.
 - **Próximo passo:** cada um abrir a Loja e dizer o que achou das sugestões.
+
+## 31/12/2026: Loja conferida com uma conta real
+
+- **Comprovado:** um dos responsáveis abriu a Loja publicada e confirmou que as sugestões combinam (GH-071).
+- **Medido em produção:** em 9 minutos de uso, nenhum erro. Os detalhes da prévia tiveram um pico de 9 ms em 62 pedidos.
+- **Próximo passo:** a conferência do outro responsável e um teste em celular de verdade.

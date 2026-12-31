@@ -672,7 +672,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-070
 - [x] Equilíbrio entre o momento atual e o histórico, com testes de perfis fictícios
 - [x] Sem jogos que a pessoa já conhece, abandonou, removeu ou que a família já compartilha
 - [x] Com poucos dados, nada é apresentado como pessoal
-- [ ] Conferido com a conta real de cada um
+- [x] Conferido com a conta real de um dos responsáveis, em 31/12/2026: as sugestões combinam
+- [ ] Conferido com a conta real do outro
 
 ### GH-072: Loja, página
 
