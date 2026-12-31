@@ -17,12 +17,12 @@ As regras do [CLAUDE.md](../CLAUDE.md) prevalecem sobre tudo que está aqui.
 | `prepare-commit`       | Antes de salvar no Git                          |
 | `research-integration` | Para saber se uma API oferece o que queremos    |
 
-Peça em linguagem natural ou digite `/nome-da-skill`.
+Peça em linguagem natural ou digite `/nome-da-skill`. Skills e subagents consomem tokens: use só quando a tarefa precisar.
 
 ## Plugin: Superpowers
 
 - Versão 7.0.2, licença MIT, commit `22f0b463e7a5e579904dd6211a520321035526f7`, de [obra/superpowers](https://github.com/obra/superpowers), pelo marketplace oficial da Anthropic.
-- Usado para planejamento, depuração, testes, revisão e verificação.
+- Usado para planejamento, depuração, testes, revisão e verificação. O fluxo completo fica para funcionalidade nova, mudança de arquitetura ou trabalho de várias partes; em mudança simples, não é necessário.
 - Tem um hook que, no início da sessão, apenas acrescenta instruções ao contexto.
 - Os modelos dele preveem commits, branches e worktrees. Aqui isso continua exigindo autorização.
 
@@ -45,7 +45,7 @@ O repositório da Vercel declara a licença MIT no README, sem arquivo próprio.
 
 **Alterações nossas:**
 
-- `shadcn`: removidas a autorização prévia para `npx shadcn@latest` e a execução automática ao carregar. Orienta a usar a versão do projeto (`pnpm exec shadcn`) e a pedir autorização. Sem avaliações, imagens e configuração de outro agente.
+- `shadcn`: removidas a autorização prévia para `npx shadcn@latest` e a execução automática ao carregar. Todos os comandos usam a versão do projeto (`pnpm exec shadcn`) e os que alteram arquivos pedem autorização. A consulta à documentação externa deixou de ser obrigatória em edições simples. Sem avaliações, imagens e configuração de outro agente.
 - `vercel-react-best-practices`: sem `REFERENCE.md`, que repete as regras, e sem arquivos de manutenção.
 - `supabase` e `supabase-postgres-best-practices`: sem changelog e arquivos de manutenção; licença incluída em cada pasta.
 
@@ -96,7 +96,7 @@ Se o hook falhar, a ação é bloqueada. Isso exige Node instalado e Claude Code
 - Só vale para o Claude Code. Comandos digitados por você no terminal não passam por ele.
 - Ferramentas MCP são classificadas pelo nome. Um nome enganoso pode escapar.
 - Ferramentas de edição não passam pelo hook. Mudanças em `.claude/` merecem atenção na revisão.
-- Uma configuração pessoal pode desligar hooks. Por isso a `main` também será protegida no GitHub (GH-008).
+- Uma configuração pessoal pode desligar hooks. Por isso a `main` também é protegida no GitHub (GH-008).
 
 Para mudar uma regra: ajuste `guard-rules.mjs`, inclua um teste, rode `pnpm test` e registre em [DECISIONS.md](DECISIONS.md) se a política mudar.
 

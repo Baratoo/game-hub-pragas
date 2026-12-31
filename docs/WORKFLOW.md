@@ -9,7 +9,7 @@ O objetivo é facilitar o trabalho a dois, sem burocracia.
 3. Trabalhe em uma branch própria, em passos pequenos.
 4. Diga "terminei" (skill `finish-session`).
 5. Autorize o commit, depois o push e depois o Pull Request, um de cada vez.
-6. O outro colaborador olha o Pull Request antes do merge.
+6. Com o CI verde, autorize o merge. A revisão do outro colaborador é bem-vinda, mas não obrigatória.
 
 ## Autorizações
 
@@ -22,7 +22,7 @@ O Claude pergunta antes de: criar ou alterar repositórios; criar ou trocar bran
 
 ## Branches e commits
 
-- `main` fica sempre estável e recebe mudanças por Pull Request. O commit inicial é a exceção.
+- `main` fica sempre estável e só recebe mudanças por Pull Request com o CI verde. A aprovação do outro colaborador não é exigida (D-013).
 - Uma branch por alteração ou sessão: `feature/GH-024-steam-library`, `fix/GH-027-session-duration`, `docs/GH-010-steam-auth`.
 - Se os dois trabalharem na mesma tarefa, usem finais diferentes: `feature/GH-024-library-list` e `feature/GH-024-library-filters`.
 - Commits em inglês, no padrão Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
@@ -31,7 +31,7 @@ O Claude pergunta antes de: criar ou alterar repositórios; criar ou trocar bran
 
 Os dois podem mexer na mesma funcionalidade. As tarefas não têm dono.
 
-**Antes de começar ou de uma alteração relevante:** ver a branch e o estado local, rodar `git fetch`, comparar commits locais e remotos, procurar sobreposição com outras branches e ler os notebooks atualizados. Se for preciso sincronizar, o Claude recomenda e espera autorização.
+**Antes de começar ou de uma alteração relevante:** ver a branch e o estado local, rodar `git fetch`, comparar commits locais e remotos, procurar sobreposição com outras branches e ler os notebooks que mudaram. Se for preciso sincronizar, o Claude recomenda e espera autorização.
 
 **Antes de commit, push ou merge:** verificar o remoto de novo, avaliar incompatibilidades e rodar as validações.
 

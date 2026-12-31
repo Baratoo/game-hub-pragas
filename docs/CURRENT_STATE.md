@@ -14,19 +14,19 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Ainda não comprovado
 
+- Proteção da `main` na prática: as regras estão ativas no GitHub, mas ainda não foram vistas recusando um push direto ou um merge sem CI verde (GH-008).
 - Instalação no segundo computador (GH-009).
 - Subagents e Superpowers em uma sessão nova do Claude Code, e a pergunta antes de um commit (GH-004 e GH-005). O bloqueio de `.env` pelo hook e o carregamento das skills copiadas já foram vistos em uso.
 
 ## Bloqueios
 
-Não há bloqueio técnico conhecido. O convite (GH-006) depende do usuário do GitHub do segundo colaborador.
+Nenhum para as pesquisas da Steam. O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
 
-1. GH-006: convidar o segundo colaborador.
-2. GH-008: proteger a `main`.
-3. GH-009: o segundo colaborador segue o README.
-4. GH-010 e GH-011: começar a pesquisa da Steam.
+1. GH-010 e GH-011: começar a pesquisa da Steam. Não dependem do segundo colaborador.
+2. GH-008: comprovar a proteção da `main` nos próximos Pull Requests.
+3. GH-009: convidar o segundo colaborador, que segue o README.
 
 ## Pontos de atenção
 
