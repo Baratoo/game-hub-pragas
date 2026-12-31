@@ -64,3 +64,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisões:** D-019 a D-021. Coletor sem compactação: arquivo maior, mas 13 MB de memória em vez de 121 MB.
 - **Não comprovado:** entrada real, conexão do coletor e sessão ao vivo (GH-046); segundo computador (GH-009).
 - **Próximo passo:** GH-046.
+
+## 31/12/2026: Coletor 0.1.0 no GitHub
+
+- **Feito:** instalador gerado da `main` e publicado como versão `v0.1.0`; instalação explicada no README.
+- **Validações:** 27 testes do coletor; busca por caminhos, nomes e contas da Steam no arquivo, sem achados; arquivo baixado do GitHub idêntico ao gerado.
+- **Não comprovado:** o teste real (GH-046).
+- **Próximo passo:** GH-046.

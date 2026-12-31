@@ -6,6 +6,14 @@
 
 Next.js, React, TypeScript, Tailwind CSS e shadcn/ui. Um coletor para Windows em C# registra as sessões da Steam, e a Cloudflare hospeda o site, a API e o banco.
 
+## Instalar o coletor
+
+Para registrar seus jogos, não é preciso instalar as ferramentas de programação:
+
+1. Baixe o `GameHubColetor.exe` da [versão mais recente](https://github.com/Baratoo/game-hub-pragas/releases/latest) e abra.
+2. O programa não tem assinatura digital. Se o Windows avisar, clique em **Mais informações** e em **Executar assim mesmo**.
+3. Clique com o botão direito no ícone do rato, perto do relógio, e escolha **Conectar**. Só contas da Steam convidadas entram.
+
 ## Começar no Windows
 
 Use o PowerShell ou o terminal do VS Code. Depois de instalar um programa, feche e abra o terminal.

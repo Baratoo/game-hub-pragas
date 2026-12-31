@@ -8,6 +8,8 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída neste computador; falta o segundo (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
+**Coletor 0.1.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), ainda sem o teste real (GH-046).
+
 ## Validado neste computador
 
 Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho de desktop e celular.
