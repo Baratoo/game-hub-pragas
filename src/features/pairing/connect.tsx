@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { useMe } from "@/features/account/use-me";
 import { api, loginPath } from "@/lib/api";
 
@@ -53,17 +55,18 @@ export function Connect() {
         <strong>{me.name ?? me.steamId}</strong>. De cada sessão, saem do computador o jogo, o
         início, o fim e a origem do registro.
       </p>
-      <label className="flex w-full max-w-sm flex-col gap-2 font-semibold">
-        Nome deste computador
-        <input
+      <Field className="max-w-sm">
+        <FieldLabel htmlFor="nome">Nome deste computador</FieldLabel>
+        <Input
+          id="nome"
           name="nome"
           defaultValue="Meu PC"
           required
           maxLength={40}
           autoComplete="off"
-          className="h-11 rounded-md border border-input bg-card px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="h-11"
         />
-      </label>
+      </Field>
       {state === "error" && (
         <p role="alert">Não foi possível conectar. Abra o coletor e tente de novo.</p>
       )}

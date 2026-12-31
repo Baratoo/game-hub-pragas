@@ -2,21 +2,27 @@
 
 import { useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/features/history/format";
-import { api, type Device } from "@/lib/api";
+import { Page } from "@/features/shell/page";
+import { api } from "@/lib/api";
+import { DOWNLOAD } from "@/lib/links";
 
-const DOWNLOAD = "https://github.com/Baratoo/game-hub-pragas/releases/latest";
+import { useAccount } from "./account";
 
-export function Devices({ initial }: { initial: Device[] }) {
-  const [devices, setDevices] = useState(initial);
+export function Devices() {
+  const {
+    me: { devices },
+    removeDevice,
+  } = useAccount();
   const [confirming, setConfirming] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
 
   async function disconnect(id: number) {
     try {
       await api(`/devices/${id}`, { method: "DELETE" });
-      setDevices((current) => current.filter((device) => device.id !== id));
+      removeDevice(id);
       setFailed(false);
     } catch {
       setFailed(true);
@@ -25,53 +31,77 @@ export function Devices({ initial }: { initial: Device[] }) {
   }
 
   return (
-    <section aria-labelledby="computadores" className="flex flex-col items-start gap-4">
-      <h2 id="computadores" className="text-2xl font-bold tracking-tight">
-        Computadores conectados
-      </h2>
-      {devices.length === 0 ? (
-        <p className="max-w-prose text-muted-foreground">
-          Nenhum computador conectado. Depois de instalar, clique no ícone do coletor, perto do
-          relógio do Windows, e escolha Conectar.
-        </p>
-      ) : (
-        <ul className="w-full divide-y divide-border">
-          {devices.map((device) => (
-            <li key={device.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-semibold">{device.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {device.lastSeenAt
-                    ? `Último envio em ${formatDate(device.lastSeenAt)}`
-                    : "Ainda não enviou sessões"}
-                </p>
-              </div>
-              {confirming === device.id ? (
-                <div className="flex gap-2">
-                  <Button variant="destructive" onClick={() => disconnect(device.id)}>
-                    Confirmar desconexão
-                  </Button>
-                  <Button variant="ghost" onClick={() => setConfirming(null)}>
-                    Cancelar
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  variant="secondary"
-                  onClick={() => setConfirming(device.id)}
-                  aria-label={`Desconectar ${device.name}`}
+    <Page
+      title="Computadores"
+      about="O coletor roda no Windows, perto do relógio, e envia suas sessões para cá."
+    >
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-labelledby="conectados" className="flex min-w-0 flex-col gap-4">
+          <h2 id="conectados" className="text-xl type-title">
+            Conectados
+          </h2>
+          {devices.length === 0 ? (
+            <p className="max-w-prose text-muted-foreground">Nenhum computador conectado.</p>
+          ) : (
+            <ul className="divide-y border-y">
+              {devices.map((device) => (
+                <li
+                  key={device.id}
+                  className="flex min-h-20 flex-wrap items-center justify-between gap-3 py-4"
                 >
-                  Desconectar
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {failed && <p role="alert">Não foi possível desconectar. Tente de novo.</p>}
-      <a className={buttonVariants({ variant: "secondary", size: "lg" })} href={DOWNLOAD}>
-        Baixar o coletor para Windows
-      </a>
-    </section>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-semibold wrap-anywhere">{device.name}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {device.lastSeenAt
+                        ? `Último envio em ${formatDate(device.lastSeenAt)}`
+                        : "Ainda não enviou sessões"}
+                    </p>
+                  </div>
+                  {confirming === device.id ? (
+                    <div className="flex gap-2">
+                      <Button variant="destructive" onClick={() => disconnect(device.id)}>
+                        Confirmar desconexão
+                      </Button>
+                      <Button variant="ghost" onClick={() => setConfirming(null)}>
+                        Cancelar
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setConfirming(device.id)}
+                      aria-label={`Desconectar ${device.name}`}
+                    >
+                      Desconectar
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {failed && (
+            <Alert variant="destructive">
+              <AlertDescription>Não foi possível desconectar. Tente de novo.</AlertDescription>
+            </Alert>
+          )}
+        </section>
+        <section
+          aria-labelledby="adicionar"
+          className="flex flex-col items-start gap-4 rounded-lg bg-card p-6"
+        >
+          <h2 id="adicionar" className="text-xl type-title">
+            Adicionar computador
+          </h2>
+          <ol className="flex list-decimal flex-col gap-2 pl-5 text-muted-foreground marker:text-brand-text">
+            <li>Baixe e abra o coletor no computador onde você joga.</li>
+            <li>Clique no ícone dele, perto do relógio do Windows.</li>
+            <li>Escolha Conectar.</li>
+          </ol>
+          <a className={buttonVariants({ size: "lg" })} href={DOWNLOAD}>
+            Baixar o coletor para Windows
+          </a>
+        </section>
+      </div>
+    </Page>
   );
 }

@@ -115,3 +115,9 @@ Fora da primeira etapa. Podem esperar.
 ## D-023: Responsáveis na Cloudflare, convidados no site
 
 31/12/2026 · Aceita, pedida por um dos responsáveis. O segredo `ALLOWED_STEAM_IDS` passa a definir os **responsáveis**, que entram sempre e liberam outras pessoas em Configurações. Os convidados ficam na tabela `allowed_people` e só usam o site. Assim ninguém tranca os responsáveis para fora, e um convidado não abre a porta para outros. Remover alguém corta o acesso na hora e mantém os dados.
+
+## D-024: Identidade do Pragas em preto, grafite e roxo
+
+Em revisão. O site ganha menu lateral, letra Archivo e o roxo do lenço como único destaque ([DESIGN.md](DESIGN.md)). O dourado fica só no emblema. Os gráficos são próprios, sem biblioteca nova: são colunas simples.
+
+Os indicadores são calculados no navegador, a partir do histórico completo, buscado em páginas de 50. Isso evita mexer na API enquanto a integração com a Steam é feita. Com alguns milhares de sessões, vale criar um resumo pronto no servidor.

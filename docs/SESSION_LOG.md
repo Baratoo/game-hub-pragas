@@ -150,3 +150,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** páginas e entrada respondendo; API recusa quem não entrou; usuários e sessões preservados.
 - **Não comprovado:** liberar uma pessoa real pelo site.
 - **Próximo passo:** um dos responsáveis testar em Configurações.
+
+## 31/12/2026: Identidade visual e telas novas
+
+- **Feito:** menu lateral, visão geral, histórico com faixa de 24 horas, biblioteca com capas, computadores e entrada (GH-056). Componentes do shadcn/ui adicionados, sem pacote novo.
+- **Decisões:** D-024 e [DESIGN.md](DESIGN.md).
+- **Validações:** testes do site e da API, e2e em desktop e celular e capturas em cinco larguras.
+- **Não comprovado:** uso no site publicado.
+- **Próximo passo:** aprovar o layout e publicar.

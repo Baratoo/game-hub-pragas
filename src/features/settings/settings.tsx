@@ -1,11 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
-import { Mascot } from "@/components/logo";
-import { Button } from "@/components/ui/button";
-import { api, ApiError } from "@/lib/api";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { LoadError } from "@/features/history/messages";
+import { Page, Section } from "@/features/shell/page";
+import { api, ApiError, loginPath } from "@/lib/api";
 
 type Person = { steamId: string; name: string | null; joined: boolean };
 
@@ -61,87 +66,90 @@ function People({ initial }: { initial: Person[] }) {
   }
 
   return (
-    <section aria-labelledby="pessoas" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h2 id="pessoas" className="text-2xl font-bold tracking-tight">
-          Quem pode entrar
-        </h2>
-        <p className="max-w-prose text-muted-foreground">
-          Cada pessoa entra com a própria conta da Steam e vê só os próprios dados.
-        </p>
-      </div>
-
-      <form onSubmit={add} className="flex flex-col items-start gap-3">
-        <label htmlFor="perfil" className="font-semibold">
-          SteamID ou link do perfil
-        </label>
-        <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row">
-          <input
-            id="perfil"
-            value={profile}
-            onChange={(event) => setProfile(event.target.value)}
-            required
-            maxLength={200}
-            autoComplete="off"
-            spellCheck={false}
-            aria-describedby="perfil-ajuda"
-            className="h-11 w-full rounded-md border border-input bg-card px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
-          />
-          <Button type="submit" size="lg" className="h-11" disabled={sending}>
+    <Section
+      id="pessoas"
+      title="Quem pode entrar"
+      about="Cada pessoa entra com a própria conta da Steam e vê só os próprios dados."
+    >
+      <div className="grid items-start gap-10 lg:grid-cols-[24rem_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {notice && !notice.error && (
+            <Alert role="status">
+              <AlertDescription className="text-foreground">{notice.text}</AlertDescription>
+            </Alert>
+          )}
+          {people.length === 0 ? (
+            <p className="text-muted-foreground">Nenhuma pessoa liberada por aqui ainda.</p>
+          ) : (
+            <ul className="divide-y border-y">
+              {people.map((person) => (
+                <li
+                  key={person.steamId}
+                  className="flex flex-wrap items-center justify-between gap-3 py-4"
+                >
+                  <div className="min-w-0">
+                    <h3 className="font-semibold wrap-anywhere">{label(person)}</h3>
+                    <p className="text-sm text-muted-foreground tabular-nums">
+                      {person.steamId}, {person.joined ? "já entrou" : "ainda não entrou"}
+                    </p>
+                  </div>
+                  {confirming === person.steamId ? (
+                    <div className="flex flex-col gap-2">
+                      <p className="text-sm">
+                        O acesso acaba na hora. Os dados dela ficam guardados.
+                      </p>
+                      <div className="flex gap-2">
+                        <Button variant="destructive" onClick={() => remove(person)}>
+                          Confirmar remoção
+                        </Button>
+                        <Button variant="ghost" onClick={() => setConfirming(null)}>
+                          Cancelar
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      aria-label={`Remover ${label(person)}`}
+                      onClick={() => setConfirming(person.steamId)}
+                    >
+                      Remover
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <form onSubmit={add} className="order-first flex flex-col gap-4 rounded-lg bg-card p-6">
+          <Field data-invalid={notice?.error || undefined}>
+            <FieldLabel htmlFor="perfil">SteamID ou link do perfil</FieldLabel>
+            <Input
+              id="perfil"
+              name="perfil"
+              value={profile}
+              onChange={(event) => setProfile(event.target.value)}
+              required
+              maxLength={200}
+              autoComplete="off"
+              spellCheck={false}
+              aria-describedby="perfil-ajuda"
+              aria-invalid={notice?.error || undefined}
+              className="h-11"
+            />
+            {notice?.error && <FieldError>{notice.text}</FieldError>}
+            <FieldDescription id="perfil-ajuda">
+              Peça à pessoa para abrir o perfil dela na Steam, clicar com o botão direito na página
+              e escolher Copiar URL da página.
+            </FieldDescription>
+          </Field>
+          <Button type="submit" size="lg" disabled={sending}>
+            {sending && <Spinner data-icon="inline-start" />}
             {sending ? "Procurando…" : "Liberar entrada"}
           </Button>
-        </div>
-        <p id="perfil-ajuda" className="max-w-prose text-sm text-muted-foreground">
-          Peça à pessoa para abrir o perfil dela na Steam, clicar com o botão direito na página e
-          escolher Copiar URL da página.
-        </p>
-      </form>
-
-      <p role={notice?.error ? "alert" : "status"} className="min-h-6">
-        {notice?.text}
-      </p>
-
-      {people.length === 0 ? (
-        <p className="text-muted-foreground">Nenhuma pessoa liberada por aqui ainda.</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {people.map((person) => (
-            <li
-              key={person.steamId}
-              className="flex flex-wrap items-center justify-between gap-3 py-3"
-            >
-              <div className="min-w-0">
-                <h3 className="font-semibold wrap-anywhere">{label(person)}</h3>
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  {person.steamId}, {person.joined ? "já entrou" : "ainda não entrou"}
-                </p>
-              </div>
-              {confirming === person.steamId ? (
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm">O acesso acaba na hora. Os dados dela ficam guardados.</p>
-                  <div className="flex gap-2">
-                    <Button variant="destructive" onClick={() => remove(person)}>
-                      Confirmar remoção
-                    </Button>
-                    <Button variant="ghost" onClick={() => setConfirming(null)}>
-                      Cancelar
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <Button
-                  variant="secondary"
-                  aria-label={`Remover ${label(person)}`}
-                  onClick={() => setConfirming(person.steamId)}
-                >
-                  Remover
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+        </form>
+      </div>
+    </Section>
   );
 }
 
@@ -163,40 +171,34 @@ export function Settings() {
   }, [load]);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-12 px-6 py-8 sm:py-12">
-      <header className="flex flex-col gap-8">
-        <Link
-          href="/"
-          prefetch={false}
-          className="flex items-center gap-3 self-start font-extrabold tracking-tight"
-        >
-          <Mascot className="size-12" />
-          {state === "out" ? "Ir para a entrada" : "Voltar ao histórico"}
-        </Link>
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Configurações</h1>
-      </header>
-      {typeof state === "object" ? (
-        <People initial={state} />
-      ) : (
-        <div role="status" className="flex flex-col items-start gap-4">
-          {state === "loading" && <p className="text-muted-foreground">Carregando…</p>}
-          {state === "out" && <p>Entre com a Steam para abrir as configurações.</p>}
-          {state === "denied" && <p>Só os responsáveis pelo site podem liberar pessoas.</p>}
-          {state === "error" && (
-            <>
-              <p>Não foi possível carregar. Confira a internet e tente de novo.</p>
-              <Button
-                onClick={() => {
-                  setState("loading");
-                  void load();
-                }}
-              >
-                Tentar de novo
-              </Button>
-            </>
-          )}
+    <Page title="Configurações">
+      {typeof state === "object" && <People initial={state} />}
+      {state === "loading" && (
+        <div role="status">
+          <span className="sr-only">Carregando…</span>
+          <Skeleton className="h-64" />
         </div>
       )}
-    </main>
+      {state === "out" && (
+        <div role="status" className="flex flex-col items-start gap-4">
+          <p>Sua entrada venceu. Entre com a Steam para abrir as configurações.</p>
+          <a className={buttonVariants({ size: "lg" })} href={loginPath()}>
+            Entrar com a Steam
+          </a>
+        </div>
+      )}
+      {state === "denied" && (
+        <p role="status">Só os responsáveis pelo site podem liberar pessoas.</p>
+      )}
+      {state === "error" && (
+        <LoadError
+          title="Não foi possível carregar as configurações"
+          onRetry={() => {
+            setState("loading");
+            void load();
+          }}
+        />
+      )}
+    </Page>
   );
 }

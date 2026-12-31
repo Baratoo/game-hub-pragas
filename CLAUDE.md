@@ -76,6 +76,7 @@ O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Nã
 | O que o produto deve fazer             | `docs/SCOPE.md`          |
 | Fases                                  | `docs/ROADMAP.md`        |
 | Estrutura, stack e infraestrutura      | `docs/ARCHITECTURE.md`   |
+| Cores, letra e blocos das telas        | `docs/DESIGN.md`         |
 | Cloudflare: publicar e mudar de conta  | `docs/INFRASTRUCTURE.md` |
 | Por que decidimos algo                 | `docs/DECISIONS.md`      |
 | APIs, limites e pesquisas              | `docs/RESEARCH.md`       |

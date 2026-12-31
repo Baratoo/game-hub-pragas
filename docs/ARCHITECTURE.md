@@ -115,7 +115,7 @@ Criar cada pasta só quando houver código para ela:
 
 ## Visual
 
-Tema escuro único com as cores do emblema do Pragas Club: preto, roxo do lenço, cinza do pelo e dourado dos anéis, definidas em `src/app/globals.css`. Use as cores pelos nomes (`bg-background`, `bg-primary`, `text-gold`). O emblema e o rato ficam em `public/` e aparecem por `src/components/logo.tsx`; o mesmo rato é o ícone do site e do coletor.
+Tema escuro único com as cores do emblema do Pragas Club, definidas em `src/app/globals.css`. Quando usar cada cor, a letra e os blocos prontos estão em [DESIGN.md](DESIGN.md). O emblema e o rato ficam em `public/` e aparecem por `src/components/logo.tsx`; o mesmo rato é o ícone do site e do coletor.
 
 ## Infraestrutura gratuita
 
