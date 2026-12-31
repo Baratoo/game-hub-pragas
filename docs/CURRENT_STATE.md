@@ -4,13 +4,13 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
-**Segunda etapa, em revisão.** Coleta local ampliada (GH-048 a GH-052), pronta no código e **ainda não publicada**: faltam a migration `0002_local_data.sql`, o deploy e o coletor 0.2.0. A integração com a API da Steam segue em paralelo; o ponto de encontro é a [D-022](DECISIONS.md).
+**Segunda etapa concluída.** Coleta local ampliada (GH-048 a GH-052) publicada em 31/12/2026. A integração com a API da Steam segue em paralelo; o ponto de encontro é a [D-022](DECISIONS.md).
 
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
-**Coletor 0.1.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), validado no primeiro computador com uma conta e um jogo reais (GH-046).
+**Coletor 0.2.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), validado no primeiro computador com uma conta e um jogo reais (GH-046).
 
 ## Validado nos dois computadores
 
