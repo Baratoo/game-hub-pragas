@@ -54,6 +54,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-055 | Liberar pessoas pela página Configurações       | P1         | Em revisão | GH-022                 |
 | GH-056 | Criar a identidade visual e refazer as telas    | P1         | Concluída  | GH-052                 |
 | GH-057 | Transformar a visão geral em uma home gamer     | P1         | Em revisão | GH-056                 |
+| GH-058 | Listar os jogos e abrir a página de cada um     | P1         | Em revisão | GH-057                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Em revisão | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -478,6 +479,20 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-056
 - [x] Biblioteca com todos os jogos, busca, filtro, favorito e estado, sem perder o que já mostrava
 - [x] Só dados reais, conferidos em celular, tablet, desktop e monitor largo
 - [ ] Migration `0004_user_games.sql` aplicada e site publicado
+
+### GH-058: Listar os jogos e abrir a página de cada um
+
+A aba Jogos substitui a Biblioteca e mantém favorito, estado e jogar. As seções de instalados, tempo e família viraram filtros e dados na página de cada jogo. Cada jogo tem uma página só com os dados dele, aberta pela lista, pela visão geral, pelo histórico e pelas instalações.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-057
+
+- [x] Lista com busca, filtros, estado e ordem, que se mantêm ao voltar
+- [x] Página do jogo com total, sessões, gráfico, instalação, Oficina, família, favorito e estado
+- [x] Dado desconhecido aparece como não informado, e as origens não se somam
+- [x] Funciona em celular e desktop
+- [ ] Publicado
+
+Jogos comprados e nunca abertos ainda não aparecem: dependem da API da Steam (GH-024).
 
 ## Fase 3: Biblioteca pessoal
 

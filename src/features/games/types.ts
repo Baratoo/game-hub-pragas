@@ -21,6 +21,7 @@ export type LocalGame = {
 export type LocalEvent = {
   appId: number;
   name: string | null;
+  imageUrl: string | null;
   kind: "installed" | "uninstalled";
   at: number;
 };

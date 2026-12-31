@@ -5,21 +5,10 @@ import { useCallback } from "react";
 import { api } from "@/lib/api";
 import { createResource } from "@/lib/resource";
 
-import type { GameStatus, LocalGame, LocalResponse } from "./types";
+import type { LocalGame, LocalResponse } from "./types";
 
 const [LibraryProvider, useLibraryData] = createResource<LocalResponse>("/local");
 export { LibraryProvider };
-
-export const STATUS_LABEL: Record<GameStatus, string> = {
-  want: "Quero jogar",
-  playing: "Em andamento",
-  finished: "Finalizado",
-  paused: "Pausado",
-  dropped: "Abandonado",
-};
-
-export const gameTitle = (game: { appId: number; name: string | null }) =>
-  game.name ?? `Jogo ${game.appId}`;
 
 /** Os dois tempos se sobrepõem: vale o maior, nunca a soma. */
 export const playedSeconds = (game: LocalGame) =>

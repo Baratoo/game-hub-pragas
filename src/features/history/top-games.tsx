@@ -1,10 +1,9 @@
 import { GameCover } from "@/components/game-cover";
+import { gameTitle, GameLink } from "@/components/game-link";
 import { formatHours } from "./format";
 import { cn } from "@/lib/utils";
 
 import { countSessions, type TopGame } from "./stats";
-
-const title = (game: TopGame) => game.name ?? `Jogo ${game.appId}`;
 
 /** Mosaico de capas: a primeira é a mais jogada. A barra compara o tempo com o da primeira. */
 export function TopGames({ games }: { games: TopGame[] }) {
@@ -15,7 +14,7 @@ export function TopGames({ games }: { games: TopGame[] }) {
         <li
           key={game.appId}
           className={cn(
-            "flex min-w-0 flex-col gap-2",
+            "relative flex min-w-0 flex-col gap-2",
             index === 0 && "col-span-2 row-span-2 gap-3",
             // Cada largura mostra só o que fecha a grade, sem capa sobrando na última linha.
             index === 6 && "md:max-xl:hidden",
@@ -32,7 +31,9 @@ export function TopGames({ games }: { games: TopGame[] }) {
           {index === 0 ? (
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <div className="min-w-0">
-                <h3 className="text-2xl leading-tight type-title wrap-break-word">{title(game)}</h3>
+                <h3 className="text-2xl leading-tight type-title wrap-break-word">
+                  <GameLink game={game} />
+                </h3>
                 <p className="text-muted-foreground">{countSessions(game.sessions)}</p>
               </div>
               <p className="text-4xl leading-none type-title xl:text-5xl">
@@ -41,8 +42,8 @@ export function TopGames({ games }: { games: TopGame[] }) {
             </div>
           ) : (
             <div className="text-sm">
-              <h3 className="truncate font-semibold" title={title(game)}>
-                {title(game)}
+              <h3 className="truncate font-semibold" title={gameTitle(game)}>
+                <GameLink game={game} />
               </h3>
               <p className="text-muted-foreground">
                 <span className="text-foreground">{formatHours(game.seconds)}</span> em{" "}

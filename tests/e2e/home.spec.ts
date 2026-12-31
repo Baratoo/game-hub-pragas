@@ -115,7 +115,10 @@ test("a visão geral mostra o que continuar, retomar e descobrir", async ({ page
 
   const resume = page.getByRole("region", { name: "Retomar" }).getByRole("listitem");
   await expect(resume).toHaveCount(1);
-  await expect(resume).toContainText("Jogo fictício 12");
+  await expect(resume.getByRole("link", { name: "Jogo fictício 12", exact: true })).toHaveAttribute(
+    "href",
+    "/jogo?id=12",
+  );
 
   const similar = page.getByRole("list", { name: "Parecidos com Jogo fictício 12" });
   await expect(similar.getByRole("link")).toHaveAttribute(

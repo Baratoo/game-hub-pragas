@@ -8,14 +8,18 @@ export function Page({
   about,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   about?: string;
   children: ReactNode;
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[104rem] flex-col gap-8 px-4 py-6 sm:px-8 lg:gap-10 lg:px-10 lg:py-9">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl type-title lg:text-4xl">{title}</h1>
+        {typeof title === "string" ? (
+          <h1 className="text-3xl type-title lg:text-4xl">{title}</h1>
+        ) : (
+          title
+        )}
         {about && <p className="max-w-prose text-muted-foreground">{about}</p>}
       </header>
       {children}

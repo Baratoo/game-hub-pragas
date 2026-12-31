@@ -5,14 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { GameCover } from "@/components/game-cover";
+import { GameLink, gameTitle } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatDuration, formatHours } from "@/features/history/format";
 import { LoadError, NoSessions, SignedOut } from "@/features/history/messages";
 import { useSessions } from "@/features/history/sessions";
-import { GameCard, GameChoices } from "@/features/local/game-card";
-import { gameTitle, playedSeconds, unfinished, useLibrary } from "@/features/local/library";
-import type { LocalGame } from "@/features/local/types";
+import { GameCard, GameChoices } from "@/features/games/game-card";
+import { playedSeconds, unfinished, useLibrary } from "@/features/games/library";
+import type { LocalGame } from "@/features/games/types";
 import { Page, Section } from "@/features/shell/page";
 import type { PlaySession } from "@/lib/api";
 import { playUrl } from "@/lib/links";
@@ -33,7 +34,7 @@ function Continue({
 }) {
   const title = gameTitle(session);
   return (
-    <section aria-labelledby="continuar" className="overflow-hidden rounded-lg bg-card">
+    <section aria-labelledby="continuar" className="relative overflow-hidden rounded-lg bg-card">
       {banner ? (
         <Image
           src={banner}
@@ -52,7 +53,9 @@ function Continue({
           <h2 id="continuar" className="text-sm text-brand-text">
             Continuar jogando
           </h2>
-          <p className="text-3xl leading-none type-title wrap-anywhere xl:text-5xl">{title}</p>
+          <p className="text-3xl leading-none type-title wrap-anywhere xl:text-5xl">
+            <GameLink game={session} className="focus-visible:after:ring-inset" />
+          </p>
           <p className="text-muted-foreground">
             Última sessão em {formatDate(session.startedAt)}, por{" "}
             {formatDuration(session.endedAt - session.startedAt)}
@@ -61,7 +64,7 @@ function Continue({
             <p className="text-muted-foreground">{formatHours(playedSeconds(game))} no total</p>
           )}
         </div>
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="relative z-10 flex flex-wrap items-start gap-3">
           <a href={playUrl(session.appId)} className={buttonVariants({ size: "lg" })}>
             <PlayIcon aria-hidden />
             Jogar<span className="sr-only"> {title} pela Steam</span>
@@ -137,11 +140,11 @@ export function Home() {
           about="Jogos começados que você não marcou como finalizados ou abandonados."
           action={
             <Link
-              href="/coleta"
+              href="/jogos"
               prefetch={false}
               className={buttonVariants({ variant: "secondary" })}
             >
-              Ver a biblioteca
+              Ver todos os jogos
             </Link>
           }
         >
@@ -165,7 +168,9 @@ export function Home() {
               <div key={because.appId} className="flex min-w-0 flex-col gap-3">
                 <h3 className="text-muted-foreground">
                   Porque você jogou{" "}
-                  <span className="font-semibold text-foreground">{because.name}</span>
+                  <span className="relative inline-block font-semibold text-foreground">
+                    <GameLink game={because} />
+                  </span>
                 </h3>
                 <Shelf label={`Parecidos com ${because.name}`}>
                   {similar.map((game) => (
@@ -188,7 +193,7 @@ export function Home() {
             </Shelf>
           ) : (
             <p className="text-muted-foreground">
-              Nenhum favorito ainda. Toque na estrela de um jogo, aqui ou na biblioteca.
+              Nenhum favorito ainda. Toque na estrela de um jogo, aqui ou na aba Jogos.
             </p>
           )}
         </Section>
@@ -203,7 +208,7 @@ export function Home() {
         <Section
           id="descobrir"
           title="Descobrir"
-          about="Os mais procurados da Steam que não aparecem na sua biblioteca."
+          about="Os mais procurados da Steam que não aparecem nos seus jogos."
         >
           <Shelf label="Jogos para descobrir">
             {discover.data.popular.map((game) => (

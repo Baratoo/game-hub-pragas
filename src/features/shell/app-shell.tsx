@@ -37,7 +37,7 @@ import { AccountContext } from "@/features/account/account";
 import { useMe } from "@/features/account/use-me";
 import { SessionsProvider } from "@/features/history/sessions";
 import { DiscoverProvider } from "@/features/home/discover";
-import { LibraryProvider } from "@/features/local/library";
+import { LibraryProvider } from "@/features/games/library";
 import { api, loginPath, type Me } from "@/lib/api";
 
 import { Gate } from "./gate";
@@ -45,7 +45,7 @@ import { Gate } from "./gate";
 const MAIN = [
   { href: "/", label: "Visão geral", icon: HouseIcon },
   { href: "/historico", label: "Histórico", icon: HistoryIcon },
-  { href: "/coleta", label: "Biblioteca", icon: Gamepad2Icon },
+  { href: "/jogos", label: "Jogos", icon: Gamepad2Icon },
 ];
 const DEVICES = { href: "/computadores", label: "Computadores", icon: MonitorIcon };
 const SETTINGS = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };
@@ -72,7 +72,7 @@ function NavItems({ items }: { items: typeof MAIN }) {
   return (
     <SidebarMenu className="gap-1">
       {items.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        const active = pathname === href || (href === "/jogos" && pathname === "/jogo");
         return (
           <SidebarMenuItem key={href}>
             <SidebarMenuButton
