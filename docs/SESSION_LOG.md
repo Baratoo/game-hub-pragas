@@ -123,3 +123,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Atenção:** esse envio chegou a 9,9 ms de processamento, perto do limite gratuito de 10 ms. Nenhum erro.
 - **Não comprovado:** um lote real de capas em produção. No momento da conferência, 261 jogos ainda não tinham sido consultados.
 - **Próximo passo:** conferir as capas depois do próximo envio ou da tarefa diária.
+
+## 31/12/2026: Causa do pico de processamento
+
+- **Correção:** o registro anterior atribuía o pico ao tamanho do envio. Medindo, ler e validar 283 jogos gasta menos de 1 ms, e 5.000, menos de 2 ms. Os picos coincidem com a consulta à loja da Steam no mesmo envio; o maior foi de 14,7 ms, sem erro.
+- **Decisão:** não dividir os envios, porque não resolveria. Se aparecerem erros de limite, diminuir `GAMES_PER_CHECK` em `worker/index.ts`.
+- **Capas em lote comprovadas no ar:** todos os 324 jogos consultados, 308 com capa.
