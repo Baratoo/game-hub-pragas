@@ -70,7 +70,7 @@ test("só o responsável vê o atalho das configurações", async ({ page, isMob
   let admin = true;
   await signedIn(page, () => admin);
   const openMenu = async () => {
-    if (isMobile) await page.getByRole("button", { name: "Abrir ou recolher o menu" }).click();
+    if (isMobile) await page.getByRole("button", { name: "Abrir o menu" }).click();
   };
   await page.goto("/");
   await openMenu();

@@ -53,7 +53,7 @@ export function SessionMonths({
     <div className="flex flex-col gap-5">
       {groupByMonth(days.slice(0, shown)).map((month) => (
         <section key={month.key} aria-labelledby={`mes-${month.key}`}>
-          <div className="sticky top-0 z-10 flex flex-col gap-2 bg-background pt-4 pb-2">
+          <div className="sticky top-16 z-10 flex flex-col gap-2 bg-background pt-4 pb-2">
             <div className="flex flex-wrap items-baseline gap-x-4">
               <h3 id={`mes-${month.key}`} className="text-xl type-title first-letter:uppercase">
                 {month.label}

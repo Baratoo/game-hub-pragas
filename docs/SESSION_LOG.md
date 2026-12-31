@@ -196,3 +196,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** conteúdo de todas as tabelas idêntico nos dois bancos, nenhuma migration pendente, páginas respondendo, API recusando quem não entrou. No primeiro computador, a 0.2.2 foi instalada por cima e enviou dados sem conectar de novo nem duplicar. Um responsável usou o site no endereço novo.
 - **Não comprovado:** 0.2.2 no segundo computador e deploy feito pelo segundo responsável.
 - **Próximo passo:** instalar a 0.2.2 no segundo computador e fazer nele o login da conta, que os dois compartilham. Só depois, com autorização, excluir o Worker e o banco antigos.
+
+## 31/12/2026: Menu no topo e fileiras com setas
+
+- **Feito:** menu horizontal, fileiras de capas com setas e visão geral que abre direto no banner (GH-060). Pesquisa de skills de design em `SKILLS.md`.
+- **Decisões:** D-027.
+- **Validações:** testes do site e da API, 40 testes e2e em desktop e celular e capturas em quatro larguras com jogos reais em um banco local descartável.
+- **Não comprovado:** toque em um celular de verdade; nada foi publicado.
+- **Próximo passo:** publicar, com autorização.

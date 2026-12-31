@@ -138,3 +138,10 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Endereço:** `game-hub-pragas.pragasdev.workers.dev`. O antigo leva ao novo enquanto o atalho existir.
 - **`account_id` fixo em `wrangler.jsonc`:** publicar com o login errado falha, em vez de criar um site repetido.
 - **Deploy continua manual e com autorização** (D-012). Ter acesso não muda isso.
+
+## D-027: Menu no topo e setas nas fileiras
+
+31/12/2026 · Pedida por um dos responsáveis. Substitui o menu lateral da GH-056.
+
+- **Menu horizontal** no topo: as capas ganham a largura inteira da tela. Saem `sidebar`, `tooltip` e `use-mobile`, que só ele usava.
+- **Setas** no lugar da barra de rolagem. A lista continua sendo uma rolagem comum do navegador, então dedo, teclado e leitor de tela funcionam sem código extra nem biblioteca nova.
