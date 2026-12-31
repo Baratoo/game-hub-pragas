@@ -281,3 +281,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Medido:** tirar as capas do botão não bastou: pedido e tarefa periódica continuaram em 12 ms. Agora cada pedido faz um só tipo de trabalho, em lotes menores.
 - **Validações:** testes unitários, da API e e2e.
 - **Próximo passo:** aplicar a migration `0006` e publicar, com autorização.
+
+## 31/12/2026: Publicação da leitura automática
+
+- **Feito:** GH-066 publicada, versão `213fec73`, com a migration `0006`.
+- **Medido na Cloudflare:** leitura da conta 4 ms; conquistas de 2 a 6 ms; tarefa periódica 8 ms. Antes, 12 ms. O limite é 10 ms.
+- **Validações:** três contas lidas sem falha, com conquistas de 112, 203 e 194 jogos consultadas.
+- **Próximo passo:** cada pessoa comparar alguns jogos com a Steam (GH-037) e descobrir o nome de quatro jogos vistos em outras contas.
