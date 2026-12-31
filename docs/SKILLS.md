@@ -76,7 +76,7 @@ Revisão de código e testes já são cobertos pelo Superpowers e pelo `/code-re
 
 Em [.claude/settings.json](../.claude/settings.json), compartilhado:
 
-- **Permissões:** liberam consultas, validações e o fluxo Git normal, perguntam nas operações controladas e bloqueiam as proibidas. O modo que ignora permissões está desligado.
+- **Permissões:** liberam consultas, validações e o fluxo Git normal e bloqueiam as proibidas. A lista de perguntas foi retirada em 31/12/2026, a pedido de um dos responsáveis; o que ainda pergunta vem do hook. O modo que ignora permissões está desligado.
 - **Hook** [guard-command.mjs](../.claude/hooks/guard-command.mjs): analisa cada comando do Bash e do PowerShell e cada ferramenta MCP. Reconhece variações como `git -C pasta push`, comandos encadeados e subcomandos. As regras ficam em [guard-rules.mjs](../.claude/hooks/guard-rules.mjs), com testes em `tests/unit/guard-command.test.ts`.
 
 | Decisão  | Exemplos                                                                                                                                                                                       |
