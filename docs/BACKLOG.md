@@ -503,7 +503,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-058
 
 - [x] Dados idênticos nas duas contas, sem gravação simultânea
 - [x] Site publicado no endereço novo e o antigo levando a ele
-- [ ] Coletor 0.2.2 lançado e enviando para a conta nova
+- [x] Coletor 0.2.2 lançado e enviando para a conta nova, no primeiro computador
 - [ ] Coletor 0.2.2 no segundo computador
 - [ ] Segundo responsável convidado e com um deploy feito por ele
 - [ ] Worker e banco antigos excluídos, com autorização
