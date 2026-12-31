@@ -697,7 +697,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-067
 - [x] Não baixa nem troca durante um jogo; falha não interrompe a coleta nem repete o download no mesmo dia
 - [x] "Procurar atualização" no menu do ícone
 - [x] Versão de cada computador na página Computadores; tela que depende do coletor diz a versão mínima
-- [ ] Migration `0009` aplicada, site publicado e coletor 0.4.0 lançado, com autorização
+- [x] Migration `0009` aplicada, site publicado e coletor 0.4.0 lançado em 31/12/2026
 - [ ] Troca automática vista de ponta a ponta, na primeira versão depois da 0.4.0
 
 ## Fase 3: Biblioteca pessoal
