@@ -4,7 +4,7 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
-**Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. Ainda não existe commit, repositório no GitHub, banco de dados ou site publicado.
+**Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. O código está no repositório público [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o CI passou no primeiro push. Ainda não existe banco de dados ou site publicado.
 
 Nenhuma funcionalidade de negócio foi implementada.
 
@@ -14,18 +14,17 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Ainda não comprovado
 
-- CI no GitHub: depende do primeiro push (GH-007).
 - Instalação no segundo computador (GH-009).
 - Subagents e Superpowers em uma sessão nova do Claude Code, e a pergunta antes de um commit (GH-004 e GH-005). O bloqueio de `.env` pelo hook e o carregamento das skills copiadas já foram vistos em uso.
 
 ## Bloqueios
 
-GH-007 espera o repositório (GH-006). Não há bloqueio técnico conhecido.
+Não há bloqueio técnico conhecido. O convite (GH-006) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
 
-1. GH-006: primeiro commit, repositório público, push e convite, com autorização em cada passo.
-2. GH-007 e GH-008: conferir o CI e proteger a `main`.
+1. GH-006: convidar o segundo colaborador.
+2. GH-008: proteger a `main`.
 3. GH-009: o segundo colaborador segue o README.
 4. GH-010 e GH-011: começar a pesquisa da Steam.
 

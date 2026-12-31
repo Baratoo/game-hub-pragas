@@ -12,3 +12,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Também validado:** instalação, typecheck e build em uma cópia limpa; hook bloqueando a leitura de um `.env`.
 - **Não comprovado:** CI no GitHub, instalação no segundo computador, subagents e Superpowers em uma sessão nova.
 - **Próximo passo:** GH-006.
+
+## 31/12/2026: Publicação no GitHub
+
+- **Feito:** commit inicial, repositório público `Baratoo/game-hub-pragas` e push da `main`.
+- **Validações:** os cinco jobs do CI passaram no GitHub, incluindo build e e2e; nenhum deploy foi disparado.
+- **Próximo passo:** convidar o segundo colaborador (GH-006) e proteger a `main` (GH-008).
