@@ -354,6 +354,13 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** a troca automática completa, que só pode ser vista na primeira versão depois da 0.4.0.
 - **Próximo passo:** com autorização, migration `0009`, site e coletor 0.4.0, nesta ordem.
 
+## 31/12/2026: Publicação do coletor 0.4.0 e da aba Loja (GH-070 a GH-074)
+
+- **Feito:** migration `0009` aplicada, site publicado (versão `0b5cf2b9`) já com a aba Loja, e coletor 0.4.0 lançado, com autorização de um dos responsáveis. Cópia do banco guardada fora do repositório.
+- **Validações:** páginas respondendo e iguais ao build, API fechada sem entrada, e a 0.4.0 encontrada, baixada e conferida pelo atualizador, sem instalar.
+- **Não comprovado:** a troca automática, a primeira leitura da família e a Loja com contas reais.
+- **Próximo passo:** instalar a 0.4.0 nos dois computadores e ler o QR Code da família em um deles.
+
 ## 31/12/2026: Prévia dos jogos na Loja
 
 - **Feito:** prévia da visão geral também nos mais vendidos, e preço dentro da prévia (GH-075), sem criar outro componente.
