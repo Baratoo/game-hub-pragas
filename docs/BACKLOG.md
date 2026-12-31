@@ -450,7 +450,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-022
 - [x] Aceita SteamID ou link do perfil e confirma na Steam que ele existe
 - [x] Só os responsáveis liberam e removem; remover corta site e coletor na hora
 - [x] Funciona em celular e desktop
-- [ ] Migration `0003_allowed_people.sql` aplicada e pessoa real liberada pelo site
+- [x] Migration `0003_allowed_people.sql` aplicada e site publicado
+- [ ] Pessoa real liberada pelo site
 
 ## Fase 3: Biblioteca pessoal
 

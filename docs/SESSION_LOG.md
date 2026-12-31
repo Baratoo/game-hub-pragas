@@ -143,3 +143,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** as 211 sessões locais foram preservadas; uma sessão ao vivo de 35 segundos foi registrada e aceita pelo site. O segundo colaborador confirmou as capas que faltavam no histórico.
 - **Não comprovado:** falta o segundo colaborador confirmar que a sessão de 35 segundos aparece no site (GH-053).
 - **Próximo passo:** essa confirmação e a do README (GH-046).
+
+## 31/12/2026: Configurações no ar
+
+- **Feito:** migration `0003_allowed_people.sql` aplicada e site publicado (GH-055).
+- **Validações:** páginas e entrada respondendo; API recusa quem não entrou; usuários e sessões preservados.
+- **Não comprovado:** liberar uma pessoa real pelo site.
+- **Próximo passo:** um dos responsáveis testar em Configurações.
