@@ -136,3 +136,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** testes da API, incluindo convidado tentando administrar e corte imediato do acesso; testes no navegador; formato da resposta conferido com a Steam real.
 - **Não comprovado:** falta aplicar a migration `0003_allowed_people.sql` e publicar. **A migration vem antes do deploy:** sem a tabela, ninguém consegue entrar.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Configurações no ar
+
+- **Feito:** migration `0003_allowed_people.sql` aplicada e site publicado (GH-055).
+- **Validações:** páginas e entrada respondendo; API recusa quem não entrou; usuários e sessões preservados.
+- **Não comprovado:** liberar uma pessoa real pelo site.
+- **Próximo passo:** um dos responsáveis testar em Configurações.
