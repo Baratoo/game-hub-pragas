@@ -49,3 +49,11 @@ Uma decisão substituída não é apagada: marque-a como substituída e aponte a
 ## D-012: Deploy somente manual
 
 31/12/2026 · Aceita. Nenhum push publica o site. O `vercel.json` já desliga deploys por Git, caso o projeto seja conectado por engano.
+
+## D-013: Pull Request sem aprovação obrigatória
+
+31/12/2026 · Aceita. A `main` exige Pull Request e CI verde, mas não a aprovação do outro colaborador. Com só duas pessoas, a exigência pararia um sempre que o outro estivesse ausente. A revisão continua bem-vinda.
+
+## D-014: Processo proporcional à tarefa
+
+31/12/2026 · Aceita. Notebooks são lidos uma vez por sessão, do backlog só as tarefas relevantes, e o fluxo completo do Superpowers fica para trabalho complexo. Reduz tokens e espera sem mudar as autorizações.

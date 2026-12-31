@@ -7,7 +7,11 @@ description: Inicia uma sessão no Game Hub Pragas. Use quando alguém abrir o p
 
 ## 1. Ler o contexto
 
-Leia `docs/CURRENT_STATE.md`, `docs/BACKLOG.md` e `docs/WORKFLOW.md`. Leia os demais conforme a tarefa.
+Uma vez por sessão. Releia só o que mudou no Git ou não está mais no contexto.
+
+- `docs/CURRENT_STATE.md`: inteiro.
+- `docs/BACKLOG.md`: a tabela "Visão geral". Depois, só a seção da tarefa escolhida e, se preciso, das dependências (procure por `### GH-000`).
+- `docs/WORKFLOW.md` e os demais: só a seção necessária, quando surgir a dúvida.
 
 ## 2. Verificar o Git
 
@@ -44,6 +48,6 @@ Apresente em linguagem simples:
 2. Possíveis conflitos.
 3. Se vale sincronizar. **Peça autorização antes de `pull`, `merge`, `rebase` ou troca de branch.**
 4. A próxima tarefa: maior prioridade sem dependência pendente, com o motivo.
-5. Um plano proporcional ao tamanho da tarefa.
+5. Um plano proporcional: uma ou duas frases para mudança simples; etapas só quando houver várias partes.
 
 Espere a aprovação antes de alterar arquivos. Se a pessoa já escolheu outra tarefa, siga a escolha dela.

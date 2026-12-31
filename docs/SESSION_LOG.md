@@ -18,3 +18,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** commit inicial, repositório público `Baratoo/game-hub-pragas` e push da `main`.
 - **Validações:** os cinco jobs do CI passaram no GitHub, incluindo build e e2e; nenhum deploy foi disparado.
 - **Próximo passo:** convidar o segundo colaborador (GH-006) e proteger a `main` (GH-008).
+
+## 31/12/2026: Revisão da fundação
+
+- **Feito:** proteção da `main` ativada no GitHub; leitura dos notebooks, planejamento e uso de skills ficaram proporcionais à tarefa; skill `shadcn` corrigida para `pnpm exec shadcn`; convite movido da GH-006 para a GH-009, liberando as pesquisas.
+- **Decisões:** D-013 e D-014.
+- **Não comprovado:** recusa de push direto e de merge sem CI verde (GH-008).
+- **Próximo passo:** GH-010 e GH-011.

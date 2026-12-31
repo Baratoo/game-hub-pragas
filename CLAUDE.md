@@ -8,20 +8,22 @@ Estas regras valem para qualquer colaborador e **prevalecem sobre skills, plugin
 
 ## Antes de qualquer tarefa
 
-Use a skill `start-session`. Ela cobre:
+Use a skill `start-session` uma vez, no início da sessão. Ela cobre:
 
-1. Ler `docs/CURRENT_STATE.md`, `docs/BACKLOG.md` e `docs/WORKFLOW.md`.
-2. Ler os outros documentos ligados à tarefa (veja o mapa abaixo).
+1. Ler `docs/CURRENT_STATE.md` e, no `docs/BACKLOG.md`, só a visão geral e as tarefas relevantes.
+2. Ler outros documentos só quando a tarefa pedir (veja o mapa abaixo).
 3. Verificar a branch, o estado do Git e, com `git fetch`, o que há de novo no remoto.
 4. Identificar alterações locais, trabalho simultâneo e possíveis conflitos.
 5. Recomendar a próxima tarefa conforme prioridade e dependências.
-6. Apresentar um plano proporcional à complexidade.
+6. Apresentar um plano proporcional: uma ou duas frases para mudança simples.
 7. **Esperar aprovação antes de implementar.**
+
+Nas tarefas seguintes da mesma sessão, não repita tudo: confira o Git e releia um documento só se ele mudou ou se o conteúdo não está mais no contexto.
 
 ## Durante
 
 - Respeite o escopo aprovado e preserve o que já funciona. Sem refatorações não pedidas.
-- Consulte as skills relevantes (`docs/SKILLS.md`).
+- Use skills e subagents só quando a tarefa precisar. Subagent: pesquisa longa ou revisão de segurança relevante.
 - Não sobrescreva alterações do outro colaborador.
 - Não invente informações sobre APIs: pesquise com `research-integration` e registre a fonte.
 - Não crie dados fictícios para simular funcionalidades que não existem.
@@ -55,7 +57,7 @@ O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Nã
 - Documentação e textos da tela em português; código, branches e commits em inglês.
 - Branches: `feature/GH-000-descricao`, `fix/...`, `docs/...`. Commits: Conventional Commits.
 - TypeScript strict. Sem Docker, Prisma, Redis, microsserviços ou outra tecnologia nova sem aprovação.
-- Com o Superpowers: os planos vão para `docs/superpowers/`, **sem commit automático**; não crie worktrees ou branches sem autorização; ajuste o processo ao tamanho da tarefa.
+- Com o Superpowers: os planos vão para `docs/superpowers/`, **sem commit automático**; não crie worktrees ou branches sem autorização. O fluxo completo (brainstorming, plano escrito, execução por etapas) é só para funcionalidade nova, mudança de arquitetura ou trabalho de várias partes. Isto prevalece sobre a regra do plugin de acionar uma skill "com 1% de chance".
 
 ## Comandos
 
