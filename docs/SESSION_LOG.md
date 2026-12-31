@@ -115,3 +115,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** com 32 jogos reais em um banco local descartável, uma consulta completou 31. O outro, 1182480, não tem página na loja.
 - **Não comprovado:** nada disto foi publicado na Cloudflare; a 0.2.1 não foi instalada em nenhum computador.
 - **Próximo passo:** publicar o site, com autorização, e instalar a 0.2.1. Não há migration nova.
+
+## 31/12/2026: Capas em lote publicadas
+
+- **Feito:** `main` publicada na Cloudflare, com a GH-054. Sem migration.
+- **Validações:** 207 testes, 14 no navegador e CI verde; páginas, entrada e proteção da API conferidas no ar. O segundo computador enviou os dados da biblioteca pela primeira vez.
+- **Atenção:** esse envio chegou a 9,9 ms de processamento, perto do limite gratuito de 10 ms. Nenhum erro.
+- **Não comprovado:** um lote real de capas em produção. No momento da conferência, 261 jogos ainda não tinham sido consultados.
+- **Próximo passo:** conferir as capas depois do próximo envio ou da tarefa diária.

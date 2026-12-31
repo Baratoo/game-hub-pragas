@@ -35,6 +35,6 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 ## Pontos de atenção
 
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
-- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medido até 6 ms no envio do histórico completo.
-- Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa diária (GH-054). **Só vale depois de publicar o site**; até lá são 3 por envio e 15 por dia.
+- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medido até 9,9 ms no primeiro envio da biblioteca de um computador, sem erros, mas **perto do limite**.
+- Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa diária (GH-054). Publicado em 31/12/2026; falta ver um lote real completar as capas.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).
