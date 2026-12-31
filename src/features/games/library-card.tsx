@@ -5,10 +5,11 @@ import { HardDriveIcon, PlayIcon } from "lucide-react";
 import { GameCapsule } from "@/components/game-capsule";
 import { GameLink, gameTitle } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
+import { ownersText } from "@/features/family/owners";
 import { formatDate, formatHours } from "@/features/history/format";
 import { playUrl } from "@/lib/links";
 
-import { type Game, isNeverPlayed, knownSeconds, progressOf } from "./catalog";
+import { type Game, isBorrowable, isNeverPlayed, knownSeconds, progressOf } from "./catalog";
 import { GameChoices } from "./game-card";
 import { ProgressBar } from "./progress-bar";
 
@@ -22,6 +23,7 @@ function timeText(game: Game) {
 function originText(game: Game) {
   if (game.program) return "Programa";
   if (game.owned === true) return null;
+  if (isBorrowable(game)) return `Da família: ${ownersText(game.shared!.owners)}`;
   if (game.family) return "Aberto pela família";
   return game.owned === false ? "Fora da sua conta" : null;
 }
@@ -49,7 +51,11 @@ export function LibraryCard({ game, priority }: { game: Game; priority: boolean 
             )}
           </p>
           {game.lastPlayedAt && <p className="truncate">Última: {formatDate(game.lastPlayedAt)}</p>}
-          {origin && <p className="truncate">{origin}</p>}
+          {origin && (
+            <p className="truncate" title={origin}>
+              {origin}
+            </p>
+          )}
           {progress !== null && (
             <div className="mt-auto flex items-center gap-2 pt-1.5 tabular-nums">
               <ProgressBar value={progress} className="flex-1" />

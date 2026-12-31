@@ -6,10 +6,11 @@ using GameHub.Collector.Sync;
 namespace GameHub.Collector.Library;
 
 /// <summary>Uma parte dos dados do computador, sempre completa. Só é enviada quando muda.</summary>
-public sealed record LocalPart(string Part, uint? AppId, IReadOnlyList<object> Items)
+/// <param name="Version">Quando muda, a parte vai de novo mesmo com os itens iguais.</param>
+public sealed record LocalPart(string Part, uint? AppId, IReadOnlyList<object> Items, string Version = "")
 {
     public string Key => AppId is { } app ? $"{Part}:{app}" : Part;
-    public string Hash { get; } = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(Items)));
+    public string Hash { get; } = Version + Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(Items)));
 }
 
 /// <summary>Lê o que a Steam guarda sobre a biblioteca. Nunca altera nem abre arquivos de credenciais.</summary>

@@ -1,3 +1,6 @@
+import { isFamilyGame } from "./family";
+import type { User } from "./queries";
+
 export const STATUSES = ["want", "playing", "finished", "paused", "dropped"] as const;
 export type GameStatus = (typeof STATUSES)[number];
 
@@ -13,33 +16,34 @@ export const KNOWN_GAMES = `
   UNION SELECT w.app_id FROM workshop_items w JOIN devices d ON d.id = w.device_id WHERE d.user_id = ?1`;
 
 /** Também aceita jogo que só aparece em instalações antigas: ele tem página, mas não estado. */
-export async function isKnownGame(db: D1Database, userId: number, appId: number) {
+export async function isKnownGame(db: D1Database, user: User, appId: number) {
   const row = await db
     .prepare(
       `SELECT 1 AS found WHERE ?2 IN (${KNOWN_GAMES})
        OR EXISTS (SELECT 1 FROM install_events WHERE user_id = ?1 AND app_id = ?2)`,
     )
-    .bind(userId, appId)
+    .bind(user.id, appId)
     .first();
-  return row !== null;
+  return row !== null || isFamilyGame(db, user.steamId, appId);
 }
 
 /** Só aceita jogo que já é da pessoa. Devolve false para os outros. */
 export async function saveUserGame(
   db: D1Database,
-  userId: number,
+  user: User,
   appId: number,
   choice: { favorite: boolean; status: GameStatus | null },
   now: number,
 ) {
+  const shared = await isFamilyGame(db, user.steamId, appId);
   const result = await db
     .prepare(
       `INSERT INTO user_games (user_id, app_id, favorite, status, updated_at)
-       SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?2 IN (${KNOWN_GAMES})
+       SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?6 OR ?2 IN (${KNOWN_GAMES})
        ON CONFLICT (user_id, app_id) DO UPDATE
        SET favorite = excluded.favorite, status = excluded.status, updated_at = excluded.updated_at`,
     )
-    .bind(userId, appId, choice.favorite ? 1 : 0, choice.status, now)
+    .bind(user.id, appId, choice.favorite ? 1 : 0, choice.status, now, shared ? 1 : 0)
     .run();
   return result.meta.changes > 0;
 }

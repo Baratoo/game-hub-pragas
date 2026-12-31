@@ -262,3 +262,23 @@ export async function fetchLabels(env: Env) {
     ),
   };
 }
+
+/** Nome e avatar públicos, de até 100 contas por vez. */
+export async function fetchProfiles(env: Env, steamIds: string[]) {
+  const body = (await ask(
+    env,
+    "ISteamUser/GetPlayerSummaries/v2/",
+    { steamids: steamIds.join(",") },
+    true,
+  )) as { response?: { players?: unknown } } | null;
+  return list<{ steamid: unknown; personaname: unknown; avatarmedium: unknown }>(
+    body?.response?.players,
+  ).flatMap((player) => {
+    const steamId = text(player.steamid, 17);
+    const name = text(player.personaname, 100);
+    const avatar = text(player.avatarmedium, 300);
+    if (!steamId || !name || !steamIds.includes(steamId)) return [];
+    const isSafe = avatar && /^https:\/\/[a-z.]+\.steamstatic\.com\//.test(avatar);
+    return [{ steamId, name, avatarUrl: isSafe ? avatar : null }];
+  });
+}

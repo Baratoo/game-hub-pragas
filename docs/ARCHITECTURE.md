@@ -40,13 +40,15 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 | `removed_games`                     | Jogos que a pessoa tirou da biblioteca (D-030)                |
 | `player_progress`                   | Conquistas da pessoa e estatísticas, uma linha por jogo       |
 | `game_details`, `store_labels`      | Dados públicos da loja, iguais para todos (cache)             |
+| `families`, `family_members`        | Família Steam e quem participa dela (D-031)                   |
+| `family_apps`, `family_playtime`    | Jogos da família com os donos; tempo de quem conectou         |
 | `family_games`, `install_events`    | Uso de licença da família; instalações e desinstalações       |
 
 - **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os responsáveis, listados em um segredo, e quem eles liberarem em Configurações (`allowed_people`, D-023).
 - **Coletor:** abre o navegador, a pessoa confirma o pareamento e ele recebe um token próprio, revogável no site. No Windows, o token fica cifrado para aquele usuário (DPAPI).
 - **Isolamento:** D1 não tem RLS. Toda consulta passa por funções que exigem o usuário autenticado, com testes entre dois usuários.
 - **Sem duplicidade:** a combinação usuário, jogo e início é única no banco. Reenviar não cria outra sessão.
-- **O que sai do computador:** as sessões (jogo, início, fim e origem) e os dados da biblioteca listados na D-022. Nunca registros brutos, caminhos, linhas de comando ou outras contas da Steam usadas no mesmo PC.
+- **O que sai do computador:** as sessões (jogo, início, fim e origem) e os dados da biblioteca listados na D-022 e na D-031. Nunca a sessão da Steam, registros brutos, caminhos, linhas de comando ou outras contas da Steam usadas no mesmo PC.
 
 ## Como o coletor funciona
 
@@ -54,6 +56,7 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 collector/src/Steam/     encontra a Steam e lê os arquivos, sem alterá-los
 collector/src/Sessions/  transforma os registros em sessões e descobre a conta
 collector/src/Library/   jogos instalados, família e Oficina
+collector/src/Family/    entrada por QR Code e leitura da Família Steam
 collector/src/Sync/      conexão com o site, token cifrado e envio
 collector/src/App/       ícone, instalação e início com o Windows
 collector/src/Store.cs   banco local (SQLite) em %LOCALAPPDATA%\GameHubPragas
@@ -65,6 +68,7 @@ collector/src/Engine.cs  ciclo de 15 segundos: ler, guardar, enviar
 - **Conta:** só com comprovação (D-021). Sessões sem conta ficam no computador e aparecem contadas no menu do ícone.
 - **Programas auxiliares**, como papéis de parede, não são enviados: ficam abertos junto de outros jogos e passam muito do tempo oficial da Steam.
 - **Biblioteca:** lida a cada 5 minutos, em cerca de 20 ms. Vai em partes completas (instalados, totais, família, movimentações e Oficina por jogo), e só quando mudam. Repetir uma parte não muda nada no site.
+- **Família Steam:** opcional (D-031). Lida a cada 6 horas pela API da Steam, com nova tentativa em 30 minutos se falhar. Vai ao site quando muda e, sem mudança, uma vez por dia, para a tela saber que a leitura está em dia.
 - **O que não pôde ser lido não é enviado:** disco desconectado ou arquivo sendo gravado mantém o que se sabia, sem virar desinstalação.
 - **Falhas:** sessões e biblioteca são lidas em separado; um registro recusado pelo site não trava os outros; o banco local tem cópia diária e é recuperado sozinho se for danificado. O menu do ícone mostra problema, pendências, último envio e versão.
 - **Consumo medido em 31/12/2026:** 13 MB de memória própria, 55 MB contando partes compartilhadas do Windows, e 0,17 s de processador a cada 30 segundos parado.

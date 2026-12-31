@@ -1,3 +1,4 @@
+using GameHub.Collector.Family;
 using GameHub.Collector.Library;
 using GameHub.Collector.Sessions;
 using GameHub.Collector.Steam;
@@ -9,13 +10,16 @@ public enum Status { Starting, SteamNotFound, NotConnected, UpToDate, WaitingInt
 
 /// <param name="Pending">Sessões e grupos de dados que ainda não chegaram ao site.</param>
 /// <param name="LastSync">Último envio aceito pelo site.</param>
+/// <param name="Family">Situação da Família Steam, que é opcional.</param>
 /// <param name="Problem">O que não está funcionando, em palavras simples.</param>
 public sealed record Snapshot(
-    Status Status, StoreCounts? Counts, int Pending = 0, DateTimeOffset? LastSync = null, string? Problem = null);
+    Status Status, StoreCounts? Counts, int Pending = 0, DateTimeOffset? LastSync = null, string? Problem = null,
+    FamilyStatus Family = FamilyStatus.NotConnected);
 
 /// <summary>Ciclo do coletor: ler a Steam, guardar no computador e enviar o que falta.</summary>
 public sealed class Engine(
-    Store store, ApiClient api, Func<SteamInstall?> findSteam, Func<uint?> activeAccount, TimeProvider clock)
+    Store store, ApiClient api, Func<SteamInstall?> findSteam, Func<uint?> activeAccount, TimeProvider clock,
+    FamilySync family)
 {
     private const int BatchSize = 100;
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
@@ -78,11 +82,33 @@ public sealed class Engine(
                 : device is null ? Status.NotConnected
                 : await Send(steam, device, stop);
             Publish(status, status == Status.NotConnected ? null : device, read);
+            // Por último: a Steam pode demorar, e isso não atrasa as sessões. O envio fica para o próximo ciclo.
+            if (device is null || status == Status.NotConnected) return;
+            await family.Refresh(device.SteamId, stop);
+            Update(Current with { Family = family.Status });
         }
         finally
         {
             _turn.Release();
         }
+    }
+
+    /// <summary>Guarda ou esquece a sessão da Família Steam. O que já está no site continua lá.</summary>
+    public async Task ConnectFamily(SteamLogin? login, CancellationToken stop)
+    {
+        await _turn.WaitAsync(stop);
+        try
+        {
+            if (login is null) family.Disconnect();
+            else family.Connect(login);
+            Update(Current with { Family = family.Status });
+        }
+        finally
+        {
+            _turn.Release();
+        }
+        await Tick(stop);
+        await Tick(stop);
     }
 
     /// <summary>Lê sessões e biblioteca em separado: a falha de uma não impede a outra nem o envio do que já existe.</summary>
@@ -225,7 +251,7 @@ public sealed class Engine(
 
     private List<LocalPart> PendingParts() =>
         // Uma parte vazia só interessa quando o site tem algo dela para retirar.
-        [.. _parts.Where(part => store.SentHash(part.Key) is var sent && sent != part.Hash
+        [.. _parts.Concat(family.Parts).Where(part => store.SentHash(part.Key) is var sent && sent != part.Hash
             && (sent is not null || part.Items.Count > 0) && !_rejectedParts.Contains(Id(part)))];
 
     /// <summary>Número aleatório, sem relação com o hardware: só evita repetir este computador no site ao reconectar.</summary>
@@ -251,7 +277,7 @@ public sealed class Engine(
 
     private void Publish(Status status, DeviceCredentials? device, bool read)
     {
-        var next = new Snapshot(status, null, Problem: read ? null : ReadProblem);
+        var next = new Snapshot(status, null, Problem: read ? null : ReadProblem, Family: family.Status);
         if (read) _lastError = null;
         if (device is not null && TryAccount(device.SteamId, out var account))
             next = next with

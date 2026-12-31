@@ -13,6 +13,7 @@ Para registrar seus jogos, não é preciso instalar as ferramentas de programaç
 1. Baixe o `GameHubColetor.exe` da [versão mais recente](https://github.com/Baratoo/game-hub-pragas/releases/latest) e abra.
 2. O programa não tem assinatura digital. Se o Windows avisar, clique em **Mais informações** e em **Executar assim mesmo**.
 3. Clique com o botão direito no ícone do rato, perto do relógio, e escolha **Conectar**. Só contas da Steam convidadas entram.
+4. Opcional: para ver os jogos da **Família Steam**, abra o mesmo menu, escolha **Conectar a Família Steam** e leia o QR Code com o aplicativo da Steam no celular. Basta uma pessoa da família. A sessão fica só no seu computador e vale cerca de 7 meses.
 
 ## Começar no Windows
 

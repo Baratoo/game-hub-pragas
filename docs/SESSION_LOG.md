@@ -321,3 +321,12 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Medido:** imagens visíveis prontas de 8% a 18% mais cedo; na Biblioteca, de 2,1 s para 1,8 s.
 - **Validações:** 245 testes de unidade e API, 61 e2e.
 - **Próximo passo:** publicar, com autorização, e concluir a Família Steam (GH-067).
+
+## 31/12/2026: Família Steam (GH-067)
+
+- **Feito:** entrada por QR Code e leitura da família no coletor 0.3.0; tabelas, API, aba Família, e donos e cópias na Biblioteca e na página do jogo.
+- **Validado com conta real:** entrada, renovação da sessão e os dados da família, com um programa de teste.
+- **Validações:** testes de unidade, API, coletor e 71 e2e; telas vistas de 390 a 1920 px.
+- **Decisão:** D-031, com o novo direcionamento das fontes.
+- **Não comprovado:** o caminho inteiro em produção e a comparação com a tela da Steam.
+- **Próximo passo:** com autorização, aplicar a migration `0008`, publicar o site e lançar o coletor 0.3.0, nesta ordem.

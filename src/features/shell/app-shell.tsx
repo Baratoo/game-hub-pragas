@@ -10,6 +10,7 @@ import { AccountContext } from "@/features/account/account";
 import { useMe } from "@/features/account/use-me";
 import { SessionsProvider } from "@/features/history/sessions";
 import { DiscoverProvider } from "@/features/home/discover";
+import { FamilyProvider } from "@/features/family/data";
 import { LibraryProvider } from "@/features/games/library";
 import { loginPath, type Me } from "@/lib/api";
 
@@ -50,18 +51,20 @@ function SignedIn({ initial, children }: { initial: Me; children: ReactNode }) {
       <SessionsProvider>
         <LibraryProvider>
           <DiscoverProvider>
-            <a
-              href="#conteudo"
-              className={buttonVariants({
-                className: "fixed top-3 left-3 z-50 not-focus:sr-only",
-              })}
-            >
-              Ir para o conteúdo
-            </a>
-            <TopBar me={me} />
-            <main id="conteudo" tabIndex={-1} className="outline-none">
-              {children}
-            </main>
+            <FamilyProvider>
+              <a
+                href="#conteudo"
+                className={buttonVariants({
+                  className: "fixed top-3 left-3 z-50 not-focus:sr-only",
+                })}
+              >
+                Ir para o conteúdo
+              </a>
+              <TopBar me={me} />
+              <main id="conteudo" tabIndex={-1} className="outline-none">
+                {children}
+              </main>
+            </FamilyProvider>
           </DiscoverProvider>
         </LibraryProvider>
       </SessionsProvider>
