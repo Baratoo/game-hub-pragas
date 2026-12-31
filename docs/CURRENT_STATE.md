@@ -8,6 +8,8 @@ Atualizado em 31/12/2026.
 
 **Identidade visual nova no ar** desde 31/12/2026 (GH-056). Antes de criar ou mudar uma tela, leia [DESIGN.md](DESIGN.md).
 
+**Home gamer pronta, falta publicar** (GH-057 e GH-025). **Aplique a migration `0004_user_games.sql` antes do deploy:** sem a tabela, a biblioteca e a visão geral dão erro.
+
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.

@@ -53,8 +53,9 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-054 | Buscar as capas que faltam em lote              | P1         | Concluída  | GH-013                 |
 | GH-055 | Liberar pessoas pela página Configurações       | P1         | Em revisão | GH-022                 |
 | GH-056 | Criar a identidade visual e refazer as telas    | P1         | Concluída  | GH-052                 |
+| GH-057 | Transformar a visão geral em uma home gamer     | P1         | Em revisão | GH-056                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
-| GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
+| GH-025 | Registrar o status pessoal dos jogos            | P1         | Em revisão | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
 | GH-028 | Registrar anotações, avaliações e conquistas    | P1         | Pendente   | GH-012, GH-025         |
 | GH-029 | Criar estatísticas pessoais                     | P2         | Pendente   | GH-027                 |
@@ -466,6 +467,18 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-052
 - [x] Layout aprovado
 - [x] Publicado
 
+### GH-057: Transformar a visão geral em uma home gamer
+
+Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os jogos e seus estados.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-056
+
+- [x] Visão geral com continuar jogando, retomar, recomendações, favoritos e descobrir
+- [x] Números, gráfico, filtros, mais jogados e recentes no histórico
+- [x] Biblioteca com todos os jogos, busca, filtro, favorito e estado, sem perder o que já mostrava
+- [x] Só dados reais, conferidos em celular, tablet, desktop e monitor largo
+- [ ] Migration `0004_user_games.sql` aplicada e site publicado
+
 ## Fase 3: Biblioteca pessoal
 
 Daqui em diante as tarefas são propositalmente amplas e serão detalhadas ao fim da primeira etapa.
@@ -481,12 +494,13 @@ Prioridade: P0 · Status: Pendente · Depende de: GH-037, GH-046
 
 ### GH-025: Registrar o status pessoal dos jogos
 
-Quero jogar, em andamento, finalizado, pausado e abandonado.
+Quero jogar, em andamento, finalizado, pausado e abandonado. Feito junto da GH-057, sem esperar a biblioteca completa.
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-024
+Prioridade: P1 · Status: Em revisão · Depende de: GH-024
 
-- [ ] Status salvo por usuário
-- [ ] Origem manual identificada
+- [x] Status salvo por usuário
+- [x] Origem manual identificada: tabela própria, `user_games`, e texto na biblioteca
+- [ ] Migration `0004_user_games.sql` aplicada e site publicado
 
 ## Fase 4: Diário gamer
 

@@ -157,6 +157,8 @@ export async function getLocal(env: Env, user: User) {
         license,
       })),
       workshop: mods.get(game.appId) ?? null,
+      favorite: game.favorite === 1,
+      status: game.status,
     })),
     events,
   });

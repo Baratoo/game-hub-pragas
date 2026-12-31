@@ -3,7 +3,7 @@
 import {
   Gamepad2Icon,
   HistoryIcon,
-  LayoutDashboardIcon,
+  HouseIcon,
   LogOutIcon,
   MonitorIcon,
   PanelLeftIcon,
@@ -36,12 +36,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccountContext } from "@/features/account/account";
 import { useMe } from "@/features/account/use-me";
 import { SessionsProvider } from "@/features/history/sessions";
+import { DiscoverProvider } from "@/features/home/discover";
+import { LibraryProvider } from "@/features/local/library";
 import { api, loginPath, type Me } from "@/lib/api";
 
 import { Gate } from "./gate";
 
 const MAIN = [
-  { href: "/", label: "Visão geral", icon: LayoutDashboardIcon },
+  { href: "/", label: "Visão geral", icon: HouseIcon },
   { href: "/historico", label: "Histórico", icon: HistoryIcon },
   { href: "/coleta", label: "Biblioteca", icon: Gamepad2Icon },
 ];
@@ -174,29 +176,33 @@ function SignedIn({ initial, children }: { initial: Me; children: ReactNode }) {
   return (
     <AccountContext value={account}>
       <SessionsProvider>
-        <TooltipProvider>
-          <SidebarProvider style={{ "--sidebar-width": "15rem" } as React.CSSProperties}>
-            <a
-              href="#conteudo"
-              className={buttonVariants({
-                className: "fixed top-3 left-3 z-50 not-focus:sr-only",
-              })}
-            >
-              Ir para o conteúdo
-            </a>
-            <AppSidebar me={me} />
-            <SidebarInset id="conteudo" tabIndex={-1} className="min-w-0 outline-none">
-              <div className="flex h-14 items-center gap-3 border-b bg-sidebar px-4 md:hidden">
-                <SidebarTrigger />
-                <Mascot className="size-9" />
-                <p translate="no" className="type-title">
-                  Game Hub Pragas
-                </p>
-              </div>
-              {children}
-            </SidebarInset>
-          </SidebarProvider>
-        </TooltipProvider>
+        <LibraryProvider>
+          <DiscoverProvider>
+            <TooltipProvider>
+              <SidebarProvider style={{ "--sidebar-width": "15rem" } as React.CSSProperties}>
+                <a
+                  href="#conteudo"
+                  className={buttonVariants({
+                    className: "fixed top-3 left-3 z-50 not-focus:sr-only",
+                  })}
+                >
+                  Ir para o conteúdo
+                </a>
+                <AppSidebar me={me} />
+                <SidebarInset id="conteudo" tabIndex={-1} className="min-w-0 outline-none">
+                  <div className="flex h-14 items-center gap-3 border-b bg-sidebar px-4 md:hidden">
+                    <SidebarTrigger />
+                    <Mascot className="size-9" />
+                    <p translate="no" className="type-title">
+                      Game Hub Pragas
+                    </p>
+                  </div>
+                  {children}
+                </SidebarInset>
+              </SidebarProvider>
+            </TooltipProvider>
+          </DiscoverProvider>
+        </LibraryProvider>
       </SessionsProvider>
     </AccountContext>
   );

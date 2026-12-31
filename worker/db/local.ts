@@ -1,3 +1,5 @@
+import { type GameStatus, KNOWN_GAMES } from "./games";
+
 // SQL dos dados lidos no computador. Toda função recebe o usuário já autenticado.
 
 export type InstalledGame = {
@@ -164,13 +166,7 @@ export async function listLocalGames(db: D1Database, userId: number) {
   const [games, installed, workshop, events] = await db.batch([
     db
       .prepare(
-        `WITH known AS (
-           SELECT app_id FROM game_totals WHERE user_id = ?1 AND source = 'steam_local'
-           UNION SELECT app_id FROM family_games WHERE user_id = ?1
-           UNION SELECT i.app_id FROM installed_games i
-             JOIN devices d ON d.id = i.device_id WHERE d.user_id = ?1
-           UNION SELECT w.app_id FROM workshop_items w
-             JOIN devices d ON d.id = w.device_id WHERE d.user_id = ?1
+        `WITH known AS (${KNOWN_GAMES}
          ), played AS (
            SELECT app_id, COUNT(*) AS sessions, SUM(ended_at - started_at) AS seconds,
                   MAX(ended_at) AS last_at
@@ -180,12 +176,14 @@ export async function listLocalGames(db: D1Database, userId: number) {
                 t.minutes AS steamMinutes, t.last_played_at AS steamLastPlayedAt,
                 t.observed_at AS steamObservedAt,
                 p.sessions, p.seconds, p.last_at AS sessionLastAt,
-                f.first_used_at AS familyFirstAt, f.last_used_at AS familyLastAt
+                f.first_used_at AS familyFirstAt, f.last_used_at AS familyLastAt,
+                COALESCE(u.favorite, 0) AS favorite, u.status
          FROM known k JOIN games g ON g.app_id = k.app_id
          LEFT JOIN game_totals t
            ON t.user_id = ?1 AND t.app_id = k.app_id AND t.source = 'steam_local'
          LEFT JOIN played p ON p.app_id = k.app_id
          LEFT JOIN family_games f ON f.user_id = ?1 AND f.app_id = k.app_id
+         LEFT JOIN user_games u ON u.user_id = ?1 AND u.app_id = k.app_id
          ORDER BY MAX(COALESCE(t.last_played_at, 0), COALESCE(p.last_at, 0)) DESC, g.app_id`,
       )
       .bind(userId),
@@ -230,6 +228,8 @@ type LocalGameRow = {
   sessions: number | null;
   seconds: number | null;
   sessionLastAt: number | null;
+  favorite: number;
+  status: GameStatus | null;
   familyFirstAt: number | null;
   familyLastAt: number | null;
 };

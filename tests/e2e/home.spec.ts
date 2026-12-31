@@ -13,8 +13,49 @@ const item = (id: number, change = {}) => ({
   ...change,
 });
 
+const game = (appId: number) => ({
+  appId,
+  name: `Jogo fictício ${appId}`,
+  imageUrl: null,
+  steamLocal: { minutes: 90, lastPlayedAt: start - appId, observedAt: start },
+  collector: null,
+  family: null,
+  installed: [],
+  workshop: null,
+  favorite: false,
+  status: null,
+});
+const store = (appId: number, name: string) => ({
+  appId,
+  name,
+  imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
+  positive: 95,
+});
+
 /** Simula a API: os testes do navegador nunca usam contas reais. */
 async function signedIn(page: Page) {
+  // As capas também não saem para a internet.
+  await page.route("https://*.steamstatic.com/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: "<svg xmlns='http://www.w3.org/2000/svg'/>",
+    }),
+  );
+  await page.route("**/api/local", (route) =>
+    route.fulfill({ json: { games: [game(10), game(11), game(12)], events: [] } }),
+  );
+  await page.route("**/api/discover", (route) =>
+    route.fulfill({
+      json: {
+        banners: [{ appId: 11, imageUrl: "https://shared.akamai.steamstatic.com/b.jpg" }],
+        notGames: [10],
+        recommended: [
+          { because: { appId: 12, name: "Jogo fictício 12" }, games: [store(500, "Parecido 500")] },
+        ],
+        popular: Array.from({ length: 12 }, (_, i) => store(600 + i, `Popular ${600 + i}`)),
+      },
+    }),
+  );
   await page.route("**/api/me", (route) =>
     route.fulfill({
       json: {
@@ -60,24 +101,93 @@ test("o site publicado leva as proteções do navegador", async ({ page }) => {
   expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 });
 
-test("resume a vida gamer com indicadores, gráfico e mais jogados", async ({ page }) => {
+test("a visão geral mostra o que continuar, retomar e descobrir", async ({ page }) => {
   await signedIn(page);
   await page.goto("/");
 
-  await expect(page.getByRole("region", { name: "Última sessão" })).toContainText(
-    "Jogo fictício 0",
+  // O programa (10) foi o último aberto, mas o destaque é o último jogo.
+  const last = page.getByRole("region", { name: "Continuar jogando" });
+  await expect(last.getByText("Um nome de jogo muito comprido").first()).toBeVisible();
+  await expect(last.getByRole("link", { name: /^Jogar/ })).toHaveAttribute(
+    "href",
+    "steam://run/11",
   );
+
+  const resume = page.getByRole("region", { name: "Retomar" }).getByRole("listitem");
+  await expect(resume).toHaveCount(1);
+  await expect(resume).toContainText("Jogo fictício 12");
+
+  const similar = page.getByRole("list", { name: "Parecidos com Jogo fictício 12" });
+  await expect(similar.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://store.steampowered.com/app/500",
+  );
+  await expect(page.getByRole("region", { name: "Descobrir" })).toContainText("Popular 600");
+  // Números de sessões ficam no Histórico.
+  await expect(page.getByRole("region", { name: "Atividade" })).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("favorita e finaliza um jogo, e desfaz quando o servidor recusa", async ({ page }) => {
+  await signedIn(page);
+  const saved: unknown[] = [];
+  let online = true;
+  await page.route("**/api/games/12", (route) => {
+    if (!online) return route.fulfill({ status: 500, json: { error: "internal" } });
+    saved.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  await expect(page.getByText("Nenhum favorito ainda")).toBeVisible();
+
+  const resume = page.getByRole("region", { name: "Retomar" });
+  await resume.getByRole("button", { name: "Favoritar Jogo fictício 12" }).click();
+  const favorites = page.getByRole("region", { name: "Favoritos" });
+  await expect(favorites.getByRole("heading", { name: "Jogo fictício 12" })).toBeVisible();
+
+  online = false;
+  await resume.getByLabel("Estado de Jogo fictício 12").selectOption("paused");
+  await expect(resume.getByRole("alert")).toHaveText("Não foi salvo. Tente de novo.");
+  await expect(resume.getByLabel("Estado de Jogo fictício 12")).toHaveValue("");
+
+  online = true;
+  await resume.getByLabel("Estado de Jogo fictício 12").selectOption("finished");
+  await expect(resume).toHaveCount(0);
+  await expect(favorites.getByLabel("Estado de Jogo fictício 12")).toHaveValue("finished");
+  expect(saved).toEqual([
+    { favorite: true, status: null },
+    { favorite: true, status: "finished" },
+  ]);
+});
+
+test("sem a loja da Steam, o resto da visão geral continua", async ({ page }) => {
+  await signedIn(page);
+  await page.route("**/api/discover", (route) =>
+    route.fulfill({ status: 502, json: { error: "steam_unavailable" } }),
+  );
+  await page.goto("/");
+  await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Continuar jogando" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Retomar" })).toBeVisible();
+});
+
+test("o histórico reúne indicadores, gráfico, mais jogados e recentes", async ({ page }) => {
+  await signedIn(page);
+  await page.goto("/historico");
+
   const summary = page.getByRole("region", { name: "Atividade" });
-  await page.getByRole("button", { name: "Tudo" }).click();
+  await page.getByRole("button", { name: "Todo o período" }).click();
   await expect(summary.getByText("5 h", { exact: true })).toBeVisible();
   await expect(summary.getByText("jogos registrados")).toBeVisible();
   const chart = summary.getByRole("group", { name: /Horas jogadas por mês/ });
   await chart.focus();
   await page.keyboard.press("Home");
   await expect(chart).toContainText(/3 sessões/);
-  await expect(
-    page.getByRole("region", { name: "Mais jogados" }).getByRole("listitem"),
-  ).toHaveCount(3);
+  for (const name of ["Mais jogados", "Jogados recentemente"]) {
+    await expect(page.getByRole("region", { name }).getByRole("listitem")).toHaveCount(3);
+  }
+  await expect(page.getByRole("button", { name: "90 dias" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "12 meses" })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
@@ -87,7 +197,7 @@ test("não mostra números parciais quando o histórico falha no meio", async ({
   await page.route("**/api/sessions?before=*", (route) =>
     online ? route.fallback() : route.fulfill({ status: 500, json: { error: "internal" } }),
   );
-  await page.goto("/");
+  await page.goto("/historico");
   await expect(page.getByText("Não foi possível carregar todas as sessões")).toBeVisible();
   await expect(page.getByRole("region", { name: "Atividade" })).toHaveCount(0);
   online = true;
@@ -111,12 +221,13 @@ test("mostra o histórico e continua a lista", async ({ page }) => {
   );
   await page.goto("/historico");
 
-  await expect(page.getByRole("heading", { name: "Jogo fictício 0" })).toBeVisible();
+  const sessions = page.getByRole("region", { name: "Sessões" });
+  await expect(sessions.getByRole("heading", { name: "Jogo fictício 0" })).toBeVisible();
   await expect(page.getByText("20:14 até 21:44").first()).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   // A linha da sessão tem a altura do texto: nada caiu para baixo da capa.
-  const row = page.getByRole("listitem").filter({ hasText: "Jogo fictício 0" });
+  const row = sessions.getByRole("listitem").filter({ hasText: "Jogo fictício 0" });
   expect((await row.boundingBox())!.height).toBeLessThan(80);
 
   await expect(page.getByText(/histórico da Steam, com fim aproximado/)).toHaveCount(0);

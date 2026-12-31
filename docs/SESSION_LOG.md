@@ -165,3 +165,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** todas as páginas respondem, a API recusa quem não entrou, a entrada abre em desktop e celular, e usuários, sessões e computadores foram preservados.
 - **Não comprovado:** navegação no site publicado com uma conta real.
 - **Próximo passo:** os dois colaboradores usarem as telas novas e apontarem ajustes.
+
+## 31/12/2026: Home gamer, histórico e biblioteca reorganizados
+
+- **Feito:** visão geral com continuar, retomar, recomendações, favoritos e descobrir; números e gráfico no histórico; todos os jogos, com busca, favorito e estado, na biblioteca (GH-057, GH-025).
+- **Decisões:** D-025.
+- **Validações:** testes do site, da API e e2e em desktop e celular; capturas em quatro larguras com 332 jogos reais em um banco local descartável e a loja real da Steam.
+- **Não comprovado:** nada foi publicado; o tempo de processamento de `/api/discover` na Cloudflare não foi medido. O botão "Jogar" não foi clicado com a Steam aberta.
+- **Próximo passo:** aplicar a migration `0004_user_games.sql` e só depois publicar, com autorização.
