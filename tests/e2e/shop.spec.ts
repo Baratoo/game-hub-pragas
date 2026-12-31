@@ -1,0 +1,173 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const now = Math.floor(Date.now() / 1000);
+const [RPG, FANTASY, RACING, CARS] = [122, 1684, 699, 1644];
+const sync = {
+  configured: true,
+  attemptedAt: now,
+  syncedAt: now,
+  library: "ok",
+  achievements: "ok",
+  pendingAchievements: 0,
+};
+const mine = (appId: number, name: string, minutes: number, recentMinutes: number | null) => ({
+  appId,
+  name,
+  imageUrl: null,
+  capsuleUrl: null,
+  owned: true,
+  addedAt: null,
+  program: false,
+  tags: [RPG, FANTASY],
+  achievements: null,
+  steamApi: { minutes, recentMinutes, lastPlayedAt: now - 86_400 },
+  steamLocal: null,
+  collector: null,
+  family: null,
+  installed: [],
+  workshop: null,
+  favorite: false,
+  status: null,
+});
+const LIBRARY = [
+  mine(1, "Reino fictício", 6000, 600),
+  mine(2, "Dragão fictício", 9000, null),
+  mine(3, "Masmorra fictícia", 3000, null),
+];
+const offer = (appId: number, name: string, tags = [RPG, FANTASY], percent = 0) => ({
+  appId,
+  name,
+  imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
+  bannerUrl: "https://shared.akamai.steamstatic.com/b.jpg",
+  tags,
+  releasedAt: now - 900 * 86_400,
+  reviews: { positive: 95, count: 5000 },
+  free: false,
+  price: { now: 10_000 - percent * 100, before: 10_000, percent, endsAt: now + 86_400 },
+});
+const many = (from: number, name: string, total: number, tags?: number[], percent?: number) =>
+  Array.from({ length: total }, (_, i) => offer(from + i, `${name} ${i + 1}`, tags, percent));
+
+const TOP = [
+  offer(1, "Reino fictício"),
+  offer(700, "Um nome de jogo muito comprido ".repeat(4), [RACING, CARS], 60),
+  ...many(701, "Vendido", 8, [RACING, CARS]),
+];
+
+type Options = { games?: object[]; broken?: string[] };
+
+async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) {
+  const searches: string[] = [];
+  await page.route("https://*.steamstatic.com/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: "<svg xmlns='http://www.w3.org/2000/svg'/>",
+    }),
+  );
+  await page.route("**/api/**", (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace("/api", "");
+    if (broken.includes(path)) return route.fulfill({ status: 502, json: {} });
+    const list = (items: object[]) => ({ games: items, checkedAt: now - 600 });
+    if (path === "/shop/search") {
+      searches.push(url.search);
+      const cheap = url.searchParams.get("deals") === "1";
+      return route.fulfill({
+        json: list(
+          cheap ? many(300, "Oferta parecida", 14, undefined, 50) : many(400, "Parecido", 20),
+        ),
+      });
+    }
+    const answers: Record<string, object> = {
+      "/me": { name: "Ana", steamId: "1", summary: {}, devices: [] },
+      "/sessions": { items: [], next: null },
+      "/local": { games, removed: [], events: [], sync },
+      "/family": { family: null, games: [] },
+      "/shop/new": list(many(500, "Novidade", 6, [RACING, CARS])),
+      "/shop/deals": list(many(600, "Promoção", 6, [RACING, CARS], 75)),
+      "/shop/top": list(TOP),
+    };
+    return route.fulfill({ json: answers[path] ?? {} });
+  });
+  await page.goto("/loja");
+  return searches;
+}
+const shelf = (page: Page, name: string) =>
+  page.getByRole("list", { name, exact: true }).getByRole("listitem");
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test("mostra sugestões pessoais com motivo, preço e desconto", async ({ page }) => {
+  const searches = await open(page);
+  await expect(page.getByRole("heading", { name: "Recomendados para você" })).toBeVisible();
+  await expect(shelf(page, "Recomendados para você")).toHaveCount(12);
+  await expect(
+    shelf(page, "Recomendados para você")
+      .first()
+      .getByText(/Parecido com .+ fictíci/),
+  ).toBeVisible();
+
+  const deal = shelf(page, "Ofertas que combinam com você").first();
+  await expect(deal).toContainText("50%");
+  await expect(deal).toContainText(/R\$\s100,00/);
+  await expect(deal).toContainText(/R\$\s50,00/);
+
+  // Só os números dos gêneros saem do navegador.
+  expect(searches.length).toBeGreaterThan(0);
+  for (const search of searches) expect(search).toMatch(/^\?tags=\d+,\d+(&deals=1)?$/);
+
+  // O jogo que a pessoa já tem aparece só na lista geral, com aviso.
+  const top = page.getByRole("region", { name: "Mais vendidos" }).getByRole("listitem");
+  await expect(top).toHaveCount(10);
+  await expect(top.first()).toContainText("Na sua biblioteca");
+  await expect(
+    page.getByText("Este site não tem vínculo com a Valve", { exact: false }),
+  ).toBeVisible();
+  expect(await overflow(page)).toBe(0);
+});
+
+test("os destaques trocam só pela pessoa, também com o teclado", async ({ page }) => {
+  await open(page);
+  const picker = page.getByRole("group", { name: "Escolher o destaque" });
+  const covers = picker.locator("button[aria-pressed]");
+  await expect(covers).toHaveCount(5);
+  await expect(covers.first()).toHaveAttribute("aria-pressed", "true");
+  const title = page.getByRole("region", { name: "Destaques para você" }).getByRole("heading", {
+    level: 3,
+  });
+  const before = await title.textContent();
+
+  await covers.nth(2).focus();
+  await page.keyboard.press("Enter");
+  await expect(covers.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await expect(title).toHaveCount(1);
+  expect(await title.textContent()).not.toBe(before);
+  await expect(page.getByText("Descoberta, fora do que você costuma jogar")).toHaveCount(1);
+});
+
+test("com poucos dados, avisa e mostra só destaques gerais", async ({ page }) => {
+  const searches = await open(page, { games: LIBRARY.slice(0, 1) });
+  await expect(
+    page.getByText("Ainda não dá para conhecer seu gosto", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Destaques da Steam" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ofertas da Steam" })).toBeVisible();
+  await expect(page.getByText(/Parecido com/)).toHaveCount(0);
+  expect(searches).toEqual([]);
+});
+
+test("falha de uma lista não derruba as outras", async ({ page }) => {
+  await open(page, { broken: ["/shop/new", "/shop/search", "/family"] });
+  const trending = page.getByRole("region", { name: "Em alta na Steam" });
+  await expect(trending.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Mais vendidos" }).getByRole("listitem"),
+  ).toHaveCount(10);
+  await expect(page.getByRole("heading", { name: "Recomendados para você" })).toBeVisible();
+});
+
+test("sem a Steam, explica o que fazer", async ({ page }) => {
+  await open(page, { broken: ["/shop/new", "/shop/deals", "/shop/top"] });
+  await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+});

@@ -8,6 +8,7 @@ import {
   MenuIcon,
   MonitorIcon,
   SettingsIcon,
+  StoreIcon,
   UsersIcon,
   XIcon,
 } from "lucide-react";
@@ -26,6 +27,7 @@ const MAIN = [
   { href: "/historico", label: "Histórico", icon: HistoryIcon },
   { href: "/biblioteca", label: "Biblioteca", icon: LibraryBigIcon },
   { href: "/familia", label: "Família", icon: UsersIcon },
+  { href: "/loja", label: "Loja", icon: StoreIcon },
 ];
 const DEVICES = { href: "/computadores", label: "Computadores", icon: MonitorIcon };
 const SETTINGS = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };

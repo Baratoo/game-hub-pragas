@@ -42,6 +42,8 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `PeriodActivity`          | `src/features/history/period-activity.tsx` | Indicadores e gráfico das mesmas sessões                                       |
 | `ActivityChart`           | `src/features/history/`                    | Colunas com dica, teclado e tabela para leitor de tela                         |
 | `Shelf`, `StoreCard`      | `src/features/home/shelf.tsx`              | Fileira de capas em páginas, com setas, e jogo da loja                         |
+| `Highlights`              | `src/features/shop/highlights.tsx`         | Destaques da Loja: um banner por vez, trocado pelas setas ou capas             |
+| `PriceTag`                | `src/features/shop/price.tsx`              | Preço, com desconto em destaque. Some quando a Steam não informa               |
 | `Showcase`, `Tags`        | `src/features/home/showcase.tsx`           | Capa que se expande com o mouse, e gêneros                                     |
 | `GameCard`, `GameChoices` | `src/features/games/game-card.tsx`         | Jogo da pessoa, com jogar, estado e favorito                                   |
 | `NoSessions`, `LoadError` | `src/features/history/messages.tsx`        | Tela vazia e erro com nova tentativa                                           |
@@ -64,14 +66,16 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Fileira sem barra de rolagem.** Cabe um número inteiro de capas, com setas nas margens e marcadores de página. Abaixo de 1024 px, as setas ficam ao lado dos marcadores.
 - **Imagem da Steam** só por `GameCover`, `GameCapsule` e `GameBanner`: eles trocam a que falha e reservam o espaço. Miniatura de até 146 px usa `small`.
 - **Filtros em painel**, atrás de um botão ao lado da busca. Fora dele, só os que estão em uso, cada um com seu botão de tirar. No celular, o painel ocupa a tela abaixo do menu.
-- **Banner** (1920x620) no jogo em destaque da visão geral e no topo da página do jogo, sem texto por cima. Na página do jogo, a capa vertical pode subir sobre ele.
-- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Família: o que dá para jogar e de quem é. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
+- **Banner** (1920x620) no jogo em destaque da visão geral, nos destaques da Loja e no topo da página do jogo, sem texto por cima. Na página do jogo, a capa vertical pode subir sobre ele.
+- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Família: o que dá para jogar e de quem é. Loja: o que comprar ou experimentar em seguida. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
+- **Sugestão pessoal diz o motivo**, com um jogo da própria pessoa. Lista igual para todos avisa que é igual para todos.
+- **Destaque não troca sozinho.** Só pelas setas ou capas, e sem mudar a altura da página.
 - **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.
 - **Desconhecido não é zero.** O que a Steam não informou some ou aparece como "não informado"; falha e perfil fechado dizem o que fazer.
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
 - **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta na fileira, para não ser cortada.
-- **Vitrine** só na visão geral: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre.
+- **Vitrine** só na visão geral e na Loja: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre.
 - **Largura:** `max-w-page` em toda página e no menu. Até o Full HD, 104rem; acima, cresce com a tela e mantém as margens. Telas grandes usam `3xl` (Quad HD), `4xl` (ultralarga) e `5xl` (4K): ganham mais capas por linha, não capas enormes. Texto corrido continua com até 70 letras por linha.
 - Confira em 390, 820, 1440, 1920 e 2560 px de largura, só com o teclado, e com nomes de jogo compridos.
 - Contraste mínimo: 4,5 em textos e 3 em barras e contornos.
