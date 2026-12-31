@@ -1,12 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>GameHubColetor</AssemblyName>
     <RootNamespace>GameHub.Collector</RootNamespace>
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <ApplicationIcon>App/icone.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Prioriza pouca memória: o programa passa quase todo o tempo parado. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <!-- "dotnet publish collector/src -o collector/publish" gera um único arquivo, sem instalar o .NET. -->
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+    <!-- Endereço do site gravado no programa. Publicar com -p:Site=https://... -->
+    <Site Condition="'$(Site)' == ''">http://127.0.0.1:8787</Site>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="Site" Value="$(Site)" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
   </ItemGroup>
 </Project>

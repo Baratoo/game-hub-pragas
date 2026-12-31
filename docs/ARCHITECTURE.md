@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Arquitetura híbrida (D-016 a D-018), em um único repositório: um site para consultar e um **coletor**, programa leve no Windows que lê os registros da Steam. Hoje só existe a aplicação Next.js local; o restante será construído na primeira etapa.
+Arquitetura híbrida (D-016 a D-018), em um único repositório: um site para consultar e um **coletor**, programa leve no Windows que lê os registros da Steam. Tudo já roda localmente; a publicação é a GH-026.
 
 ```text
 Steam no PC → Coletor (C#, SQLite local) ─┐
@@ -39,6 +39,23 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 - **Sem duplicidade:** a combinação usuário, jogo e início é única no banco. Reenviar não cria outra sessão.
 - **O que sai do computador:** número do jogo, nome, início, fim e origem. Nunca registros brutos, caminhos, linhas de comando ou outras contas da Steam usadas no mesmo PC.
 
+## Como o coletor funciona
+
+```text
+collector/src/Steam/     encontra a Steam e lê os arquivos, sem alterá-los
+collector/src/Sessions/  transforma os registros em sessões e descobre a conta
+collector/src/Sync/      conexão com o site, token cifrado e envio
+collector/src/App/       ícone, instalação e início com o Windows
+collector/src/Store.cs   banco local (SQLite) em %LOCALAPPDATA%\GameHubPragas
+collector/src/Engine.cs  ciclo de 15 segundos: ler, guardar, enviar
+```
+
+- **Um só caminho:** histórico e novas sessões vêm do mesmo registro (`gameprocess_log.txt`) e da mesma regra. Por isso a mesma sessão tem sempre o mesmo início e não duplica.
+- **Regras:** reaberturas em até 60 segundos se unem; menos de 1 minuto ou mais de 24 horas são descartadas. Se a Steam ou o PC fechar de repente, o fim é marcado como aproximado.
+- **Conta:** só com comprovação (D-021). Sessões sem conta ficam no computador e aparecem contadas no menu do ícone.
+- **Programas auxiliares**, como papéis de parede, não são enviados: ficam abertos junto de outros jogos e passam muito do tempo oficial da Steam.
+- **Consumo medido em 31/12/2026:** 13 MB de memória própria, 55 MB contando partes compartilhadas do Windows, e 0,17 s de processador a cada 30 segundos parado.
+
 ## Stack
 
 Versões exatas em `package.json` e `pnpm-lock.yaml`.
@@ -62,9 +79,9 @@ docs/          notebooks: a memória do projeto
 src/app/       rotas e layout (App Router)
 src/components/      componentes; ui/ vem do shadcn/ui
 src/lib/       utilitários
-worker/        API da Cloudflare (previsto)
-migrations/    estrutura do banco D1 (previsto)
-collector/     coletor Windows em C# (previsto)
+worker/        API da Cloudflare
+migrations/    estrutura do banco D1
+collector/     coletor Windows em C#
 tests/unit/    testes de unidades e do hook
 tests/e2e/     testes no navegador
 ```

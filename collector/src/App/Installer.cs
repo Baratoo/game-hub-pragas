@@ -1,0 +1,72 @@
+using System.Diagnostics;
+using Microsoft.Win32;
+
+namespace GameHub.Collector.App;
+
+/// <summary>Instala só para o usuário atual, sem pedir administrador.</summary>
+public static class Installer
+{
+    private const string Name = "GameHubColetor";
+    private const string Title = "Game Hub Pragas: coletor";
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string AppsKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name;
+
+    private static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    public static string DataFolder => Path.Combine(LocalAppData, "GameHubPragas");
+    private static string ProgramFolder => Path.Combine(LocalAppData, "Programs", "GameHubPragas");
+    private static string ProgramFile => Path.Combine(ProgramFolder, Name + ".exe");
+
+    public static bool IsInstalled =>
+        string.Equals(Environment.ProcessPath, ProgramFile, StringComparison.OrdinalIgnoreCase);
+
+    public static bool StartsWithWindows
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            return key?.GetValue(Name) is not null;
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+            if (value) key.SetValue(Name, $"\"{ProgramFile}\"");
+            else key.DeleteValue(Name, throwOnMissingValue: false);
+        }
+    }
+
+    /// <summary>Copia o programa, liga o início automático e abre a cópia instalada.</summary>
+    public static void Install()
+    {
+        var updating = File.Exists(ProgramFile);
+        Directory.CreateDirectory(ProgramFolder);
+        File.Copy(Environment.ProcessPath!, ProgramFile, overwrite: true);
+        // Ao atualizar, respeita quem desligou o início automático.
+        if (!updating) StartsWithWindows = true;
+        using (var key = Registry.CurrentUser.CreateSubKey(AppsKey))
+        {
+            key.SetValue("DisplayName", Title);
+            key.SetValue("DisplayIcon", ProgramFile);
+            key.SetValue("DisplayVersion", Application.ProductVersion.Split('+')[0]);
+            key.SetValue("Publisher", "Game Hub Pragas");
+            key.SetValue("UninstallString", $"\"{ProgramFile}\" --desinstalar");
+            key.SetValue("NoModify", 1);
+            key.SetValue("NoRepair", 1);
+        }
+        Process.Start(new ProcessStartInfo(ProgramFile) { UseShellExecute = true })?.Dispose();
+    }
+
+    public static void Uninstall()
+    {
+        var answer = MessageBox.Show(
+            "Remover o coletor deste computador?\n\nO histórico que já está no site continua lá. "
+            + "O histórico guardado neste computador será mantido em:\n" + DataFolder,
+            Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+        if (answer != DialogResult.OK) return;
+        SingleInstance.CloseOther();
+        StartsWithWindows = false;
+        Registry.CurrentUser.DeleteSubKey(AppsKey, throwOnMissingSubKey: false);
+        MessageBox.Show(
+            "O coletor não vai mais iniciar com o Windows. Para terminar, apague a pasta que vai abrir.", Title);
+        Process.Start(new ProcessStartInfo(ProgramFolder) { UseShellExecute = true })?.Dispose();
+    }
+}
