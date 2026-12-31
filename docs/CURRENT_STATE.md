@@ -8,7 +8,7 @@ Atualizado em 31/12/2026.
 
 **Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Em andamento: jogos da Família Steam (GH-067), com a pesquisa pronta e a forma de coleta a decidir. Falta conferir horas, datas e conquistas com a Steam (GH-037).
 
-**Painel de filtros da Biblioteca** (GH-068, D-030) na `main`, ainda não publicado. Publicar exige antes a migration `0007_removed_games.sql`, com autorização. A remoção dos jogos fora da conta de um dos responsáveis espera a aprovação da lista.
+**Painel de filtros da Biblioteca** (GH-068, D-030) publicado em 31/12/2026, com a migration `0007` aplicada. Os jogos fora da conta de um dos responsáveis foram removidos, com a lista aprovada por ele. Falta ver, com a conta real, que não voltam na próxima sincronização.
 
 **Segunda etapa concluída.** Coleta local ampliada (GH-048 a GH-052) publicada em 31/12/2026. O contrato com a API da Steam é a [D-022](DECISIONS.md).
 
