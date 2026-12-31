@@ -9,6 +9,9 @@ public sealed class Tray : ApplicationContext
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _status = new() { Enabled = false };
     private readonly ToolStripMenuItem _unidentified = new() { Enabled = false, Visible = false };
+    private readonly ToolStripMenuItem _lastSync = new() { Enabled = false, Visible = false };
+    private readonly ToolStripMenuItem _pending = new() { Enabled = false, Visible = false };
+    private readonly ToolStripMenuItem _problem = new("", null, (_, _) => OpenLog()) { Visible = false };
     private readonly ToolStripMenuItem _connect = new("Conectar");
     private readonly SynchronizationContext _ui;
     private readonly Engine _engine;
@@ -29,9 +32,10 @@ public sealed class Tray : ApplicationContext
         startup.Click += (_, _) => startup.Checked = Installer.StartsWithWindows = !startup.Checked;
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([_status, _unidentified, new ToolStripSeparator(),
+        menu.Items.AddRange([_status, _problem, _pending, _lastSync, _unidentified, new ToolStripSeparator(),
             new ToolStripMenuItem("Abrir o site", null, (_, _) => OpenBrowser(_site)), _connect, startup,
-            new ToolStripSeparator(), new ToolStripMenuItem("Sair", null, (_, _) => Quit())]);
+            new ToolStripSeparator(),
+            new ToolStripMenuItem($"Versão {Application.ProductVersion.Split('+')[0]}") { Enabled = false }, new ToolStripMenuItem("Sair", null, (_, _) => Quit())]);
         _icon = new NotifyIcon
         {
             Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
@@ -51,7 +55,8 @@ public sealed class Tray : ApplicationContext
 
     private void Render()
     {
-        var (status, counts) = (_engine.Current.Status, _engine.Current.Counts);
+        var current = _engine.Current;
+        var (status, counts) = (current.Status, current.Counts);
         _status.Text = status switch
         {
             Status.Starting => "Lendo os registros da Steam…",
@@ -60,7 +65,13 @@ public sealed class Tray : ApplicationContext
             Status.WaitingInternet => "Aguardando para enviar; nada foi perdido",
             _ => counts is { Sent: var sent } ? $"Tudo em dia: {sent} sessões no site" : "Tudo em dia",
         };
-        _icon.Text = "Game Hub Pragas: " + (status == Status.UpToDate ? "tudo em dia" : _status.Text);
+        _icon.Text = "Game Hub Pragas: " + (current.Problem is not null ? "há um problema" : status == Status.UpToDate ? "tudo em dia" : _status.Text);
+        _problem.Visible = current.Problem is not null;
+        _problem.Text = $"{current.Problem}. Ver detalhes";
+        _pending.Visible = current.Pending > 0;
+        _pending.Text = current.Pending == 1 ? "1 registro aguardando envio" : $"{current.Pending} registros aguardando envio";
+        _lastSync.Visible = current.LastSync is not null;
+        _lastSync.Text = $"Último envio: {current.LastSync?.LocalDateTime:dd/MM/yyyy HH:mm}";
         _connect.Text = counts is null ? "Conectar" : "Conectar de novo";
         _unidentified.Visible = counts is { Unidentified: > 0 };
         _unidentified.Text = $"{counts?.Unidentified} sessões sem conta comprovada (não enviadas)";
@@ -102,6 +113,11 @@ public sealed class Tray : ApplicationContext
     }
 
     private void Notify(string text) => _icon.ShowBalloonTip(10_000, "Game Hub Pragas", text, ToolTipIcon.None);
+
+    private static void OpenLog()
+    {
+        if (File.Exists(Log.File)) Process.Start("notepad.exe", [Log.File!])?.Dispose();
+    }
 
     private static void OpenBrowser(string url) =>
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();

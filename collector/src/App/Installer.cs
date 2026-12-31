@@ -39,7 +39,15 @@ public static class Installer
     {
         var updating = File.Exists(ProgramFile);
         Directory.CreateDirectory(ProgramFolder);
-        Replace(Environment.ProcessPath!, ProgramFile, TimeSpan.FromSeconds(20));
+        try
+        {
+            Replace(Environment.ProcessPath!, ProgramFile, TimeSpan.FromSeconds(20));
+        }
+        catch when (updating)
+        {
+            Launch(); // A versão antiga continua inteira: volta a coletar.
+            throw;
+        }
         // Ao atualizar, respeita quem desligou o início automático.
         if (!updating) StartsWithWindows = true;
         using (var key = Registry.CurrentUser.CreateSubKey(AppsKey))
@@ -52,21 +60,32 @@ public static class Installer
             key.SetValue("NoModify", 1);
             key.SetValue("NoRepair", 1);
         }
-        Process.Start(new ProcessStartInfo(ProgramFile) { UseShellExecute = true })?.Dispose();
+        Launch();
     }
+
+    private static void Launch() =>
+        Process.Start(new ProcessStartInfo(ProgramFile) { UseShellExecute = true })?.Dispose();
 
     /// <summary>
     /// O Windows só libera o arquivo instantes depois de o coletor antigo fechar; por isso insiste.
+    /// Copia para o lado e só então troca: uma queda de energia não deixa o programa pela metade.
     /// </summary>
     public static void Replace(string source, string target, TimeSpan limit)
     {
         var clock = Stopwatch.StartNew();
+        var ready = target + ".novo";
+        File.Copy(source, ready, overwrite: true);
         while (true)
         {
             try
             {
-                File.Copy(source, target, overwrite: true);
+                File.Move(ready, target, overwrite: true);
                 return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException && clock.Elapsed >= limit)
+            {
+                File.Delete(ready);
+                throw;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException && clock.Elapsed < limit)
             {

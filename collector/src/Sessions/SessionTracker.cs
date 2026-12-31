@@ -35,7 +35,7 @@ public sealed partial class SessionTracker(TrackerState state, TimeZoneInfo zone
     private const long MergeSeconds = 60;
     private const long MinSeconds = 10;
     private const long MaxSeconds = 24 * 60 * 60;
-    private const uint SteamworksShared = 228980;
+    public const uint SteamworksShared = 228980;
     // Acima disso ficam atalhos de programas de fora da Steam, sem identificação confiável.
     private const uint MaxAppId = 0x7fffffff;
 

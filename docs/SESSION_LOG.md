@@ -86,6 +86,15 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** o "vamos começar" em uma conversa nova (GH-009); entrada com a Steam e coletor instalado no segundo computador (GH-046).
 - **Próximo passo:** liberar o SteamID do segundo colaborador e instalar o coletor.
 
+## 31/12/2026: Evolução da coleta local
+
+- **Feito:** coletor 0.2.0 com jogos instalados, horas locais, família, Oficina e movimentações; banco e API com origem por informação (D-022); página "Dados do computador"; recuperação de falhas (GH-048 a GH-052).
+- **Validações:** testes do site, da API, do navegador e do coletor; leitura real de um computador passada pela API em memória duas vezes, sem duplicar. Nenhuma movimentação contradiz os jogos instalados, e a última vez jogado da Steam confere com as sessões em 38 de 39 jogos.
+- **Descobertas:** "Launching shared app" também aparece para jogo próprio; só é da família quando o dono é outro. Um item da Oficina pode ter sido assinado por outra conta do mesmo computador.
+- **Limites:** a Oficina traz só códigos, sem nomes. Jogos sem nome no computador esperam a tarefa diária ou a API da Steam.
+- **Não comprovado:** nada disto foi publicado na Cloudflare nem instalado; falta a migration `0002_local_data.sql`.
+- **Próximo passo:** publicar, com autorização, e conferir com dados reais.
+
 ## 31/12/2026: Coletor no segundo computador e sessões curtas
 
 - **Feito:** coletor 0.1.0 instalado e conectado no segundo computador (GH-046). O mínimo de uma sessão caiu de 1 minuto para 10 segundos, a pedido de um dos responsáveis (GH-053).

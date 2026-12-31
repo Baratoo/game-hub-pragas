@@ -23,27 +23,31 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 
 ## Dados e segurança
 
-| Tabela          | Conteúdo                                                   |
-| --------------- | ---------------------------------------------------------- |
-| `users`         | SteamID e nome público                                     |
-| `web_sessions`  | Resumo (hash) do acesso do navegador e validade            |
-| `devices`       | Computador pareado, hash do token e último contato         |
-| `login_nonces`  | Entradas já usadas, para recusar repetição                 |
-| `pairing_codes` | Códigos temporários de pareamento                          |
-| `games`         | Número, nome e endereço da capa                            |
-| `play_sessions` | Usuário, jogo, início, fim, origem e se o fim é aproximado |
+| Tabela                              | Conteúdo                                                      |
+| ----------------------------------- | ------------------------------------------------------------- |
+| `users`                             | SteamID e nome público                                        |
+| `web_sessions`                      | Resumo (hash) do acesso do navegador e validade               |
+| `devices`                           | Computador pareado, hash do token e último contato            |
+| `login_nonces`                      | Entradas já usadas, para recusar repetição                    |
+| `pairing_codes`                     | Códigos temporários de pareamento                             |
+| `games`                             | Número, nome e endereço da capa                               |
+| `play_sessions`                     | Usuário, jogo, início, fim, origem e se o fim é aproximado    |
+| `game_totals`                       | Tempo total e última vez jogado, uma linha por origem (D-022) |
+| `installed_games`, `workshop_items` | Jogos e itens da Oficina instalados, por computador           |
+| `family_games`, `install_events`    | Uso de licença da família; instalações e desinstalações       |
 
 - **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os SteamIDs de uma lista guardada como segredo.
 - **Coletor:** abre o navegador, a pessoa confirma o pareamento e ele recebe um token próprio, revogável no site. No Windows, o token fica cifrado para aquele usuário (DPAPI).
 - **Isolamento:** D1 não tem RLS. Toda consulta passa por funções que exigem o usuário autenticado, com testes entre dois usuários.
 - **Sem duplicidade:** a combinação usuário, jogo e início é única no banco. Reenviar não cria outra sessão.
-- **O que sai do computador:** número do jogo, nome, início, fim e origem. Nunca registros brutos, caminhos, linhas de comando ou outras contas da Steam usadas no mesmo PC.
+- **O que sai do computador:** as sessões (jogo, início, fim e origem) e os dados da biblioteca listados na D-022. Nunca registros brutos, caminhos, linhas de comando ou outras contas da Steam usadas no mesmo PC.
 
 ## Como o coletor funciona
 
 ```text
 collector/src/Steam/     encontra a Steam e lê os arquivos, sem alterá-los
 collector/src/Sessions/  transforma os registros em sessões e descobre a conta
+collector/src/Library/   jogos instalados, família e Oficina
 collector/src/Sync/      conexão com o site, token cifrado e envio
 collector/src/App/       ícone, instalação e início com o Windows
 collector/src/Store.cs   banco local (SQLite) em %LOCALAPPDATA%\GameHubPragas
@@ -54,6 +58,9 @@ collector/src/Engine.cs  ciclo de 15 segundos: ler, guardar, enviar
 - **Regras:** reaberturas em até 60 segundos se unem; menos de 10 segundos ou mais de 24 horas são descartadas. Se a Steam ou o PC fechar de repente, o fim é marcado como aproximado.
 - **Conta:** só com comprovação (D-021). Sessões sem conta ficam no computador e aparecem contadas no menu do ícone.
 - **Programas auxiliares**, como papéis de parede, não são enviados: ficam abertos junto de outros jogos e passam muito do tempo oficial da Steam.
+- **Biblioteca:** lida a cada 5 minutos, em cerca de 20 ms. Vai em partes completas (instalados, totais, família, movimentações e Oficina por jogo), e só quando mudam. Repetir uma parte não muda nada no site.
+- **O que não pôde ser lido não é enviado:** disco desconectado ou arquivo sendo gravado mantém o que se sabia, sem virar desinstalação.
+- **Falhas:** sessões e biblioteca são lidas em separado; um registro recusado pelo site não trava os outros; o banco local tem cópia diária e é recuperado sozinho se for danificado. O menu do ícone mostra problema, pendências, último envio e versão.
 - **Consumo medido em 31/12/2026:** 13 MB de memória própria, 55 MB contando partes compartilhadas do Windows, e 0,17 s de processador a cada 30 segundos parado.
 
 ## Stack
