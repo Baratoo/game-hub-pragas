@@ -141,8 +141,8 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 
 - **Feito:** atualização da 0.1.0 para a 0.2.1 no segundo computador, sem conectar de novo.
 - **Validações:** as 211 sessões locais foram preservadas; uma sessão ao vivo de 35 segundos foi registrada e aceita pelo site. O segundo colaborador confirmou as capas que faltavam no histórico.
-- **Não comprovado:** falta o segundo colaborador confirmar que a sessão de 35 segundos aparece no site (GH-053).
-- **Próximo passo:** essa confirmação e a do README (GH-046).
+- **GH-053 concluída:** o segundo colaborador confirmou que a sessão de 35 segundos aparece no site.
+- **Próximo passo:** a confirmação do README (GH-046).
 
 ## 31/12/2026: Configurações no ar
 

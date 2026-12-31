@@ -49,7 +49,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-050 | Coletar uso da família e itens da Oficina       | P1         | Concluída  | GH-048                 |
 | GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Concluída  | GH-044                 |
 | GH-052 | Mostrar os dados do computador no site          | P1         | Concluída  | GH-048                 |
-| GH-053 | Registrar sessões a partir de 10 segundos       | P1         | Em revisão | GH-043                 |
+| GH-053 | Registrar sessões a partir de 10 segundos       | P1         | Concluída  | GH-043                 |
 | GH-054 | Buscar as capas que faltam em lote              | P1         | Concluída  | GH-013                 |
 | GH-055 | Liberar pessoas pela página Configurações       | P1         | Em revisão | GH-022                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
@@ -426,10 +426,10 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-048
 
 Antes, sessões com menos de 1 minuto eram descartadas. Vale para sessões novas: as curtas já lidas não voltam.
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-043
+Prioridade: P1 · Status: Concluída · Depende de: GH-043
 
 - [x] Sessão de 10 segundos ou mais é guardada; abaixo disso, não
-- [ ] Sessão curta real aparece no site com a versão nova do coletor
+- [x] Sessão curta real aparece no site com a versão nova do coletor
 
 ### GH-054: Buscar as capas que faltam em lote
 
