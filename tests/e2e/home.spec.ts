@@ -131,6 +131,34 @@ test("a visão geral mostra o que continuar, retomar e descobrir", async ({ page
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
+test("as setas passam a fileira de jogos e param no fim", async ({ page }) => {
+  await signedIn(page);
+  await page.goto("/");
+  const shelf = page.getByRole("region", { name: "Descobrir" });
+  const next = shelf.getByRole("button", { name: "Avançar: Jogos para descobrir" });
+  const back = shelf.getByRole("button", { name: "Voltar: Jogos para descobrir" });
+  const last = shelf.getByRole("link", { name: /Popular 611/ });
+  await expect(back).toHaveAttribute("aria-disabled", "true");
+  await expect(last).not.toBeInViewport();
+
+  const pages = Number((await shelf.getByText(/^Página 1 de/).textContent())?.split(" ").at(-1));
+  expect(pages).toBeGreaterThan(1);
+  for (let current = 2; current <= pages; current++) {
+    await next.click();
+    await expect(shelf.getByText(`Página ${current} de ${pages}`)).toBeAttached();
+  }
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect(shelf.getByText(`Página ${pages - 1} de ${pages}`)).toBeAttached();
+  await expect(next).toHaveAttribute("aria-disabled", "false");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // Uma fileira que cabe inteira não mostra setas.
+  await expect(page.getByRole("button", { name: /Parecidos com/ })).toHaveCount(0);
+});
+
 test("favorita e finaliza um jogo, e desfaz quando o servidor recusa", async ({ page }) => {
   await signedIn(page);
   const saved: unknown[] = [];
@@ -242,7 +270,7 @@ test("mostra o histórico e continua a lista", async ({ page }) => {
 test("navega pelo menu e desconecta um computador", async ({ page, isMobile }) => {
   await signedIn(page);
   await page.goto("/");
-  if (isMobile) await page.getByRole("button", { name: "Abrir ou recolher o menu" }).click();
+  if (isMobile) await page.getByRole("button", { name: "Abrir o menu" }).click();
   await page.getByRole("link", { name: "Computadores" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Computadores" })).toBeVisible();
 

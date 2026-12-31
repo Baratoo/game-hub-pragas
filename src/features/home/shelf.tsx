@@ -1,21 +1,123 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { Children, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { storeUrl } from "@/lib/links";
+import { cn } from "@/lib/utils";
 
 import type { StoreGame } from "./discover";
 
-export const SHELF_ITEM = "w-60 shrink-0 snap-start sm:w-72";
+/** Largura que faz caber um número inteiro de capas. No celular, a próxima aparece um pouco. */
+export const SHELF_ITEM = "w-(--shelf-item) shrink-0 snap-start";
 
-/** Fileira de capas que rola para o lado. A folga em volta deixa o contorno do foco aparecer, e o "relative" prende nela os textos para leitor de tela. */
+/** Quantas capas cabem por página e quanto rolar para chegar à próxima. */
+function measure(list: HTMLElement) {
+  const [first, second] = Array.from(list.children) as HTMLElement[];
+  if (!first || !second) return null;
+  const pitch = second.offsetLeft - first.offsetLeft;
+  const gap = pitch - first.offsetWidth;
+  // A última capa da página não precisa do espaço depois dela. O 1 absorve arredondamento.
+  const perPage = Math.max(1, Math.floor((list.clientWidth + gap + 1) / pitch));
+  return { step: perPage * pitch, pages: Math.ceil(list.children.length / perPage) };
+}
+
+/**
+ * Fileira de capas em páginas, com setas. Também desliza com o dedo e acompanha o teclado.
+ * A folga em volta deixa o contorno do foco aparecer, e o "relative" da lista prende nela os
+ * textos para leitor de tela.
+ */
 export function Shelf({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  const list = useRef<HTMLUListElement>(null);
+  const [{ page, pages }, setPosition] = useState({ page: 0, pages: 1 });
+  const count = Children.count(children);
+
+  const update = useCallback(() => {
+    const element = list.current;
+    if (!element) return;
+    const size = measure(element);
+    const last = (size?.pages ?? 1) - 1;
+    const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 2;
+    // A última página pode ser mais curta que as outras.
+    const near = size ? Math.min(Math.round(element.scrollLeft / size.step), last) : 0;
+    const next = atEnd && element.scrollLeft > 2 ? last : near;
+    setPosition((now) =>
+      now.page === next && now.pages === last + 1 ? now : { page: next, pages: last + 1 },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!list.current) return;
+    const observer = new ResizeObserver(update);
+    observer.observe(list.current);
+    return () => observer.disconnect();
+  }, [update, count]);
+
+  const arrow = (direction: 1 | -1) => {
+    const ended = direction === 1 ? page >= pages - 1 : page <= 0;
+    const Icon = direction === 1 ? ChevronRightIcon : ChevronLeftIcon;
+    const go = () => {
+      const size = list.current && measure(list.current);
+      if (size && !ended) list.current?.scrollTo({ left: (page + direction) * size.step });
+    };
+    return (
+      <button
+        type="button"
+        aria-controls={id}
+        // Continua no lugar no fim da fileira, para não tirar o foco de quem usa o teclado.
+        aria-disabled={ended}
+        aria-label={`${direction === 1 ? "Avançar" : "Voltar"}: ${label}`}
+        onClick={go}
+        className={cn(
+          "flex size-10 items-center justify-center rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring",
+          ended ? "cursor-default text-muted-foreground/40" : "hover:bg-secondary",
+          // No computador, as setas ficam nas margens da página, na altura das capas.
+          "lg:absolute lg:top-0 lg:h-[calc(var(--shelf-item)*215/460)] lg:w-9",
+          direction === 1 ? "lg:-right-10" : "lg:-left-10",
+        )}
+      >
+        <Icon aria-hidden className="size-6 lg:size-9" />
+      </button>
+    );
+  };
+
   return (
-    <ul
-      aria-label={label}
-      className="relative -m-1 flex snap-x scroll-px-1 [scrollbar-width:thin] gap-5 overflow-x-auto p-1 pb-4"
-    >
-      {children}
-    </ul>
+    <div className="@container relative min-w-0">
+      <div className="[--shelf-count:1.25] [--shelf-item:calc((100cqw-(var(--shelf-count)-1)*1.25rem)/var(--shelf-count))] sm:[--shelf-count:2] md:[--shelf-count:3] xl:[--shelf-count:4] 2xl:[--shelf-count:5]">
+        <ul
+          id={id}
+          ref={list}
+          aria-label={label}
+          onScroll={update}
+          className="relative -m-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] gap-5 overflow-x-auto overscroll-x-contain p-1 motion-safe:scroll-smooth"
+        >
+          {children}
+        </ul>
+        {pages > 1 && (
+          <div className="flex items-center justify-center gap-3 pt-3">
+            {arrow(-1)}
+            <p className="flex gap-1.5">
+              <span className="sr-only">
+                Página {page + 1} de {pages}
+              </span>
+              {Array.from({ length: pages }, (_, index) => (
+                <span
+                  key={index}
+                  aria-hidden
+                  className={cn(
+                    "h-1.5 w-3 rounded-full sm:w-4",
+                    index === page ? "bg-foreground" : "bg-foreground/25",
+                  )}
+                />
+              ))}
+            </p>
+            {arrow(1)}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 

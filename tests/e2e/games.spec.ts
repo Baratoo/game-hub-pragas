@@ -196,7 +196,7 @@ test("vai da visão geral aos jogos e ao histórico, sem erros", async ({ page, 
   await signedIn(page);
   await reply(page, { games: [game(1, { installed: [place] })], events: [] });
   const open = async (name: string) => {
-    if (isMobile) await page.getByRole("button", { name: "Abrir ou recolher o menu" }).click();
+    if (isMobile) await page.getByRole("button", { name: "Abrir o menu" }).click();
     await page.getByRole("link", { name, exact: true }).click();
   };
   await page.goto("/");

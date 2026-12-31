@@ -56,6 +56,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-057 | Transformar a visão geral em uma home gamer     | P1         | Concluída  | GH-056                 |
 | GH-058 | Listar os jogos e abrir a página de cada um     | P1         | Concluída  | GH-057                 |
 | GH-059 | Mudar para a conta da Cloudflare do projeto     | P1         | Em revisão | GH-058                 |
+| GH-060 | Menu no topo e fileiras com setas               | P1         | Em revisão | GH-059                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -507,6 +508,17 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-058
 - [ ] Coletor 0.2.2 no segundo computador
 - [ ] Segundo responsável com o login feito e um deploy publicado por ele
 - [ ] Worker e banco antigos excluídos, com autorização
+
+### GH-060: Menu no topo e fileiras com setas
+
+Pedido de um dos responsáveis: trocar o menu lateral por um horizontal e a barra de rolagem das recomendações por setas, como na loja da Steam.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-059
+
+- [x] Menu horizontal fixo no topo, com versão para celular
+- [x] Fileiras com setas, marcadores de página, teclado e toque
+- [x] Conferido em 390, 820, 1440 e 1920 px
+- [ ] Site publicado
 
 ## Fase 3: Biblioteca pessoal
 

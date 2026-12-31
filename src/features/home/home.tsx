@@ -108,7 +108,7 @@ export function Home() {
   const favorites = games.filter((game) => game.favorite);
 
   return (
-    <Page title="Visão geral">
+    <Page title="Visão geral" hideTitle>
       {sessions.status === "ready" && sessions.items.length === 0 ? (
         <NoSessions />
       ) : sessions.status === "error" && sessions.items.length === 0 ? (

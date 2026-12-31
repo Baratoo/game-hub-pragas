@@ -1,0 +1,163 @@
+"use client";
+
+import {
+  Gamepad2Icon,
+  HistoryIcon,
+  HouseIcon,
+  LogOutIcon,
+  MenuIcon,
+  MonitorIcon,
+  SettingsIcon,
+  XIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+import { Mascot } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { api, type Me } from "@/lib/api";
+import { cn } from "@/lib/utils";
+
+const MAIN = [
+  { href: "/", label: "Visão geral", icon: HouseIcon },
+  { href: "/historico", label: "Histórico", icon: HistoryIcon },
+  { href: "/jogos", label: "Jogos", icon: Gamepad2Icon },
+];
+const DEVICES = { href: "/computadores", label: "Computadores", icon: MonitorIcon };
+const SETTINGS = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };
+
+type Item = (typeof MAIN)[number];
+
+const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring";
+
+function useActive() {
+  const pathname = usePathname();
+  return (href: string) => pathname === href || (href === "/jogos" && pathname === "/jogo");
+}
+
+async function leave() {
+  await api("/auth/logout", { method: "POST" }).catch(() => {});
+  location.reload();
+}
+
+/** Item da barra. O traço roxo marca a página atual. */
+function BarItem({ item, compact = false }: { item: Item; compact?: boolean }) {
+  const active = useActive()(item.href);
+  const Icon = item.icon;
+  return (
+    <li>
+      <Link
+        href={item.href}
+        prefetch={false}
+        title={compact ? item.label : undefined}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "relative flex h-16 items-center gap-2 px-3 font-medium text-muted-foreground transition-colors hover:text-foreground lg:px-4",
+          "after:absolute after:inset-x-3 after:bottom-0 after:h-1 after:rounded-t-full lg:after:inset-x-4",
+          active && "text-foreground after:bg-brand-text",
+          FOCUS,
+        )}
+      >
+        {compact && <Icon aria-hidden className="size-5" />}
+        <span className={cn(compact && "sr-only xl:not-sr-only")}>{item.label}</span>
+      </Link>
+    </li>
+  );
+}
+
+function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
+  const [open, setOpen] = useState(false);
+  const isActive = useActive();
+  const row = cn("flex h-12 w-full items-center gap-3 rounded-lg px-3 text-base", FOCUS);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        render={<Button variant="ghost" size="icon-lg" aria-label="Abrir o menu" />}
+        className="ml-auto md:hidden"
+      >
+        <MenuIcon aria-hidden />
+      </SheetTrigger>
+      <SheetContent side="top" showCloseButton={false} className="gap-2 bg-sidebar p-4 pt-3">
+        <div className="flex items-center justify-between pl-3">
+          <SheetTitle className="text-lg type-title">Menu</SheetTitle>
+          <SheetClose render={<Button variant="ghost" size="icon-lg" aria-label="Fechar o menu" />}>
+            <XIcon aria-hidden />
+          </SheetClose>
+        </div>
+        <nav aria-label="Principal">
+          <ul className="flex flex-col gap-1">
+            {items.map(({ href, label, icon: Icon }) => {
+              const active = isActive(href);
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={cn(row, active && "bg-primary text-primary-foreground")}
+                  >
+                    <Icon aria-hidden className="size-5" />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <button type="button" onClick={leave} className={cn(row, "text-muted-foreground")}>
+          <LogOutIcon aria-hidden className="size-5" />
+          Sair{name && ` de ${name}`}
+        </button>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+/** Menu horizontal, sempre no topo. No celular, os itens ficam atrás de um botão. */
+export function TopBar({ me }: { me: Me }) {
+  const more = me.admin ? [DEVICES, SETTINGS] : [DEVICES];
+  const exit = `Sair${me.name ? ` de ${me.name}` : ""}`;
+  return (
+    <header className="sticky top-0 z-40 border-b bg-sidebar">
+      <div className="mx-auto flex h-16 max-w-[104rem] items-center gap-4 px-4 sm:px-8 lg:gap-8 lg:px-10">
+        <Link
+          href="/"
+          prefetch={false}
+          aria-label="Game Hub Pragas, ir para o início"
+          translate="no"
+          className={cn("flex items-center gap-3 rounded-sm", FOCUS)}
+        >
+          <Mascot className="size-11 shrink-0" />
+          <span className="text-lg type-title whitespace-nowrap md:max-lg:hidden">
+            Game Hub Pragas
+          </span>
+        </Link>
+        <nav aria-label="Principal" className="hidden flex-1 md:block">
+          <ul className="flex items-center">
+            {MAIN.map((item) => (
+              <BarItem key={item.href} item={item} />
+            ))}
+            <li aria-hidden className="flex-1" />
+            {more.map((item) => (
+              <BarItem key={item.href} item={item} compact />
+            ))}
+          </ul>
+        </nav>
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          aria-label={exit}
+          title={exit}
+          onClick={leave}
+          className="-ml-4 hidden text-muted-foreground md:inline-flex lg:-ml-8"
+        >
+          <LogOutIcon aria-hidden className="size-5" />
+        </Button>
+        <MobileMenu items={[...MAIN, ...more]} name={me.name} />
+      </div>
+    </header>
+  );
+}

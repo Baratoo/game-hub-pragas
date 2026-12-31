@@ -63,6 +63,15 @@ A antiga Next.js Best Practices não existe mais como skill. O conteúdo está e
 
 Planning with Files e Grill Me, por sobreposição (D-009).
 
+Skills de design, pesquisadas em 31/12/2026. Nenhuma foi instalada; dependem de autorização:
+
+| Skill                                                                               | Licença    | Avaliação                                                                                         |
+| ----------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| `emil-design-eng`, de [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT        | Movimento e acabamento. Só texto, lida inteira. **Recomendada**                                   |
+| [Impeccable](https://github.com/pbakaus/impeccable)                                 | Apache 2.0 | Crítica e acabamento de telas prontas. Traz agentes, hook e programa próprio: exige leitura antes |
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)            | MIT        | Catálogo de estilos e paletas. O projeto já tem identidade definida                               |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill)                              | MIT        | Voltada a páginas de divulgação                                                                   |
+
 ## Subagents
 
 | Subagent                 | Função                                              | Acesso                      |
