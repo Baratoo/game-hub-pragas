@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using GameHub.Collector.Family;
 using GameHub.Collector.Sync;
 using static GameHub.Collector.Tests.SteamFolder;
 
@@ -62,7 +63,8 @@ public sealed class RecoveryTests : IDisposable
         $"{hour}:10:00 AppID {app} adding PID 1 as a tracked process", $"{hour}:50:00 AppID {app} no longer tracking PID 1, exit code 0");
 
     private Engine NewEngine() => new(_store,
-        new ApiClient(new HttpClient(_site) { BaseAddress = new("https://site.example") }), () => _folder.Steam, () => null, _clock);
+        new ApiClient(new HttpClient(_site) { BaseAddress = new("https://site.example") }), () => _folder.Steam, () => null, _clock,
+        new FamilySync(_store, new SteamSession(new HttpClient(_site)), new FamilyClient(new HttpClient(_site)), _clock));
 
     private Engine Restart()
     {

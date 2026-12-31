@@ -12,6 +12,8 @@ import { heroImage } from "@/components/steam-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { memberName, reasonText } from "@/features/family/family";
+import { Avatar, ownersText } from "@/features/family/owners";
 import { formatDate, formatDuration, formatHours } from "@/features/history/format";
 import { LoadError, SignedOut } from "@/features/history/messages";
 import { SessionMonths } from "@/features/history/session-months";
@@ -22,7 +24,7 @@ import type { PlaySession } from "@/lib/api";
 import { playUrl, storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
-import { type Game, isNeverPlayed } from "./catalog";
+import { type Game, isBorrowable, isNeverPlayed } from "./catalog";
 import { eventKey, EventText } from "./events";
 import { Fact } from "./fact";
 import { formatSize } from "./format-size";
@@ -77,6 +79,8 @@ function BackLink() {
 /** De onde vem o jogo, quando não é da conta ou quando ainda não dá para afirmar. */
 function originOf(game: Game) {
   if (game.owned === true) return "Na sua conta Steam";
+  if (isBorrowable(game))
+    return `Compartilhado pela família, por ${ownersText(game.shared!.owners)}`;
   if (game.family) return "Aberto com a licença da família";
   return game.owned === false ? "Fora da sua conta Steam" : null;
 }
@@ -138,6 +142,9 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
 function totalNote(game: Game, sessions: PlaySession[]) {
   if (game.steamSeconds === null) return "Nem a conta nem o computador informam o total";
   if (sessions.length > 0) return "Já inclui o tempo das sessões";
+  if (game.steamApi?.minutes == null && game.steamLocal?.minutes == null) {
+    return "Lido da Família Steam";
+  }
   return game.steamApi?.minutes != null
     ? "Lido da sua conta Steam"
     : "Lido da Steam no seu computador";
@@ -267,6 +274,28 @@ function SideList({ id, title, children }: { id: string; title: string; children
   );
 }
 
+/** Donos e cópias. Não diz quem está jogando: a Steam não informa isso. */
+function FamilyCopies({ shared }: { shared: NonNullable<Game["shared"]> }) {
+  const { owners, excluded } = shared;
+  return (
+    <SideList id="familia" title="Família Steam">
+      {owners.map((owner) => (
+        <li key={owner.steamId} className="flex items-center gap-3 text-sm">
+          <Avatar member={owner} className="size-8" />
+          <span className="min-w-0 truncate font-semibold">{memberName(owner)}</span>
+        </li>
+      ))}
+      <li className="text-sm text-muted-foreground">
+        {excluded
+          ? `${reasonText(excluded)}.`
+          : owners.length === 1
+            ? "Uma cópia: só uma pessoa joga por vez."
+            : `${owners.length} cópias: até ${owners.length} pessoas jogam ao mesmo tempo.`}
+      </li>
+    </SideList>
+  );
+}
+
 function Computer({ game, events }: { game: Game; events: LocalEvent[] }) {
   const { installed, workshop, family } = game;
   return (
@@ -366,6 +395,7 @@ function Loaded({
               )}
             </div>
             <div className="flex min-w-0 flex-col gap-10">
+              {game.shared && <FamilyCopies shared={game.shared} />}
               <Computer game={game} events={events} />
             </div>
           </div>
@@ -398,7 +428,7 @@ function Loaded({
 
 export function GameDetails() {
   const appId = Number(useSearchParams().get("id"));
-  const { games, events, sessions, signedOut, failed, retry } = useCatalog();
+  const { games, waiting, events, sessions, signedOut, failed, retry } = useCatalog();
   const game = games?.find((item) => item.appId === appId);
   const own = useMemo(
     () => sessions.filter((session) => session.appId === appId),
@@ -419,7 +449,7 @@ export function GameDetails() {
       </Page>
     );
   }
-  if (!games) {
+  if (!games || (!game && waiting)) {
     return (
       <Page title={<BackLink />}>
         <div role="status" className="flex flex-col gap-8">
@@ -433,7 +463,10 @@ export function GameDetails() {
   }
   if (!game) {
     return (
-      <Page title="Jogo não encontrado" about="Não há registro deste jogo na sua conta.">
+      <Page
+        title="Jogo não encontrado"
+        about="Não há registro deste jogo na sua conta nem na sua família."
+      >
         <Link
           href="/biblioteca"
           prefetch={false}

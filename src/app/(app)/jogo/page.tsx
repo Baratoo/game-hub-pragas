@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Jogo | Game Hub Pragas" };
 export default function GamePage() {
   return (
     <Suspense>
-      <Preload paths={["/local"]} />
+      <Preload paths={["/local", "/family"]} />
       <GameDetails />
     </Suspense>
   );

@@ -40,7 +40,10 @@ const number = (value: number) => value.toLocaleString("pt-BR");
 function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
   const total = useMemo(() => summarizeLibrary(games), [games]);
   const read = sync.syncedAt !== null;
-  const outside = total.games - total.owned;
+  const others = [
+    total.borrowable > 0 && `${number(total.borrowable)} da família`,
+    total.outside > 0 && `${number(total.outside)} de fora da conta`,
+  ].filter(Boolean);
   return (
     <dl className="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-3 lg:gap-x-8">
       <Fact
@@ -48,8 +51,8 @@ function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
         value={number(read ? total.owned : total.games)}
         note={
           read
-            ? outside > 0
-              ? `Mais ${number(outside)} de fora da conta`
+            ? others.length > 0
+              ? `Mais ${others.join(" e ")}`
               : undefined
             : "Vistos nos seus computadores"
         }
@@ -141,7 +144,8 @@ function RecentEvents({ events }: { events: LocalEvent[] }) {
 }
 
 export function LibraryPage() {
-  const { games, events, sync, signedOut, failed, retry } = useCatalog();
+  const { games: all, events, sync, signedOut, failed, retry } = useCatalog();
+  const games = useMemo(() => all && all.filter((game) => !game.hidden), [all]);
   return (
     <Page title="Biblioteca">
       {signedOut && <SignedOut />}

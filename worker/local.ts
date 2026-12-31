@@ -1,7 +1,9 @@
 import { requireDevice } from "./auth";
 import { listRemovedIds } from "./db/games";
 import * as db from "./db/local";
+import * as family from "./db/family";
 import type { User } from "./db/queries";
+import { refreshProfiles } from "./family";
 import { HttpError, json, now, readJson, strictObject } from "./http";
 import { readSyncStatus } from "./library";
 
@@ -13,6 +15,8 @@ const MAX_BYTES = 600_000;
 
 const integer = (value: unknown, min: number, max: number): value is number =>
   Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+
+const isSteamId = (value: unknown) => typeof value === "string" && /^7656\d{13}$/.test(value);
 
 /** Lê uma lista recusando campos a mais e valores impossíveis. */
 function parser(time: number) {
@@ -65,6 +69,42 @@ function parser(time: number) {
         item,
       );
     },
+    steamFamily(value: unknown) {
+      const item = strictObject(value, ["id", "name", "observedAt", "members"]);
+      const members = Array.isArray(item.members) ? item.members : [];
+      return check<family.FamilyGroup>(
+        typeof item.id === "string" &&
+          /^[1-9]\d{0,19}$/.test(item.id) &&
+          typeof item.name === "string" &&
+          item.name.length <= 200 &&
+          isTime(item.observedAt) &&
+          members.length > 0 &&
+          members.length <= 20 &&
+          members.every((entry) => {
+            const member = strictObject(entry, ["steamId", "joinedAt"]);
+            return isSteamId(member.steamId) && isTimeOrNull(member.joinedAt);
+          }),
+        item,
+      );
+    },
+    steamFamilyApps(value: unknown) {
+      const item = strictObject(value, ["appId", "name", "capsule", "owners", "excluded"]);
+      return check<family.FamilyApp>(
+        isApp(item.appId) &&
+          typeof item.name === "string" &&
+          item.name.length > 0 &&
+          item.name.length <= 200 &&
+          (item.capsule === null ||
+            (typeof item.capsule === "string" &&
+              /^([0-9a-f]{40}\/)?[\w-]{1,80}\.(jpg|png)$/.test(item.capsule))) &&
+          integer(item.excluded, 0, 1000) &&
+          Array.isArray(item.owners) &&
+          item.owners.length > 0 &&
+          item.owners.length <= 20 &&
+          item.owners.every(isSteamId),
+        item,
+      );
+    },
     workshop(value: unknown) {
       const item = strictObject(value, ["itemId", "updatedAt", "subscribed"]);
       return check<db.WorkshopItem>(
@@ -82,7 +122,7 @@ function parser(time: number) {
  * Recebe uma parte por vez, sempre completa. Reenviar a mesma parte não muda nada, por isso
  * o coletor pode repetir depois de uma falha. "appId" só vale para a Oficina, dividida por jogo.
  */
-export async function syncLocal(request: Request, env: Env) {
+export async function syncLocal(request: Request, env: Env, ctx: ExecutionContext) {
   const device = await requireDevice(request, env);
   const body = strictObject(await readJson(request, MAX_BYTES), [
     "steamId",
@@ -119,6 +159,25 @@ export async function syncLocal(request: Request, env: Env) {
   } else if (part === "events") {
     const list = items.map(parse.events);
     save = () => db.saveInstallEvents(env.DB, owner, list);
+  } else if (part === "steamFamily") {
+    const group = items.map(parse.steamFamily)[0];
+    // Sem a própria pessoa entre os membros, os dados não são da família dela.
+    if (group && !group.members.some((member) => member.steamId === device.steamId)) {
+      throw new HttpError(400, "not_member");
+    }
+    save = async () => {
+      if (!group) return family.leaveFamily(env.DB, device);
+      await family.saveGroup(env.DB, device, group);
+      ctx.waitUntil(refreshProfiles(env, device));
+    };
+  } else if (part === "steamFamilyApps") {
+    const list = items.map(parse.steamFamilyApps);
+    save = async () => {
+      if (!(await family.saveApps(env.DB, device, list))) throw new HttpError(400, "not_member");
+    };
+  } else if (part === "steamFamilyPlaytime") {
+    const list = items.map(parse.totals);
+    save = () => family.savePlaytime(env.DB, device, list);
   } else if (part === "workshop") {
     const list = items.map(parse.workshop);
     save = () => db.replaceWorkshop(env.DB, owner, appId as number, list);

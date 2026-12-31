@@ -93,6 +93,14 @@ export async function startFakeSteam() {
           .writeHead(method === "GetPlayerAchievements" ? 403 : 401)
           .end("<html>");
       }
+      if (method === "GetPlayerSummaries") {
+        const players = (url.searchParams.get("steamids") ?? "").split(",").map((steamid) => ({
+          steamid,
+          personaname: `Perfil ${steamid.slice(-2)}`,
+          avatarmedium: `https://avatars.steamstatic.com/${steamid}_medium.jpg`,
+        }));
+        return send({ response: { players } });
+      }
       const account = state.accounts[url.searchParams.get("steamid") ?? ""];
       if (method === "GetSchemaForGame") {
         const stats = [

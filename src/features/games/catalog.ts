@@ -1,4 +1,5 @@
 import { gameTitle } from "@/components/game-link";
+import { isShared, type SharedGame } from "@/features/family/family";
 import type { PlaySession } from "@/lib/api";
 
 import { lastPlayedAt, steamMinutes } from "./library";
@@ -13,16 +14,46 @@ export type Game = LocalGame & {
   lastPlayedAt: number | null;
   /** Falso quando o jogo só aparece em instalações antigas: o servidor não guarda estado dele. */
   canChoose: boolean;
+  /** O que a Família Steam diz do jogo. null quando ele não está nela. */
+  shared: SharedGame | null;
+  /** Tem página, mas fica fora da Biblioteca: retirado pela pessoa ou bloqueado para ela. */
+  hidden: boolean;
+};
+
+/** Jogo sobre o qual ainda não se sabe nada. */
+const EMPTY: Omit<Game, "appId" | "name" | "imageUrl"> = {
+  capsuleUrl: null,
+  owned: null,
+  addedAt: null,
+  program: false,
+  tags: [],
+  achievements: null,
+  steamApi: null,
+  steamLocal: null,
+  collector: null,
+  family: null,
+  installed: [],
+  workshop: null,
+  favorite: false,
+  status: null,
+  steamSeconds: null,
+  sessionSeconds: 0,
+  sessions: 0,
+  lastPlayedAt: null,
+  canChoose: false,
+  shared: null,
+  hidden: false,
 };
 
 const latest = (...times: (number | null | undefined)[]) =>
   Math.max(...times.map((time) => time ?? 0)) || null;
 
-/** Junta o que veio da biblioteca com os jogos que só aparecem em sessões ou instalações. */
+/** Junta a biblioteca com os jogos da família e os que só aparecem em sessões ou instalações. */
 export function buildCatalog(
   local: LocalGame[],
   sessions: PlaySession[],
   events: LocalEvent[] = [],
+  shared: SharedGame[] = [],
 ): Game[] {
   const games = new Map<number, Game>();
   for (const game of local) {
@@ -34,35 +65,44 @@ export function buildCatalog(
       sessions: 0,
       lastPlayedAt: lastPlayedAt(game) || null,
       canChoose: true,
+      shared: null,
+      hidden: false,
+    });
+  }
+  for (const game of shared) {
+    // O tempo é o mesmo número da Steam, visto de outro lugar: vale o maior, nunca a soma.
+    const seconds = game.minutes === null ? null : game.minutes * 60;
+    const known = games.get(game.appId);
+    if (known) {
+      known.shared = game;
+      // A lista oficial deixa de fora alguns jogos da própria pessoa.
+      if (game.mine) known.owned = true;
+      if (seconds !== null) known.steamSeconds = Math.max(known.steamSeconds ?? 0, seconds);
+      known.lastPlayedAt = latest(known.lastPlayedAt, game.lastPlayedAt);
+      continue;
+    }
+    games.set(game.appId, {
+      ...EMPTY,
+      appId: game.appId,
+      name: game.name,
+      imageUrl: game.imageUrl,
+      capsuleUrl: game.capsuleUrl,
+      tags: game.tags,
+      favorite: game.favorite,
+      status: game.status,
+      program: game.kind === 6,
+      owned: game.mine,
+      steamSeconds: seconds,
+      lastPlayedAt: game.lastPlayedAt,
+      canChoose: true,
+      shared: game,
+      hidden: game.removed || (!isShared(game) && !game.mine),
     });
   }
   const find = ({ appId, name, imageUrl }: PlaySession | LocalEvent) => {
     const known = games.get(appId);
     if (known) return known;
-    const game: Game = {
-      appId,
-      name,
-      imageUrl,
-      capsuleUrl: null,
-      owned: null,
-      addedAt: null,
-      program: false,
-      tags: [],
-      achievements: null,
-      steamApi: null,
-      steamLocal: null,
-      collector: null,
-      family: null,
-      installed: [],
-      workshop: null,
-      favorite: false,
-      status: null,
-      steamSeconds: null,
-      sessionSeconds: 0,
-      sessions: 0,
-      lastPlayedAt: null,
-      canChoose: false,
-    };
+    const game: Game = { ...EMPTY, appId, name, imageUrl };
     games.set(appId, game);
     return game;
   };
@@ -95,6 +135,10 @@ export const knownSeconds = (game: Game) => Math.max(game.steamSeconds ?? 0, gam
 export const isPlayed = (game: Game) => knownSeconds(game) > 0 || game.lastPlayedAt !== null;
 /** Só afirma "nunca jogado" quando a Steam informou zero. Sem informação, não dá para dizer. */
 export const isNeverPlayed = (game: Game) => game.steamSeconds === 0 && !isPlayed(game);
+
+/** Dá para jogar com a cópia de outra pessoa da família. */
+export const isBorrowable = (game: Game) =>
+  game.owned !== true && game.shared !== null && isShared(game.shared);
 
 /** De 0 a 1. null quando o jogo não tem conquistas ou ainda não se sabe. */
 export const progressOf = ({ achievements }: Game) =>
@@ -223,8 +267,14 @@ export const GROUPS = {
         label: "Na minha conta",
         test: (game) => !game.program && game.owned === true,
       },
-      familia: { label: "Aberto pela família", test: (game) => !game.program && !!game.family },
-      fora: { label: "Fora da minha conta", test: (game) => !game.program && game.owned === false },
+      familia: {
+        label: "Da família",
+        test: (game) => !game.program && (isBorrowable(game) || !!game.family),
+      },
+      fora: {
+        label: "Fora da conta e da família",
+        test: (game) => !game.program && game.owned === false && !isBorrowable(game),
+      },
       programas: { label: "Programas", test: (game) => game.program },
     },
   },
@@ -347,10 +397,13 @@ export function selectGames(games: Game[], view: View): Game[] {
 
 /** Números da biblioteca inteira. Programas não contam como jogos. */
 export function summarizeLibrary(all: Game[]) {
-  const games = all.filter((game) => !game.program);
+  // Jogo da família nunca aberto não é "seu e nunca jogado": entra só na contagem própria.
+  const games = all.filter((game) => !game.program && (!isBorrowable(game) || isPlayed(game)));
   const withProgress = games.filter((game) => progressOf(game) !== null);
   return {
     games: games.length,
+    borrowable: all.filter((game) => !game.program && isBorrowable(game)).length,
+    outside: games.filter((game) => !game.owned && !isBorrowable(game)).length,
     owned: games.filter((game) => game.owned).length,
     played: games.filter(isPlayed).length,
     never: games.filter(isNeverPlayed).length,

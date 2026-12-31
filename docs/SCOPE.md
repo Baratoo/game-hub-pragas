@@ -46,7 +46,7 @@ Game Hub Pragas, "Minha vida gamer", é um diário pessoal da trajetória gamer.
 
 - Amigos com quem jogou, experiências multiplayer e jogos em comum.
 - Comparação de horas, bibliotecas e conquistas.
-- Jogos disponíveis pela família Steam, se for tecnicamente possível.
+- Jogos compartilhados pela Família Steam, com donos e cópias (GH-067).
 
 ### League of Legends (complementar)
 

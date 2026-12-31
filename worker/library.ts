@@ -184,7 +184,7 @@ async function fetchDlcs(env: Env, appId: number): Promise<StorePage["dlcs"]> {
 }
 
 async function requireKnownGame(env: Env, user: User, appId: number) {
-  if (!(await isKnownGame(env.DB, user.id, appId))) throw new HttpError(404, "not_found");
+  if (!(await isKnownGame(env.DB, user, appId))) throw new HttpError(404, "not_found");
 }
 
 /** O que a loja diz do jogo. Busca só quando alguém abre a página e guarda por uma semana. */

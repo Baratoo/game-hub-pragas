@@ -55,6 +55,9 @@ async function open(page: Page, path: string, sync: object = {}, list: object[] 
     }),
   );
   const me = { name: "Ana", steamId: "1", summary: {}, devices: [] };
+  await page.route("**/api/family", (route) =>
+    route.fulfill({ json: { family: null, games: [] } }),
+  );
   await page.route("**/api/me", (route) => route.fulfill({ json: me }));
   await page.route("**/api/sessions*", (route) =>
     route.fulfill({ json: { items: [], next: null } }),

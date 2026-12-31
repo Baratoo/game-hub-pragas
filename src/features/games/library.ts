@@ -41,12 +41,16 @@ export function useLibrary() {
   const { change } = library;
   /** Muda na tela na hora e desfaz se o servidor não guardar. Devolve se deu certo. */
   const save = useCallback(
-    async ({ appId, favorite, status }: LocalGame, choice: Partial<Choice>) => {
+    async (game: LocalGame, choice: Partial<Choice>) => {
+      const { appId, favorite, status } = game;
       const before = { favorite, status };
       const show = (value: Choice) =>
         change((data) => ({
           ...data,
-          games: data.games.map((game) => (game.appId === appId ? { ...game, ...value } : game)),
+          // Jogo que só veio da família ainda não está nesta lista.
+          games: data.games.some((item) => item.appId === appId)
+            ? data.games.map((item) => (item.appId === appId ? { ...item, ...value } : item))
+            : [...data.games, { ...game, ...value }],
         }));
       const after = { ...before, ...choice };
       show(after);

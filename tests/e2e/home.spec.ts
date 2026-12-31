@@ -82,6 +82,9 @@ async function signedIn(page: Page) {
       },
     }),
   );
+  await page.route("**/api/family", (route) =>
+    route.fulfill({ json: { family: null, games: [] } }),
+  );
   await page.route("**/api/me", (route) =>
     route.fulfill({
       json: {

@@ -176,7 +176,21 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **"Adicionados recentemente"** usa a data em que o site viu o jogo na conta pela primeira vez (`owned_games.first_seen_at`). A Steam não informa a data da compra, então tudo o que já estava na conta na primeira leitura tem a mesma data.
 - **Sem biblioteca nova:** painel, caixas de seleção e opções vêm do Base UI, já instalado.
 
-## D-031: Loja com listas públicas no servidor e gosto calculado no navegador
+## D-031: API antes de arquivo local, e a família pela sessão da pessoa
+
+31/12/2026 · Pedida por um dos responsáveis. Muda a ordem de preferência das fontes daqui em diante.
+
+- **Primeiro, a API.** Preferir a API oficial da Steam, depois as APIs internas dela e as de terceiros confiáveis. O coletor fica para o que só o computador sabe: sessões, instalações e mods. Não interpretar arquivo interno da Steam quando houver uma API confiável.
+- **Família por `IFamilyGroupsService`**, a mesma API do aplicativo da Steam. A pessoa entra lendo um **QR Code** com o celular, em uma janela do coletor. É uma sessão própria, criada para isso: nada é extraído do cliente nem do navegador, e o coletor não conhece a senha.
+- **A sessão nunca sai do computador.** Fica cifrada pelo Windows (DPAPI) para aquele usuário. O site recebe só o resultado: nome da família, SteamID dos membros, jogos, donos, motivo do bloqueio e o tempo de quem conectou. Sem preço, pedido de compra nem dado de controle dos pais.
+- **O coletor só lê.** Usa quatro métodos de consulta. Não convida, não remove nem aprova nada.
+- **A conta do QR Code precisa ser a mesma do site**, para não atribuir dados à pessoa errada.
+- **Renovação automática até cerca de 7 meses.** A Steam dá um prazo fixo, e então pede um QR Code novo. Dá para encerrar antes, em "Desconectar" no coletor ou nos dispositivos autorizados da Steam.
+- **Basta um membro conectar** para a lista valer para os outros membros que usam o site. O tempo de jogo é sempre pessoal: só aparece o de quem conectou.
+- **Não é disponibilidade em tempo real.** Mostramos quantas cópias existem, não se alguém está usando uma. Sessões do nosso banco também não provam isso.
+- **Alternativa se a API interna mudar:** a última leitura continua no ar, com aviso, e a Biblioteca segue pela API oficial, que não traz a família.
+
+## D-032: Loja com listas públicas no servidor e gosto calculado no navegador
 
 31/12/2026 · Pedida por um dos responsáveis.
 
