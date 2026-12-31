@@ -1,11 +1,61 @@
-import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
 
 import HomePage from "@/app/page";
 
-it("mostra o nome e o subtítulo do projeto", () => {
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("erro=not_allowed"),
+}));
+afterEach(() => vi.unstubAllGlobals());
+
+function stubApi(routes: Record<string, () => Response>) {
+  vi.stubGlobal(
+    "fetch",
+    async (path: string) => routes[path]?.() ?? new Response(null, { status: 404 }),
+  );
+}
+const me = {
+  name: "Ana",
+  steamId: "1",
+  summary: { sessions: 0, games: 0, seconds: 0 },
+  devices: [],
+};
+
+it("convida a entrar e explica por que a entrada falhou", async () => {
+  stubApi({ "/api/me": () => new Response(null, { status: 401 }) });
   render(<HomePage />);
 
   expect(screen.getByRole("heading", { level: 1, name: "Game Hub Pragas" })).toBeInTheDocument();
-  expect(screen.getByText("Minha vida gamer")).toBeInTheDocument();
+  const link = await screen.findByRole("link", { name: "Entrar com a Steam" });
+  expect(link).toHaveAttribute("href", "/api/auth/steam");
+  expect(screen.getByRole("alert")).toHaveTextContent("não está na lista");
+});
+
+it("avisa quando o servidor não responde", async () => {
+  stubApi({ "/api/me": () => new Response(null, { status: 500 }) });
+  render(<HomePage />);
+  expect(await screen.findByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+});
+
+it("orienta quem ainda não tem sessões", async () => {
+  stubApi({
+    "/api/me": () => Response.json(me),
+    "/api/sessions": () => Response.json({ items: [], next: null }),
+  });
+  render(<HomePage />);
+  expect(await screen.findByText(/Nenhuma sessão ainda/)).toBeInTheDocument();
+});
+
+it("mostra erro nas sessões e permite tentar de novo", async () => {
+  let online = false;
+  stubApi({
+    "/api/me": () => Response.json(me),
+    "/api/sessions": () =>
+      online ? Response.json({ items: [], next: null }) : new Response(null, { status: 500 }),
+  });
+  render(<HomePage />);
+  const retry = await screen.findByRole("button", { name: "Tentar de novo" });
+  online = true;
+  fireEvent.click(retry);
+  expect(await screen.findByText(/Nenhuma sessão ainda/)).toBeInTheDocument();
 });

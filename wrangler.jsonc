@@ -3,12 +3,26 @@
   "name": "game-hub-pragas",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "preview_urls": false,
   // Páginas prontas saem direto da pasta "out"; só /api executa código.
   "assets": {
     "directory": "./out",
-    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"],
   },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "game-hub-pragas", "migrations_dir": "migrations" },
+  ],
+  // Uma vez por dia: nomes e capas que faltam e limpeza de acessos vencidos.
+  "triggers": { "crons": ["17 9 * * *"] },
+  "vars": {
+    "STEAM_OPENID_URL": "https://steamcommunity.com/openid/login",
+    "STEAM_PROFILE_URL": "https://steamcommunity.com/profiles/",
+    "STEAM_STORE_URL": "https://store.steampowered.com/api/appdetails",
+  },
+  // SteamIDs que podem entrar, separados por vírgula. Fica só na Cloudflare.
+  "secrets": { "required": ["ALLOWED_STEAM_IDS"] },
+  "observability": { "enabled": true },
 }

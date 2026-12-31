@@ -25,9 +25,10 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 
 | Tabela          | Conteúdo                                                   |
 | --------------- | ---------------------------------------------------------- |
-| `users`         | SteamID, nome e avatar                                     |
+| `users`         | SteamID e nome público                                     |
 | `web_sessions`  | Resumo (hash) do acesso do navegador e validade            |
 | `devices`       | Computador pareado, hash do token e último contato         |
+| `login_nonces`  | Entradas já usadas, para recusar repetição                 |
 | `pairing_codes` | Códigos temporários de pareamento                          |
 | `games`         | Número, nome e endereço da capa                            |
 | `play_sessions` | Usuário, jogo, início, fim, origem e se o fim é aproximado |
