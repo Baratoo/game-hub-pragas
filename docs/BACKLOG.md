@@ -61,7 +61,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-062 | Vitrine na visão geral                          | P1         | Concluída  | GH-061                 |
 | GH-063 | Site em monitores maiores que o Full HD         | P1         | Concluída  | GH-062                 |
 | GH-064 | Ler a biblioteca completa da conta Steam        | P0         | Em revisão | GH-058                 |
-| GH-065 | Acertos da Biblioteca com contas reais          | P1         | Em revisão | GH-064                 |
+| GH-065 | Acertos da Biblioteca com contas reais          | P1         | Concluída  | GH-064                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -579,13 +579,13 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-058
 
 Pedido de um dos responsáveis ao ver a Biblioteca publicada, mais o que as contas reais mostraram.
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-064
+Prioridade: P1 · Status: Concluída · Depende de: GH-064
 
 - [x] Conquistas saem dos indicadores e viram um texto discreto à direita
 - [x] Capa sempre apresentável: tenta outro endereço, depois a horizontal sobre fundo desfocado, depois o nome
 - [x] Jogo recusado pela Steam não é mais tratado como perfil fechado e não trava a fila
 - [x] Capas dos jogos recentes chegam primeiro, sem passar do limite de processamento
-- [ ] Site publicado, com autorização
+- [x] Site publicado em 31/12/2026
 
 ## Fase 3: Biblioteca pessoal
 
