@@ -45,7 +45,7 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `Showcase`, `Tags`        | `src/features/home/showcase.tsx`           | Capa que se expande com o mouse, e gêneros                                     |
 | `GameCard`, `GameChoices` | `src/features/games/game-card.tsx`         | Jogo da pessoa, com jogar, estado e favorito                                   |
 | `NoSessions`, `LoadError` | `src/features/history/messages.tsx`        | Tela vazia e erro com nova tentativa                                           |
-| `GameCapsule`             | `src/components/game-capsule.tsx`          | Capa vertical 600x900, só na Biblioteca e na página do jogo                    |
+| `GameCapsule`             | `src/components/game-capsule.tsx`          | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia     |
 | `LibraryCard`             | `src/features/games/library-card.tsx`      | Jogo na Biblioteca, com progresso das conquistas                               |
 | `Fact`, `ProgressBar`     | `src/features/games/`                      | Número em destaque e trilho de progresso                                       |
 | `Tabs`                    | `src/components/ui/tabs.tsx`               | Abas da página do jogo; a aba aberta fica no endereço                          |

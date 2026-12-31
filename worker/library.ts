@@ -16,6 +16,8 @@ const MANUAL_WAIT = 5 * 60;
 const PERIODIC_WAIT = 6 * HOUR;
 const PROGRESS_PER_RUN = 12;
 const GAMES_PER_CHECK = 50;
+/** Consultas à loja em cada passagem da tarefa periódica ou pedido da pessoa. */
+const CHECKS_PER_RUN = 3;
 const PAGE_AGE = 7 * DAY;
 const DLCS_SHOWN = 40;
 
@@ -57,13 +59,17 @@ async function syncProgress(env: Env, user: User) {
       }
     }),
   );
+  // A Steam também diz "não é público" para um jogo só, como o emprestado. O perfil só está fechado
+  // quando nenhum dos vários jogos da própria conta respondeu.
+  const mine = answers.filter(({ owned }) => owned);
+  const closed = mine.length > 1 && mine.every(({ reason }) => reason === "private");
   // Problema da conta ou da chave vale para todos os jogos: eles continuam na fila.
-  const stopped = answers.find(
-    ({ reason }) => reason === "private" || reason === "rejected" || reason === "limited",
-  )?.reason;
+  const stopped = closed
+    ? "private"
+    : answers.find(({ reason }) => reason === "rejected" || reason === "limited")?.reason;
   const done = answers.filter(({ found, reason }) => found || (!stopped && reason));
   await db.saveProgress(env.DB, user.id, done, time);
-  const failed = done.length > 0 && done.every(({ found }) => !found);
+  const failed = done.length > 0 && done.every(({ reason }) => reason === "unavailable");
   await db.saveAchievementsState(env.DB, user.id, stopped ?? (failed ? "unavailable" : "ok"));
   return done.length;
 }
@@ -83,7 +89,7 @@ export async function requestSync(env: Env, user: User, ctx: ExecutionContext) {
   ctx.waitUntil(
     (async () => {
       if (synced) await syncProgress(env, user);
-      await completeGames(env);
+      await completeGames(env, CHECKS_PER_RUN);
     })(),
   );
   return json(await readSyncStatus(env, user));
@@ -101,26 +107,29 @@ export async function syncPeriodically(env: Env) {
       if (await syncLibrary(env, due)) await syncProgress(env, due);
     } else {
       for (const user of people) {
-        // Perfil fechado ou chave recusada: só tenta de novo junto da biblioteca.
-        if (user.achievementsState === "private" || user.achievementsState === "rejected") continue;
+        // Conta fechada ou chave recusada: só tenta de novo junto da biblioteca.
+        if (user.libraryState !== "ok" || user.achievementsState === "rejected") continue;
         if ((await syncProgress(env, user)) > 0) break;
       }
     }
   }
-  await completeGames(env);
+  await completeGames(env, CHECKS_PER_RUN);
 }
 
 // ---- Dados públicos da loja
 
-/** Completa nome, capa e marcadores dos jogos que faltam, com uma só consulta à loja. */
-export async function completeGames(env: Env) {
+/** Completa nome, capa e marcadores dos jogos que faltam, até 50 por consulta à loja. */
+export async function completeGames(env: Env, checks = 1) {
   const time = now();
-  const pending = await db.gamesToCheck(env.DB, time, GAMES_PER_CHECK);
-  if (pending.length === 0) return;
-  try {
-    await db.saveCatalog(env.DB, pending, await fetchGames(env.STEAM_STORE_URL, pending), time);
-  } catch (error) {
-    warn("Loja da Steam indisponível", error);
+  for (let check = 0; check < checks; check += 1) {
+    const pending = await db.gamesToCheck(env.DB, time, GAMES_PER_CHECK);
+    if (pending.length === 0) return;
+    try {
+      await db.saveCatalog(env.DB, pending, await fetchGames(env.STEAM_STORE_URL, pending), time);
+    } catch (error) {
+      return warn("Loja da Steam indisponível", error);
+    }
+    if (pending.length < GAMES_PER_CHECK) return;
   }
 }
 
@@ -228,7 +237,7 @@ export async function getGameAchievements(env: Env, user: User, appId: number) {
         };
   let playerCheckedAt = player ? saved.checkedAt : null;
   let stats = saved.stats ? (JSON.parse(saved.stats) as [string, number][]) : null;
-  let problem: steam.SteamFailure | null = null;
+  let problem: steam.SteamFailure | "not_owned" | null = null;
 
   const loadList = async () => {
     if (list && (saved.listCheckedAt ?? 0) > time - 7 * DAY) return;
@@ -258,6 +267,8 @@ export async function getGameAchievements(env: Env, user: User, appId: number) {
       }
     } catch (error) {
       problem = reasonOf(error);
+      // Jogo emprestado: abrir o perfil não resolve.
+      if (problem === "private" && !saved.owned) problem = "not_owned";
     }
   };
   const [listed] = await Promise.allSettled([loadList(), loadPlayer()]);

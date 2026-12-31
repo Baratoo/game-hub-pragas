@@ -21,6 +21,8 @@ type FakeGame = {
 /** Conta fictícia na API com chave. "private" imita quem fecha os detalhes do jogo. */
 export type FakeAccount = {
   private?: boolean;
+  /** Jogos que a Steam recusa mostrar, mesmo com o perfil aberto. */
+  refused?: number[];
   games: FakeGame[];
   recent?: FakeGame[];
   /** Conquistas desbloqueadas: jogo → nome interno → data. */
@@ -97,7 +99,7 @@ export async function startFakeSteam() {
         ];
         return send({ game: { availableGameStats: { stats } } });
       }
-      if (!account || account.private) {
+      if (!account || account.private || account.refused?.includes(appid)) {
         return method?.startsWith("GetPlayer")
           ? send({ playerstats: { error: "Profile is not public", success: false } }, 403)
           : send({ response: {} });

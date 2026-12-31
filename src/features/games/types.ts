@@ -4,7 +4,14 @@ export type GameStatus = "want" | "playing" | "finished" | "paused" | "dropped";
 
 /** Resultado da última leitura da conta Steam. */
 export type SyncState =
-  "ok" | "private" | "rejected" | "limited" | "unavailable" | "not_configured" | "no_stats";
+  | "ok"
+  | "private"
+  | "rejected"
+  | "limited"
+  | "unavailable"
+  | "not_configured"
+  | "no_stats"
+  | "not_owned";
 
 export type SyncStatus = {
   /** Falso enquanto ninguém cadastrou a chave da Steam no servidor. */

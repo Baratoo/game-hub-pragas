@@ -107,6 +107,21 @@ it("um jogo com falha não trava a fila, e perfil fechado não vira zero", async
   });
 });
 
+it("um jogo recusado não é perfil fechado: a fila continua", async () => {
+  api.steam.state.accounts[ANA] = {
+    games: [played, { ...played, appid: 102 }],
+    recent: [{ appid: 103, name: "Emprestado", playtime_forever: 9 }],
+    unlocked: { 100: { A: AT }, 102: { A: AT } },
+    refused: [103],
+  };
+  await sync();
+  await settled(async () => (await read()).sync.pendingAchievements).toBe(0);
+  expect((await read()).sync.achievements).toBe("ok");
+  expect(await game(103)).toMatchObject({ owned: false, achievements: null });
+  const response = await api.site(ana, "/api/games/103/achievements");
+  expect(await response.json()).toMatchObject({ problem: "not_owned", player: null });
+});
+
 it("a tarefa periódica cuida de todos os liberados, aos poucos", async () => {
   const many = Array.from({ length: 20 }, (_, i) => ({ ...played, appid: 200 + i }));
   const unlocked = Object.fromEntries(many.map(({ appid }) => [appid, { A: AT }]));
