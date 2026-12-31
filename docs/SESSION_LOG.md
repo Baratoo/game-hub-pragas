@@ -165,3 +165,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** todas as páginas respondem, a API recusa quem não entrou, a entrada abre em desktop e celular, e usuários, sessões e computadores foram preservados.
 - **Não comprovado:** navegação no site publicado com uma conta real.
 - **Próximo passo:** os dois colaboradores usarem as telas novas e apontarem ajustes.
+
+## 31/12/2026: Aba Jogos e página de cada jogo
+
+- **Feito:** GH-057. A aba Jogos substitui a Biblioteca; o endereço antigo leva ao novo. `GET /api/local` passa a devolver até 1000 instalações, com a capa.
+- **Decisões:** a página usa `/jogo?id=`, porque o site é estático e não conhece os jogos ao ser gerado.
+- **Validações:** testes do site e da API, e2e em desktop e celular e capturas com dados reais.
+- **Não comprovado:** uso no site publicado.
+- **Próximo passo:** publicar, com autorização.

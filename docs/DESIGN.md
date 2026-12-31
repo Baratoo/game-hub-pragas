@@ -30,16 +30,19 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 
 ## Blocos prontos
 
-| Bloco                     | Onde                                | Para quê                                               |
-| ------------------------- | ----------------------------------- | ------------------------------------------------------ |
-| `AppShell`                | `src/features/shell/app-shell.tsx`  | Menu e entrada. Toda página em `src/app/(app)/` já usa |
-| `Page`, `Section`         | `src/features/shell/page.tsx`       | Título da página e blocos com título, texto e ação     |
-| `Gate`                    | `src/features/shell/gate.tsx`       | Tela sem menu, com o emblema sobre o roxo              |
-| `GameCover`               | `src/components/game-cover.tsx`     | Capa 460x215, com ícone quando falta                   |
-| `DayRow`, `HourRuler`     | `src/features/history/day-row.tsx`  | Faixa de 24 horas e sessões do dia                     |
-| `ActivityChart`           | `src/features/overview/`            | Colunas com dica, teclado e tabela para leitor de tela |
-| `NoSessions`, `LoadError` | `src/features/history/messages.tsx` | Tela vazia e erro com nova tentativa                   |
-| Botões, campos, avisos    | `src/components/ui/`                | shadcn/ui, já com as cores do projeto                  |
+| Bloco                     | Onde                                        | Para quê                                                          |
+| ------------------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| `AppShell`                | `src/features/shell/app-shell.tsx`          | Menu e entrada. Toda página em `src/app/(app)/` já usa            |
+| `Page`, `Section`         | `src/features/shell/page.tsx`               | Título da página e blocos com título, texto e ação                |
+| `Gate`                    | `src/features/shell/gate.tsx`               | Tela sem menu, com o emblema sobre o roxo                         |
+| `GameCover`               | `src/components/game-cover.tsx`             | Capa 460x215, com ícone quando falta                              |
+| `GameLink`                | `src/components/game-link.tsx`              | Nome do jogo que abre a página dele. Use sempre que citar um jogo |
+| `DayRow`, `HourRuler`     | `src/features/history/day-row.tsx`          | Faixa de 24 horas e sessões do dia                                |
+| `SessionMonths`           | `src/features/history/session-months.tsx`   | Lista de sessões por mês, de um jogo ou de todos                  |
+| `PeriodActivity`          | `src/features/overview/period-activity.tsx` | Indicadores e gráfico das mesmas sessões                          |
+| `ActivityChart`           | `src/features/overview/`                    | Colunas com dica, teclado e tabela para leitor de tela            |
+| `NoSessions`, `LoadError` | `src/features/history/messages.tsx`         | Tela vazia e erro com nova tentativa                              |
+| Botões, campos, avisos    | `src/components/ui/`                        | shadcn/ui, já com as cores do projeto                             |
 
 Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o item no menu em `app-shell.tsx`.
 

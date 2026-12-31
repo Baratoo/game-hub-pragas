@@ -1,4 +1,5 @@
 import { GameCover } from "@/components/game-cover";
+import { GameLink } from "@/components/game-link";
 import type { PlaySession } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -54,32 +55,57 @@ function DayStrip({ sessions }: { sessions: PlaySession[] }) {
   );
 }
 
+function Source({ session, className }: { session: PlaySession; className?: string }) {
+  return (
+    <p className={cn("text-sm text-muted-foreground", className)}>
+      {SOURCE[session.source]}
+      {session.endApprox && ", com fim aproximado"}
+    </p>
+  );
+}
+
+const lengthOf = (session: PlaySession) => formatDuration(session.endedAt - session.startedAt);
+
 // Áreas: linha/coluna/linha final/coluna final. No celular, três linhas ao lado da capa.
 function SessionItem({ session }: { session: PlaySession }) {
   return (
-    <li className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-4 xl:grid-cols-[7rem_minmax(0,1fr)_minmax(0,18rem)_7rem]">
+    <li className="relative grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-4 xl:grid-cols-[7rem_minmax(0,1fr)_minmax(0,18rem)_7rem]">
       <GameCover
         src={session.imageUrl}
         className="w-full [grid-area:1/1/4/2] xl:[grid-area:1/1/3/2]"
       />
       <h4 className="truncate font-semibold [grid-area:1/2] xl:self-end">
-        {session.name ?? `Jogo ${session.appId}`}
+        <GameLink game={session} />
       </h4>
       <p className="text-right font-semibold tabular-nums [grid-area:1/3] xl:[grid-area:1/4/3/5]">
-        {formatDuration(session.endedAt - session.startedAt)}
+        {lengthOf(session)}
       </p>
       <p className="text-sm tabular-nums [grid-area:2/2/3/4] xl:text-base xl:[grid-area:1/3/3/4]">
         {formatRange(session)}
       </p>
-      <p className="text-sm text-muted-foreground [grid-area:3/2/4/4] xl:self-start xl:[grid-area:2/2/3/3]">
-        {SOURCE[session.source]}
-        {session.endApprox && ", com fim aproximado"}
-      </p>
+      <Source
+        session={session}
+        className="[grid-area:3/2/4/4] xl:self-start xl:[grid-area:2/2/3/3]"
+      />
     </li>
   );
 }
 
-export function DayRow({ day }: { day: Day }) {
+/** Na página de um jogo, capa e nome já estão no topo: a linha traz só a sessão. */
+function PlainSessionItem({ session }: { session: PlaySession }) {
+  return (
+    <li className="flex items-baseline justify-between gap-4">
+      <div>
+        <p className="tabular-nums">{formatRange(session)}</p>
+        <Source session={session} />
+      </div>
+      <p className="shrink-0 font-semibold tabular-nums">{lengthOf(session)}</p>
+    </li>
+  );
+}
+
+export function DayRow({ day, showGame = true }: { day: Day; showGame?: boolean }) {
+  const Item = showGame ? SessionItem : PlainSessionItem;
   const date = toDate(day.sessions[0]!.startedAt);
   const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString("pt-BR", options);
   return (
@@ -98,7 +124,7 @@ export function DayRow({ day }: { day: Day }) {
         <DayStrip sessions={day.sessions} />
         <ul className="flex flex-col gap-3">
           {day.sessions.map((session) => (
-            <SessionItem key={session.id} session={session} />
+            <Item key={session.id} session={session} />
           ))}
         </ul>
       </div>

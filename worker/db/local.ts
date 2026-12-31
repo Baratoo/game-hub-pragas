@@ -206,9 +206,9 @@ export async function listLocalGames(db: D1Database, userId: number) {
       .bind(userId),
     db
       .prepare(
-        `SELECT e.app_id AS appId, g.name, e.kind, e.happened_at AS at
+        `SELECT e.app_id AS appId, g.name, g.image_url AS imageUrl, e.kind, e.happened_at AS at
          FROM install_events e JOIN games g ON g.app_id = e.app_id
-         WHERE e.user_id = ? ORDER BY e.happened_at DESC, e.app_id LIMIT 30`,
+         WHERE e.user_id = ? ORDER BY e.happened_at DESC, e.app_id LIMIT 1000`,
       )
       .bind(userId),
   ]);
@@ -216,7 +216,10 @@ export async function listLocalGames(db: D1Database, userId: number) {
     games: (games?.results ?? []) as LocalGameRow[],
     installed: (installed?.results ?? []) as InstalledRow[],
     workshop: (workshop?.results ?? []) as WorkshopRow[],
-    events: (events?.results ?? []) as (InstallEvent & { name: string | null })[],
+    events: (events?.results ?? []) as (InstallEvent & {
+      name: string | null;
+      imageUrl: string | null;
+    })[],
   };
 }
 

@@ -53,6 +53,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-054 | Buscar as capas que faltam em lote              | P1         | Concluída  | GH-013                 |
 | GH-055 | Liberar pessoas pela página Configurações       | P1         | Em revisão | GH-022                 |
 | GH-056 | Criar a identidade visual e refazer as telas    | P1         | Concluída  | GH-052                 |
+| GH-057 | Listar os jogos e abrir a página de cada um     | P1         | Em revisão | GH-056                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -465,6 +466,20 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-052
 - [x] Conferido com capturas em celular, tablet, desktop e monitor largo
 - [x] Layout aprovado
 - [x] Publicado
+
+### GH-057: Listar os jogos e abrir a página de cada um
+
+A aba Jogos substitui a Biblioteca. Cada jogo tem uma página só com os dados dele, aberta pela lista, pela visão geral, pelo histórico e pelas instalações.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-056
+
+- [x] Lista com busca, filtro e ordem, que se mantêm ao voltar
+- [x] Página do jogo com total, sessões, gráfico, instalação, Oficina e família
+- [x] Dado desconhecido aparece como não informado, e as origens não se somam
+- [x] Funciona em celular e desktop
+- [ ] Publicado
+
+Jogos comprados e nunca abertos ainda não aparecem: dependem da API da Steam (GH-024).
 
 ## Fase 3: Biblioteca pessoal
 

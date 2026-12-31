@@ -8,6 +8,8 @@ Atualizado em 31/12/2026.
 
 **Identidade visual nova no ar** desde 31/12/2026 (GH-056). Antes de criar ou mudar uma tela, leia [DESIGN.md](DESIGN.md).
 
+**Aba Jogos e página de cada jogo** prontas na `main`, ainda não publicadas (GH-057). Para citar um jogo numa tela, use `GameLink`.
+
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
