@@ -28,6 +28,15 @@ public class TrackerTests
     public void Outras_formas_de_encerrar(string last) =>
         Assert.Equal(At("11:00:00"), Assert.Single(Track("10:00:00 AppID 10 adding PID 1 as a tracked process", last)).End);
 
+    [Theory]
+    [InlineData("10:00:09", 0)]
+    [InlineData("10:00:10", 1)]
+    [InlineData("10:00:24", 1)]
+    public void Guarda_sessoes_a_partir_de_dez_segundos(string end, int expected) =>
+        Assert.Equal(expected, Track(
+            "10:00:00 AppID 10 adding PID 1 as a tracked process",
+            $"{end} AppID 10 no longer tracking PID 1, exit code 0").Count);
+
     [Fact]
     public void Reabrir_em_ate_um_minuto_continua_a_mesma_sessao()
     {
@@ -60,7 +69,7 @@ public class TrackerTests
         "10:00:00 AppID 0 adding PID 1 as a tracked process", "11:00:00 Remove 0 from running list",
         "10:00:00 AppID 228980 adding PID 1 as a tracked process", "11:00:00 Remove 228980 from running list",
         "10:00:00 AppID 3000000000 adding PID 1 as a tracked process", "11:00:00 Remove 3000000000 from running list",
-        "12:00:00 AppID 20 adding PID 1 as a tracked process", "12:00:30 Remove 20 from running list",
+        "12:00:00 AppID 20 adding PID 1 as a tracked process", "12:00:09 Remove 20 from running list",
         "13:00:00 AppID 30 adding PID 1 as a tracked process", "[2026-05-05 13:00:01] Remove 30 from running list"));
 
     [Fact]

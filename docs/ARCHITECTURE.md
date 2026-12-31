@@ -51,7 +51,7 @@ collector/src/Engine.cs  ciclo de 15 segundos: ler, guardar, enviar
 ```
 
 - **Um só caminho:** histórico e novas sessões vêm do mesmo registro (`gameprocess_log.txt`) e da mesma regra. Por isso a mesma sessão tem sempre o mesmo início e não duplica.
-- **Regras:** reaberturas em até 60 segundos se unem; menos de 1 minuto ou mais de 24 horas são descartadas. Se a Steam ou o PC fechar de repente, o fim é marcado como aproximado.
+- **Regras:** reaberturas em até 60 segundos se unem; menos de 10 segundos ou mais de 24 horas são descartadas. Se a Steam ou o PC fechar de repente, o fim é marcado como aproximado.
 - **Conta:** só com comprovação (D-021). Sessões sem conta ficam no computador e aparecem contadas no menu do ícone.
 - **Programas auxiliares**, como papéis de parede, não são enviados: ficam abertos junto de outros jogos e passam muito do tempo oficial da Steam.
 - **Consumo medido em 31/12/2026:** 13 MB de memória própria, 55 MB contando partes compartilhadas do Windows, e 0,17 s de processador a cada 30 segundos parado.

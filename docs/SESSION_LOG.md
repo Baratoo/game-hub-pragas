@@ -85,3 +85,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** lint, formatação, typecheck e build; 197 testes do site e da API, 8 no navegador e 27 do coletor. Site, API e banco locais respondendo juntos. Skills, subagents e Superpowers carregados; o hook bloqueou a leitura de `.env`.
 - **Não comprovado:** o "vamos começar" em uma conversa nova (GH-009); entrada com a Steam e coletor instalado no segundo computador (GH-046).
 - **Próximo passo:** liberar o SteamID do segundo colaborador e instalar o coletor.
+
+## 31/12/2026: Coletor no segundo computador e sessões curtas
+
+- **Feito:** coletor 0.1.0 instalado e conectado no segundo computador (GH-046). O mínimo de uma sessão caiu de 1 minuto para 10 segundos, a pedido de um dos responsáveis (GH-053).
+- **Validações:** 172 sessões do histórico marcadas como enviadas no segundo computador; 30 testes do coletor, incluindo os limites de 9 e 10 segundos.
+- **Não comprovado:** sessão ao vivo no segundo computador e sessão curta no site. A regra nova só vale depois de publicar e instalar outra versão do coletor.
+- **Próximo passo:** publicar a versão nova do coletor.
