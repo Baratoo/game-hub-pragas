@@ -4,6 +4,8 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
+**Fase 1 (Discovery Steam).** A pesquisa está documentada em [RESEARCH.md](RESEARCH.md#steam): a Steam informa biblioteca, horas totais e conquistas, mas não o histórico de quando jogamos. Faltam a revisão dos dois (GH-017) e um teste com chave real (GH-037).
+
 **Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. O código está no repositório público [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o CI passou no primeiro push. Ainda não existe banco de dados ou site publicado.
 
 Nenhuma funcionalidade de negócio foi implementada.
@@ -20,13 +22,14 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Bloqueios
 
-Nenhum para as pesquisas da Steam. O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
+A definição do MVP (GH-018) espera a revisão dos dois. O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
 
-1. GH-010 e GH-011: começar a pesquisa da Steam. Não dependem do segundo colaborador.
-2. GH-036: confirmar em uma sessão nova que o versionamento segue sem confirmações a cada passo.
-3. GH-009: convidar o segundo colaborador, que segue o README.
+1. GH-017: os dois revisam a pesquisa e as [decisões em aberto](DECISIONS.md#em-aberto).
+2. GH-037: confirmar as dúvidas com uma chave real, com autorização.
+3. GH-036: confirmar em uma sessão nova que o versionamento segue sem confirmações a cada passo.
+4. GH-009: convidar o segundo colaborador, que segue o README.
 
 ## Pontos de atenção
 

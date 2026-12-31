@@ -25,14 +25,15 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-009 | Validar no segundo computador                | P0         | Pendente   | GH-006                                 |
 | GH-035 | Avaliar MCP do GitHub e do Supabase          | P3         | Pendente   | GH-006                                 |
 | GH-036 | Automatizar o versionamento                  | P0         | Em revisão | GH-008                                 |
-| GH-010 | Investigar autenticação Steam                | P0         | Pendente   | GH-006                                 |
-| GH-011 | Investigar biblioteca e horas jogadas        | P0         | Pendente   | GH-006                                 |
-| GH-012 | Investigar conquistas                        | P1         | Pendente   | GH-011                                 |
-| GH-013 | Investigar informações e capas dos jogos     | P1         | Pendente   | GH-011                                 |
-| GH-014 | Investigar histórico e sessões               | P1         | Pendente   | GH-011                                 |
-| GH-015 | Investigar amigos e família Steam            | P2         | Pendente   | GH-010                                 |
-| GH-016 | Investigar serviço local de sessões          | P3         | Pendente   | GH-014                                 |
-| GH-017 | Consolidar o discovery                       | P0         | Pendente   | GH-010, GH-011, GH-012, GH-013, GH-014 |
+| GH-010 | Investigar autenticação Steam                | P0         | Concluída  | GH-006                                 |
+| GH-011 | Investigar biblioteca e horas jogadas        | P0         | Concluída  | GH-006                                 |
+| GH-012 | Investigar conquistas                        | P1         | Em revisão | GH-011                                 |
+| GH-013 | Investigar informações e capas dos jogos     | P1         | Concluída  | GH-011                                 |
+| GH-014 | Investigar histórico e sessões               | P1         | Concluída  | GH-011                                 |
+| GH-015 | Investigar amigos e família Steam            | P2         | Concluída  | GH-010                                 |
+| GH-016 | Investigar serviço local de sessões          | P3         | Concluída  | GH-014                                 |
+| GH-037 | Confirmar a API da Steam com uma chave real  | P1         | Pendente   | GH-011, GH-012                         |
+| GH-017 | Consolidar o discovery                       | P0         | Em revisão | GH-010, GH-011, GH-012, GH-013, GH-014 |
 | GH-018 | Definir o MVP                                | P0         | Pendente   | GH-017                                 |
 | GH-019 | Definir a estratégia de autenticação         | P0         | Pendente   | GH-010, GH-018                         |
 | GH-020 | Modelar os dados                             | P0         | Pendente   | GH-018                                 |
@@ -168,74 +169,84 @@ Prioridade: P3 · Status: Pendente · Depende de: GH-006
 
 Como o usuário prova que é dono da conta e como isso se combina com o Supabase Auth.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-006
+Prioridade: P0 · Status: Concluída · Depende de: GH-006
 
-- [ ] Fluxo oficial documentado com fonte
-- [ ] Compatibilidade com Supabase avaliada
-- [ ] Riscos e alternativa registrados
+- [x] Fluxo oficial documentado com fonte
+- [x] Compatibilidade com Supabase avaliada
+- [x] Riscos e alternativa registrados
 
 ### GH-011: Investigar biblioteca e horas jogadas
 
 Jogos possuídos, nunca jogados, recentes e tempo de jogo.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-006
+Prioridade: P0 · Status: Concluída · Depende de: GH-006
 
-- [ ] Endpoints, campos e limites documentados
-- [ ] Efeito do perfil privado documentado
-- [ ] Jogos gratuitos e da família considerados
+- [x] Endpoints, campos e limites documentados
+- [x] Efeito do perfil privado documentado
+- [x] Jogos gratuitos e da família considerados
 
 ### GH-012: Investigar conquistas
 
 Conquistas por jogo, data de desbloqueio e percentual.
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-011
+Prioridade: P1 · Status: Em revisão · Depende de: GH-011
 
-- [ ] Disponibilidade das datas confirmada
-- [ ] Custo em chamadas para uma biblioteca grande estimado
+- [ ] Disponibilidade das datas confirmada: documentada no cliente Steam, falta ver na API web (GH-037)
+- [x] Custo em chamadas para uma biblioteca grande estimado
 
 ### GH-013: Investigar informações e capas dos jogos
 
 Nome, capa, gêneros e categorias.
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-011
+Prioridade: P1 · Status: Concluída · Depende de: GH-011
 
-- [ ] Fonte oficial ou não oficial identificada
-- [ ] Condições de uso das imagens registradas
+- [x] Fonte oficial ou não oficial identificada
+- [x] Condições de uso das imagens registradas
 
 ### GH-014: Investigar histórico e sessões
 
 O que é recuperável do passado e o que só existe com coleta contínua.
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-011
+Prioridade: P1 · Status: Concluída · Depende de: GH-011
 
-- [ ] Cada dado classificado conforme SCOPE.md
-- [ ] Precisão com sincronização diária avaliada
+- [x] Cada dado classificado conforme SCOPE.md
+- [x] Precisão com sincronização diária avaliada
 
 ### GH-015: Investigar amigos e família Steam
 
 Lista de amigos, jogos em comum e biblioteca familiar.
 
-Prioridade: P2 · Status: Pendente · Depende de: GH-010
+Prioridade: P2 · Status: Concluída · Depende de: GH-010
 
-- [ ] Viabilidade e privacidade documentadas
-- [ ] Alternativa manual descrita
+- [x] Viabilidade e privacidade documentadas
+- [x] Alternativa manual descrita
 
 ### GH-016: Investigar serviço local de sessões
 
 Programa no computador que registre início e fim de jogo. Pode aproveitar a experiência em Delphi.
 
-Prioridade: P3 · Status: Pendente · Depende de: GH-014
+Prioridade: P3 · Status: Concluída · Depende de: GH-014
 
-- [ ] Abordagens comparadas
-- [ ] Riscos com anti-cheat e privacidade avaliados
+- [x] Abordagens comparadas
+- [x] Riscos com anti-cheat e privacidade avaliados
+
+### GH-037: Confirmar a API da Steam com uma chave real
+
+Teste pontual das dúvidas listadas em RESEARCH.md. Precisa de autorização e de uma chave preenchida pela própria pessoa em .env.local. Recomendado antes de fechar o MVP (GH-018).
+
+Prioridade: P1 · Status: Pendente · Depende de: GH-011, GH-012
+
+- [ ] Campos de datas conferidos com a chave do dono e com a de outra pessoa
+- [ ] Respostas de perfil privado e de jogos da família registradas
+- [ ] RESEARCH.md atualizado, sem chave, SteamID ou dados pessoais
 
 ### GH-017: Consolidar o discovery
 
 Reunir conclusões e propor o que é viável.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-010, GH-011, GH-012, GH-013, GH-014
+Prioridade: P0 · Status: Em revisão · Depende de: GH-010, GH-011, GH-012, GH-013, GH-014
 
-- [ ] Tabela dado, viabilidade e origem publicada em RESEARCH.md
+- [x] Tabela dado, viabilidade e origem publicada em RESEARCH.md
 - [ ] Escopo e roadmap revisados pelos dois
 
 ## Fase 2: Definição do MVP

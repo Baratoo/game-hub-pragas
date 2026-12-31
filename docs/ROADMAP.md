@@ -14,4 +14,4 @@ As fases indicam ordem, não prazo. As prioridades serão revistas conforme as p
 | 7. Experiências compartilhadas | Amigos, multiplayer, jogos em comum e família Steam                                       | Comparações funcionam respeitando a privacidade                                   |
 | 8. Retrospectivas e evolução   | Retrospectivas mensais e anuais e melhorias de experiência                                | A retrospectiva é gerada com dados reais do período                               |
 
-A coleta contínua só guarda o que acontece depois de ligada. Se a Fase 1 confirmar que o histórico da Steam não é recuperável, avaliaremos antecipar uma coleta simples para a Fase 3.
+A coleta contínua só guarda o que acontece depois de ligada. A Fase 1 confirmou que a Steam não informa o histórico de sessões. Antecipar uma coleta simples para a Fase 3 é uma das [decisões em aberto](DECISIONS.md#em-aberto).
