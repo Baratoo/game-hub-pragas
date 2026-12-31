@@ -584,7 +584,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 - [x] Conquistas saem dos indicadores e viram um texto discreto à direita
 - [x] Capa sempre apresentável: tenta outro endereço, depois a horizontal sobre fundo desfocado, depois o nome
 - [x] Jogo recusado pela Steam não é mais tratado como perfil fechado e não trava a fila
-- [x] Capas dos jogos recentes chegam primeiro, até 150 por passagem
+- [x] Capas dos jogos recentes chegam primeiro, sem passar do limite de processamento
 - [ ] Site publicado, com autorização
 
 ## Fase 3: Biblioteca pessoal

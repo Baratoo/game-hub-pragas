@@ -16,8 +16,6 @@ const MANUAL_WAIT = 5 * 60;
 const PERIODIC_WAIT = 6 * HOUR;
 const PROGRESS_PER_RUN = 12;
 const GAMES_PER_CHECK = 50;
-/** Consultas à loja em cada passagem da tarefa periódica ou pedido da pessoa. */
-const CHECKS_PER_RUN = 3;
 const PAGE_AGE = 7 * DAY;
 const DLCS_SHOWN = 40;
 
@@ -89,14 +87,18 @@ export async function requestSync(env: Env, user: User, ctx: ExecutionContext) {
   ctx.waitUntil(
     (async () => {
       if (synced) await syncProgress(env, user);
-      await completeGames(env, CHECKS_PER_RUN);
+      await completeGames(env);
     })(),
   );
   return json(await readSyncStatus(env, user));
 }
 
-/** Uma passagem da tarefa periódica: pouco trabalho por vez, para caber no plano gratuito. */
+/**
+ * Uma passagem da tarefa periódica. Uma consulta à loja já gasta 7 dos 10 ms do plano gratuito: quando
+ * há jogo sem capa, a passagem é só dele, e a biblioteca e as conquistas ficam para a próxima.
+ */
 export async function syncPeriodically(env: Env) {
+  if (await completeGames(env)) return;
   if (steam.isConfigured(env)) {
     const time = now();
     const people = (await db.listDueUsers(env.DB, time - PERIODIC_WAIT)).filter(
@@ -113,23 +115,21 @@ export async function syncPeriodically(env: Env) {
       }
     }
   }
-  await completeGames(env, CHECKS_PER_RUN);
 }
 
 // ---- Dados públicos da loja
 
-/** Completa nome, capa e marcadores dos jogos que faltam, até 50 por consulta à loja. */
-export async function completeGames(env: Env, checks = 1) {
+/** Completa nome, capa e marcadores de até 50 jogos, com uma só consulta. Devolve se completou. */
+export async function completeGames(env: Env) {
   const time = now();
-  for (let check = 0; check < checks; check += 1) {
-    const pending = await db.gamesToCheck(env.DB, time, GAMES_PER_CHECK);
-    if (pending.length === 0) return;
-    try {
-      await db.saveCatalog(env.DB, pending, await fetchGames(env.STEAM_STORE_URL, pending), time);
-    } catch (error) {
-      return warn("Loja da Steam indisponível", error);
-    }
-    if (pending.length < GAMES_PER_CHECK) return;
+  const pending = await db.gamesToCheck(env.DB, time, GAMES_PER_CHECK);
+  if (pending.length === 0) return false;
+  try {
+    await db.saveCatalog(env.DB, pending, await fetchGames(env.STEAM_STORE_URL, pending), time);
+    return true;
+  } catch (error) {
+    warn("Loja da Steam indisponível", error);
+    return false;
   }
 }
 

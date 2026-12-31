@@ -162,5 +162,5 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Origens separadas (D-022):** a API grava com `source = 'steam_api'`. A tela usa o maior entre conta, computador e sessões, nunca a soma.
 - **Jogo da conta é só o que a Steam lista.** Jogo da família ou visto só no computador continua na biblioteca, identificado como de fora.
 - **Zero não é desconhecido.** "Nunca jogado" exige que a Steam informe zero. Perfil fechado, tempo escondido ou falha viram aviso, e nada do que já foi lido é apagado.
-- **Poucas consultas:** uma chamada traz a biblioteca. Conquistas só de jogos com tempo novo, 12 por passagem. Loja em lotes de 50, renovada a cada 30 dias. Descrição, imagens e DLCs só quando alguém abre a página do jogo, com cache de 7 dias. O botão Atualizar espera 5 minutos.
+- **Poucas consultas:** uma chamada traz a biblioteca. Conquistas só de jogos com tempo novo, 12 por passagem. Loja em lotes de 50, renovada a cada 30 dias, em uma passagem só dela: um lote mediu 7 dos 10 ms permitidos. Descrição, imagens e DLCs só quando alguém abre a página do jogo, com cache de 7 dias. O botão Atualizar espera 5 minutos.
 - **Conquistas em JSON**, uma linha por jogo e pessoa: quem junta com a lista do jogo é o navegador, para caber nos 10 ms do plano gratuito.

@@ -258,5 +258,6 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 
 - **Feito:** GH-064 publicada, versão `f0bb8e7a`, com a migration `0005`. GH-065 implementada.
 - **Validações:** três contas reais lidas; páginas e `/api/health` com 200; áreas pessoais recusam quem não entrou; testes unitários, da API e e2e.
-- **Não comprovado:** tempo de processamento da tarefa periódica na Cloudflare.
+- **Medido na Cloudflare:** até 8 ms de processamento, dos 10 ms permitidos. A tarefa periódica gastou 7 ms com um lote da loja, por isso cada passagem faz um só tipo de trabalho.
+- **Não comprovado:** processamento de uma passagem só com conquistas.
 - **Próximo passo:** publicar a GH-065, com autorização.
