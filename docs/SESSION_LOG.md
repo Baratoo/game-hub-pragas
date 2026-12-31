@@ -25,3 +25,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisões:** D-013 e D-014.
 - **Não comprovado:** recusa de push direto e de merge sem CI verde (GH-008).
 - **Próximo passo:** GH-010 e GH-011.
+
+## 31/12/2026: Versionamento automático
+
+- **Feito:** PR #1 integrado; regras, skills, permissões e hook atualizados para levar a alteração aprovada até a `main` sem confirmações individuais; corrigida a brecha do `pnpm exec shadcn add`.
+- **Validações:** 149 testes unitários; o merge do PR #1 ficou bloqueado até o CI passar.
+- **Decisão:** D-015.
+- **Não comprovado:** o fluxo completo em uma sessão nova (GH-036) e a recusa de push direto (GH-008).
+- **Próximo passo:** GH-010 e GH-011.

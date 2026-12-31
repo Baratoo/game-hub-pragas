@@ -86,6 +86,18 @@ const PACKAGE_CHANGES = new Set([
   "set",
   "version",
 ]);
+// Consultas do shadcn. Os demais subcomandos alteram arquivos ou instalam dependências.
+const SHADCN_READ = new Set([
+  "",
+  "docs",
+  "view",
+  "search",
+  "list",
+  "info",
+  "preset",
+  "diff",
+  "help",
+]);
 const GIT_READ = new Set([
   "status",
   "diff",
@@ -120,13 +132,13 @@ const GIT_READ = new Set([
 ]);
 const GIT_READ_SUBCOMMANDS = {
   remote: ["", "-v", "--verbose", "show", "get-url"],
-  stash: ["list", "show"],
   worktree: ["list"],
   reflog: ["", "show"],
   config: ["--get", "--get-all", "--list", "-l", "get", "list"],
   notes: ["", "list", "show"],
   submodule: ["", "status"],
 };
+const GIT_FLOW = new Set(["push", "commit", "merge", "pull", "switch", "stash"]);
 const GIT_LIST_FLAGS =
   /^(-a|-r|-v|-vv|-l|-n\d*|--all|--remotes|--list|--verbose|--show-current|--merged|--no-merged|--contains|--sort=.*|--format=.*)$/;
 const GIT_VALUE_OPTIONS = new Set([
@@ -281,24 +293,67 @@ function hasShortFlag(args, letter) {
   return args.some((arg) => new RegExp(`^-[a-zA-Z]*${letter}[a-zA-Z]*$`).test(arg));
 }
 
+/** Fluxo automático (D-015): libera o uso normal e para nas variações que podem perder trabalho. */
+function checkGitFlow(sub, rest) {
+  const has = (pattern) => rest.some((arg) => pattern.test(arg));
+
+  if (sub === "push") {
+    if (has(/^--(force|mirror)/) || has(/^\+/) || hasShortFlag(rest, "f")) {
+      return deny("Force push é proibido: pode apagar o trabalho do outro colaborador.");
+    }
+    if (has(/^([^-].*:|:)?(refs\/heads\/)?main$/)) {
+      return deny("A main só recebe mudanças por Pull Request com o CI verde.");
+    }
+    return has(/^(--delete|--all|--branches|--tags|--prune|--no-verify|:.+)$/) ||
+      hasShortFlag(rest, "d")
+      ? ask("Este push exclui ou envia mais do que a branch de trabalho: confirme.")
+      : allow;
+  }
+  if (sub === "commit") {
+    return has(/^--(amend|no-verify)$/) || hasShortFlag(rest, "n")
+      ? ask("Reescrever um commit ou pular verificações exige autorização.")
+      : allow;
+  }
+  if (sub === "merge" || sub === "pull") {
+    const risky =
+      has(/^(-X|-s$|--strategy|--abort$|--quit$|--no-verify$|--rebase|--force$)/) ||
+      (sub === "pull" && (hasShortFlag(rest, "r") || hasShortFlag(rest, "f") || has(/:[^/]/)));
+    return risky
+      ? ask("Esta opção pode descartar um dos lados ou reescrever commits: confirme.")
+      : allow;
+  }
+  if (sub === "switch") {
+    return has(/^--(force|force-create|discard-changes|orphan)/) ||
+      hasShortFlag(rest, "f") ||
+      hasShortFlag(rest, "C")
+      ? ask("Esta troca de branch pode descartar alterações: confirme.")
+      : allow;
+  }
+  // stash
+  return ["", "push", "pop", "apply", "list", "show"].includes(rest[0] ?? "") ||
+    rest[0]?.startsWith("-")
+    ? allow
+    : ask("Descartar alterações guardadas exige autorização.");
+}
+
 function checkGit(args) {
   let index = 0;
+  let overridesConfig = false;
   while (index < args.length && args[index].startsWith("-")) {
     if (args[index] === "-c" && /^alias\./i.test(args[index + 1] ?? "")) {
       return ask("Comando Git com apelido temporário: confirme o que será executado.");
     }
+    if (args[index] === "-c") overridesConfig = true;
     index += GIT_VALUE_OPTIONS.has(args[index]) ? 2 : 1;
   }
   const sub = (args[index] ?? "").toLowerCase();
   const rest = args.slice(index + 1);
 
-  if (sub === "push") {
-    const forced =
-      rest.some((arg) => /^--(force|mirror)/.test(arg) || /^\+/.test(arg)) ||
-      hasShortFlag(rest, "f");
-    return forced
-      ? deny("Force push é proibido: pode apagar o trabalho do outro colaborador.")
-      : ask("Push exige autorização explícita (docs/WORKFLOW.md).");
+  if (GIT_FLOW.has(sub)) {
+    const result = checkGitFlow(sub, rest);
+    return overridesConfig
+      ? strongest([result, ask("Este comando muda a configuração do Git: confirme.")])
+      : result;
   }
   if (sub === "reset" && rest.includes("--hard")) {
     return deny("git reset --hard é proibido: descarta alterações sem recuperação.");
@@ -318,7 +373,7 @@ function checkGit(args) {
       : ask(`Criar, renomear ou excluir ${sub} exige autorização.`);
   }
   if (GIT_READ_SUBCOMMANDS[sub]?.includes(rest[0] ?? "")) return allow;
-  return ask(`git ${sub} exige autorização explícita (docs/WORKFLOW.md).`);
+  return ask(`git ${sub} exige autorização (docs/WORKFLOW.md).`);
 }
 
 function checkGh(args) {
@@ -334,7 +389,27 @@ function checkGh(args) {
     return writes ? ask("Escrita pela API do GitHub exige autorização.") : allow;
   }
   if (["view", "list", "status", "diff", "checks", "watch"].includes(action)) return allow;
+  if (area === "pr" && ["create", "edit", "ready", "merge"].includes(action)) {
+    if (args.some((arg) => /^--admin/.test(arg))) {
+      return deny("Merge com --admin ignora a proteção da main.");
+    }
+    if (args.some((arg) => /^(-R|--repo)/.test(arg))) {
+      return ask("Alterar outro repositório exige autorização.");
+    }
+    return action === "merge" && (args.includes("--delete-branch") || hasShortFlag(args, "d"))
+      ? ask("Excluir a branch exige autorização.")
+      : allow;
+  }
   return ask(`gh ${area} ${action} exige autorização explícita.`);
+}
+
+function checkShadcn(args) {
+  const [sub = "", action = ""] = args.filter((arg) => !arg.startsWith("-"));
+  const preview = sub === "add" && args.some((arg) => /^--(dry-run|diff|view)(=|$)/.test(arg));
+  if (preview || SHADCN_READ.has(sub) || (sub === "registry" && action === "validate")) {
+    return allow;
+  }
+  return ask("Este comando do shadcn altera arquivos ou instala dependências: exige autorização.");
 }
 
 function checkPackages(program, args, powershell) {
@@ -410,6 +485,7 @@ function checkWords(rawWords, powershell) {
   }
   if (program === "git") results.push(checkGit(args));
   if (program === "gh") results.push(checkGh(args));
+  if (program === "shadcn") results.push(checkShadcn(args));
   if (PACKAGE_MANAGERS.has(program)) results.push(checkPackages(program, args, powershell));
   if (PACKAGE_RUNNERS.has(program))
     results.push(ask("Este comando pode baixar e executar pacotes: exige autorização."));

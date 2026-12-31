@@ -9,7 +9,9 @@ Prepare o computador pelo [README](README.md). As regras completas estão em [do
 5. **Valide:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` e `pnpm test:e2e`.
 6. **Atualize os notebooks** afetados.
 7. **Faça o commit** em inglês, no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat(library): add playtime sorting (GH-024)`.
-8. **Abra um Pull Request.** O merge exige o CI verde. A revisão do outro é opcional: peça quando a mudança for grande ou você tiver dúvida.
+8. **Abra um Pull Request** e faça o merge com o CI verde. A revisão do outro é opcional: peça quando a mudança for grande ou você tiver dúvida.
+
+Com o Claude Code, basta pedir a alteração: ele conduz os passos 3 a 8 e só para se houver risco ou uma decisão sua.
 
 Em caso de conflito, não apague o trabalho de ninguém e não use force push. Peça ao Claude: "me ajude a resolver este conflito preservando os dois lados".
 

@@ -24,6 +24,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-008 | Proteger a branch main                       | P0         | Em revisão | GH-007                                 |
 | GH-009 | Validar no segundo computador                | P0         | Pendente   | GH-006                                 |
 | GH-035 | Avaliar MCP do GitHub e do Supabase          | P3         | Pendente   | GH-006                                 |
+| GH-036 | Automatizar o versionamento                  | P0         | Em revisão | GH-008                                 |
 | GH-010 | Investigar autenticação Steam                | P0         | Pendente   | GH-006                                 |
 | GH-011 | Investigar biblioteca e horas jogadas        | P0         | Pendente   | GH-006                                 |
 | GH-012 | Investigar conquistas                        | P1         | Pendente   | GH-011                                 |
@@ -93,12 +94,12 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-001
 
 ### GH-005: Configurar permissões e hook de proteção
 
-Reforço técnico das autorizações obrigatórias.
+Reforço técnico das autorizações obrigatórias (o que exige confirmação está na D-015).
 
 Prioridade: P0 · Status: Em revisão · Depende de: GH-001
 
 - [ ] Testes do hook passam
-- [ ] Em uma sessão nova, um commit provoca pergunta
+- [ ] Em uma sessão nova, uma instalação provoca pergunta
 - [ ] Limitações documentadas
 
 ### GH-006: Publicar o repositório no GitHub
@@ -127,8 +128,18 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-007
 
 - [x] Regras ativas no GitHub
 - [ ] Push direto na main é recusado
-- [ ] Merge só com o CI verde
+- [x] Merge só com o CI verde: no PR #1, bloqueado até o fim das verificações
 - [x] Decidido se a aprovação do outro será obrigatória: não (D-013)
+
+### GH-036: Automatizar o versionamento
+
+A aprovação da alteração autoriza o caminho até a main (D-015).
+
+Prioridade: P0 · Status: Em revisão · Depende de: GH-008
+
+- [x] Regras, skills, permissões e hook atualizados, com testes
+- [x] Hook pergunta antes de `pnpm exec shadcn add`
+- [ ] Em uma sessão nova, uma alteração vai até a main sem confirmação a cada passo
 
 ### GH-009: Validar no segundo computador
 
