@@ -189,3 +189,24 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Basta um membro conectar** para a lista valer para os outros membros que usam o site. O tempo de jogo é sempre pessoal: só aparece o de quem conectou.
 - **Não é disponibilidade em tempo real.** Mostramos quantas cópias existem, não se alguém está usando uma. Sessões do nosso banco também não provam isso.
 - **Alternativa se a API interna mudar:** a última leitura continua no ar, com aviso, e a Biblioteca segue pela API oficial, que não traz a família.
+
+## D-032: Loja com listas públicas no servidor e gosto calculado no navegador
+
+31/12/2026 · Pedida por um dos responsáveis.
+
+- **O servidor só entrega dados públicos**, iguais para todos: ofertas, em alta, mais vendidos e buscas por gênero. Quem escolhe o que combina com a pessoa é o navegador dela, com a biblioteca que `/api/local` já lhe entrega. Assim nenhuma recomendação passa pelo servidor nem é guardada (D-025 continua valendo), uma pessoa não tem como consultar a de outra, e a conta não gasta os 10 ms do plano gratuito.
+- **As listas públicas ficam no banco**, em `store_labels`, um pedaço de até 50 jogos por linha, sem tabela nova. O cache da Cloudflare não funciona em endereços `workers.dev`. A resposta junta os textos sem abrir o JSON.
+- **Renovação:** cada pedaço vence em uma hora. A tarefa periódica renova um por passagem, depois de biblioteca e conquistas; quem abre a página recebe o que há e dispara a renovação de mais um. O preço pode atrasar: o que vale é o da Steam.
+- **"Em alta" é nossa busca, e não a lista "Novos e populares" da Steam**, que só existe como página pronta. Os termos da Steam proíbem robôs navegando no site.
+- **`/api/local` informa os jogos removidos** pela própria pessoa, para não sugeri-los de novo.
+
+## D-033: O coletor se atualiza sozinho pelas versões do GitHub
+
+31/12/2026 · Pedida por um dos responsáveis.
+
+- **Fonte única:** a última versão publicada em `Baratoo/game-hub-pragas`, por HTTPS. O programa só aceita arquivo desse endereço, com o tamanho e o SHA-256 informados pelo GitHub e a versão igual à da etiqueta. Nunca volta para uma versão menor.
+- **Limite dessa conferência:** ela garante que o arquivo é o publicado, não quem publicou. Quem invadir uma conta com acesso ao repositório pode lançar um programa malicioso. Assinar o arquivo reduziria o risco, mas certificado é pago e uma chave própria precisaria ficar nos dois computadores. A proteção é a verificação em duas etapas no GitHub.
+- **Lançar passa a ser instalar.** Cada versão do coletor continua exigindo autorização.
+- **Reaproveita o instalador:** o arquivo baixado fecha o antigo e ocupa o lugar dele, com o mesmo código de quem abre à mão. Se a troca falhar, o antigo volta a rodar.
+- **Versão mínima por tela**, em `src/lib/collector.ts`. O coletor informa a versão no cabeçalho de cada envio; sem essa informação, é tratado como antigo.
+- **Sem biblioteca nova.**

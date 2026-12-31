@@ -66,6 +66,11 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-067 | Mostrar os jogos da Família Steam               | P1         | Em revisão | GH-064                 |
 | GH-068 | Painel de filtros e jogos fora da conta         | P1         | Concluída  | GH-064                 |
 | GH-069 | Acelerar as imagens                             | P1         | Concluída  | GH-064                 |
+| GH-070 | Loja: dados públicos da Steam                   | P1         | Em revisão | GH-064                 |
+| GH-071 | Loja: cálculo da recomendação pessoal           | P1         | Pendente   | GH-070                 |
+| GH-072 | Loja: página                                    | P1         | Pendente   | GH-071                 |
+| GH-073 | Loja: banners e descobertas                     | P1         | Pendente   | GH-072                 |
+| GH-074 | Coletor que se atualiza sozinho                 | P1         | Em revisão | GH-067                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -643,6 +648,56 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-064
 - [x] Miniaturas pequenas baixam a versão de 292 px
 - [x] Imagem que falha não é pedida de novo na mesma visita; ícone de conquista ganhou alternativa
 - [x] Site publicado em 31/12/2026
+
+### GH-070: Loja, dados públicos da Steam
+
+Primeira de quatro etapas da aba Loja (D-032), pedida por um dos responsáveis: uma vitrine diferente para cada pessoa.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-064
+
+- [x] Ofertas, em alta e mais vendidos em `GET /api/shop/deals`, `/new` e `/top`, com preço em reais
+- [x] Busca por gêneros em `GET /api/shop/search`
+- [x] Listas renovadas aos poucos pela tarefa periódica e por quem abre a página
+- [x] Steam fora do ar não apaga o que já foi lido
+- [x] Conferido com a loja real, em servidor local
+- [ ] Processamento medido na Cloudflare, até 10 ms
+
+### GH-071: Loja, cálculo da recomendação pessoal
+
+Prioridade: P1 · Status: Pendente · Depende de: GH-070
+
+- [ ] Equilíbrio entre o momento atual e o histórico, com testes de perfis fictícios
+- [ ] Sem jogos que a pessoa já conhece, abandonou ou removeu
+- [ ] Com poucos dados, nada é apresentado como pessoal
+
+### GH-072: Loja, página
+
+Prioridade: P1 · Status: Pendente · Depende de: GH-071
+
+- [ ] Item no menu, seções, preços e descontos
+- [ ] Falha de uma seção não derruba as outras
+- [ ] Conferida de 390 a 2560 px e só com o teclado
+
+### GH-073: Loja, banners e descobertas
+
+Prioridade: P1 · Status: Pendente · Depende de: GH-072
+
+- [ ] Banners escolhidos sozinhos, cada um com o motivo real
+- [ ] Espaço para jogos fora dos gêneros principais
+- [ ] Site publicado e conferido com conta real
+
+### GH-074: Coletor que se atualiza sozinho
+
+Pedido de um dos responsáveis: não instalar cada versão à mão, e cada tela dizer de qual versão precisa (D-033).
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-067
+
+- [x] Procura de hora em hora, baixa do GitHub do projeto e confere conteúdo e versão antes de trocar
+- [x] Não baixa nem troca durante um jogo; falha não interrompe a coleta nem repete o download no mesmo dia
+- [x] "Procurar atualização" no menu do ícone
+- [x] Versão de cada computador na página Computadores; tela que depende do coletor diz a versão mínima
+- [ ] Migration `0009` aplicada, site publicado e coletor 0.4.0 lançado, com autorização
+- [ ] Troca automática vista de ponta a ponta, na primeira versão depois da 0.4.0
 
 ## Fase 3: Biblioteca pessoal
 

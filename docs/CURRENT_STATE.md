@@ -10,7 +10,7 @@ Atualizado em 31/12/2026.
 
 **Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Falta uma pessoa da família instalar o coletor, ler o QR Code e conferir o resultado com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
 
-**Coletor que se atualiza sozinho pronto, falta publicar** (GH-071, D-033). Ordem, com autorização: migration `0009`, site e coletor 0.4.0. É a última instalação manual em cada computador.
+**Coletor que se atualiza sozinho pronto, falta publicar** (GH-074, D-033). Ordem, com autorização: migration `0009`, site e coletor 0.4.0. É a última instalação manual em cada computador.
 
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 

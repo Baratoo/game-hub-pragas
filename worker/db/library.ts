@@ -328,7 +328,10 @@ export type Labels = { tags: [number, string][]; categories: [number, string][] 
 
 export async function readLabels(db: D1Database) {
   const { results } = await db
-    .prepare("SELECT kind, items, checked_at AS checkedAt FROM store_labels")
+    .prepare(
+      `SELECT kind, items, checked_at AS checkedAt FROM store_labels
+       WHERE kind IN ('tags', 'categories')`,
+    )
     .all<{ kind: "tags" | "categories"; items: string; checkedAt: number }>();
   if (results.length < 2) return null;
   const read = (kind: string) =>

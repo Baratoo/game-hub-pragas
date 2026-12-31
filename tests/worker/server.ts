@@ -43,6 +43,8 @@ export async function startFakeSteam() {
     /** Endereços recebidos: a chave nunca pode estar neles. */
     urls: [] as string[],
     keyValid: true,
+    /** Buscas feitas na loja. */
+    queries: [] as Record<string, unknown>[],
     /** Jogos em que a consulta de conquistas falha. */
     broken: [] as number[],
   };
@@ -155,15 +157,58 @@ export async function startFakeSteam() {
     if (url.pathname.startsWith("/id/")) {
       return void response.end("<response><error>x</error></response>");
     }
-    const { ids = [], query } = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
+    const {
+      ids = [],
+      query,
+      data_request,
+    } = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
       ids?: { appid: number }[];
-      query?: { filters: { tagids_must_match?: { tagids: number[] }[] } };
+      data_request?: { include_release?: boolean };
+      query?: {
+        sort: number;
+        start: number;
+        filters: {
+          tagids_must_match?: { tagids: number[] }[];
+          price_filters?: { min_discount_percent: number };
+        };
+      };
     };
+    // Aba Loja: o primeiro é bom e está em promoção; cada um dos outros tem um defeito.
+    const shopItem = (appid: number, changes: object = {}) => ({
+      appid,
+      type: 0,
+      name: `Loja ${appid}`,
+      tagids: [19, 21],
+      assets: {
+        asset_url_format: `steam/apps/${appid}/${"$"}{FILENAME}`,
+        header: "header.jpg",
+        library_hero: "hero.jpg",
+      },
+      reviews: { summary_filtered: { percent_positive: 90, review_count: 1000 } },
+      release: { steam_release_date: Math.floor(Date.now() / 1000) - 86_400 },
+      best_purchase_option: {
+        final_price_in_cents: "7497",
+        original_price_in_cents: "29990",
+        discount_pct: 75,
+        active_discounts: [{ discount_end_date: 2_000_000_000 }],
+      },
+      ...changes,
+    });
+    if (url.pathname === "/top") {
+      const ranks = [
+        { rank: 1, item: shopItem(8001, { is_free: true, best_purchase_option: undefined }) },
+        { rank: 2, item: shopItem(8002, { type: 6 }) },
+        { rank: 3, item: shopItem(8003) },
+        { rank: 4 },
+      ];
+      return send({ response: { ranks } });
+    }
     if (url.pathname === "/tags") {
       const tags = [{ tagid: 5, name: "Ação" }, { tagid: 6, name: "Aventura" }]; // prettier-ignore
       return void response.end(JSON.stringify({ response: { tags } }));
     }
     if (url.pathname === "/query") {
+      state.queries.push({ sort: query?.sort ?? 0, start: query?.start ?? 0, ...query?.filters });
       // Sem gênero, a lista geral; com gênero, números que contam qual gênero foi pedido.
       const tag = query?.filters.tagids_must_match?.[0]?.tagids[0] ?? 900;
       const result = (appid: number, positive = 90, review_count = 1000, warnings?: number[]) => ({
@@ -181,7 +226,19 @@ export async function startFakeSteam() {
         result(tag * 10 + 3, 100, 3),
         result(tag * 10 + 4, 90, 1000, [1, 3]),
       ];
-      return void response.end(JSON.stringify({ response: { store_items } }));
+      const first = 8100 + (query?.start ?? 0);
+      const shop_items = [
+        shopItem(first),
+        shopItem(first + 1, { content_descriptorids: [3] }),
+        shopItem(first + 2, { release: { steam_release_date: 1_506_693_600 } }),
+        shopItem(first + 3, {
+          reviews: { summary_filtered: { percent_positive: 40, review_count: 5000 } },
+        }),
+        shopItem(first + 4, { best_purchase_option: { final_price_in_cents: "5000" } }),
+      ];
+      // Só a aba Loja pede a data de lançamento na busca.
+      const items = data_request?.include_release ? shop_items : store_items;
+      return send({ response: { store_items: items } });
     }
     state.storeCalls += 1;
     // O jogo 999 não tem página na loja: a Steam simplesmente não o devolve.
@@ -240,6 +297,7 @@ export async function startApi({ key = true } = {}) {
           STEAM_QUERY_URL: `${steam.base}/query`,
           STEAM_API_URL: `${steam.base}/api/`,
           STEAM_APP_URL: `${steam.base}/app`,
+          STEAM_TOP_URL: `${steam.base}/top`,
           STEAM_TAGS_URL: `${steam.base}/tags`,
         },
         secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}`, ...(key && { STEAM_API_KEY: KEY }) },

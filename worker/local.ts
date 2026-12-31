@@ -1,4 +1,5 @@
 import { requireDevice } from "./auth";
+import { listRemovedIds } from "./db/games";
 import * as db from "./db/local";
 import * as family from "./db/family";
 import type { User } from "./db/queries";
@@ -189,8 +190,9 @@ export async function syncLocal(request: Request, env: Env, ctx: ExecutionContex
 }
 
 export async function getLocal(env: Env, user: User) {
-  const [{ games, installed, workshop, events }, sync] = await Promise.all([
+  const [{ games, installed, workshop, events }, removed, sync] = await Promise.all([
     db.listLocalGames(env.DB, user.id),
+    listRemovedIds(env.DB, user.id),
     readSyncStatus(env, user),
   ]);
   const mods = new Map(workshop.map(({ appId, ...counts }) => [appId, counts]));
@@ -242,6 +244,8 @@ export async function getLocal(env: Env, user: User) {
       status: game.status,
     })),
     events,
+    /** Jogos que a pessoa tirou da biblioteca: a aba Loja não os sugere de novo. */
+    removed,
     sync,
   });
 }
