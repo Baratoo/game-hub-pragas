@@ -68,7 +68,27 @@ export async function listPlayed(db: D1Database, userId: number, now: number) {
   return results;
 }
 
+/** Inclui os removidos: jogo que a pessoa tirou da biblioteca não volta como sugestão. */
 export async function listKnownIds(db: D1Database, userId: number) {
-  const { results } = await db.prepare(KNOWN_GAMES).bind(userId).all<{ app_id: number }>();
-  return new Set(results.map((row) => row.app_id));
+  const answers = await db.batch<{ app_id: number }>([
+    db.prepare(KNOWN_GAMES).bind(userId),
+    db.prepare("SELECT app_id FROM removed_games WHERE user_id = ?").bind(userId),
+  ]);
+  return new Set(answers.flatMap(({ results }) => results.map((row) => row.app_id)));
 }
+
+/** Condição para gravar um item de json_each: o jogo não foi removido. ?1 é a pessoa. */
+export const NOT_REMOVED =
+  "value ->> 0 NOT IN (SELECT app_id FROM removed_games WHERE user_id = ?1)";
+
+/**
+ * Jogar de novo depois da remoção traz o jogo de volta. Cada item é [jogo, qualquer coisa, data].
+ * Deve vir antes da gravação, no mesmo lote.
+ */
+export const restorePlayed = (db: D1Database, userId: number, rows: string) =>
+  db
+    .prepare(
+      `DELETE FROM removed_games WHERE user_id = ?1 AND EXISTS (
+         SELECT 1 FROM json_each(?2) WHERE value ->> 0 = app_id AND value ->> 2 > removed_at)`,
+    )
+    .bind(userId, rows);

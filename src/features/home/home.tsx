@@ -1,10 +1,10 @@
 "use client";
 
 import { PlayIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
-import { GameCover } from "@/components/game-cover";
+import { GameBanner } from "@/components/game-banner";
+import { heroImage } from "@/components/steam-image";
 import { GameLink, gamePath, gameTitle } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,22 +66,15 @@ function Continue({
       className={cn(
         "relative overflow-hidden rounded-lg bg-card",
         // Em tela muito larga, o texto vai para o lado: em cima, o banner tomaria a tela toda.
-        banner && "3xl:grid 3xl:grid-cols-[65%_35%]",
+        "3xl:grid 3xl:grid-cols-[65%_35%]",
       )}
     >
-      {banner ? (
-        <Image
-          src={banner}
-          alt=""
-          width={1920}
-          height={620}
-          priority
-          unoptimized
-          className="aspect-460/215 w-full bg-muted object-cover sm:aspect-1920/620 3xl:h-full"
-        />
-      ) : (
-        <GameCover src={session.imageUrl} priority className="w-full max-w-xl rounded-none" />
-      )}
+      <GameBanner
+        game={session}
+        // O endereço conhecido não espera a loja; o dela cobre os jogos novos.
+        sources={[heroImage(session.appId), banner]}
+        className="aspect-460/215 w-full sm:aspect-1920/620 3xl:h-full"
+      />
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 p-5 sm:p-6 lg:px-8 3xl:content-center">
         <div className="flex min-w-0 flex-col gap-2 3xl:w-full">
           <h2 id="continuar" className="text-sm text-brand-text">

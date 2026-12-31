@@ -4,6 +4,7 @@ import { LockIcon, TrophyIcon } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 
+import { useFirstImage } from "@/components/use-first-image";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,13 +68,15 @@ const percentText = (value: number) =>
 
 function Icon({ item }: { item: Achievement }) {
   const Missing = item.unlocked === false ? LockIcon : TrophyIcon;
-  return item.iconUrl ? (
+  const [src, next] = useFirstImage([item.iconUrl]);
+  return src ? (
     <Image
-      src={item.iconUrl}
+      src={src}
       alt=""
       width={64}
       height={64}
       unoptimized
+      onError={next}
       className="size-14 shrink-0 rounded-sm bg-muted"
     />
   ) : (

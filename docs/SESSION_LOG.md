@@ -295,3 +295,29 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Resultado:** os arquivos locais encontram 97% dos jogos compartilháveis conferidos, mas misturam contas e não dizem o dono. A API oficial, consultada por membro, resolve isso.
 - **Descartado:** token da sessão e o arquivo de licenças codificado.
 - **Próximo passo:** os responsáveis escolherem a forma de coleta.
+
+## 31/12/2026: Painel de filtros da Biblioteca (GH-068)
+
+- **Feito:** filtros e ordenação em um painel ao lado da busca, com várias opções por categoria; tabela `removed_games` para o que sai da biblioteca não voltar pela sincronização.
+- **Validações:** lint, formatação, tipos, 243 testes, build e 63 testes e2e (3 pulados de propósito); painel visto em 390, 1440 e 2560 px.
+- **Decisão:** D-030.
+- **Não feito:** migration `0007` em produção, remoção dos jogos e publicação. Esperam autorização.
+- **Próximo passo:** aprovar a lista de remoção, aplicar a migration e publicar.
+
+## 31/12/2026: Remoção dos jogos fora da conta e publicação (GH-068)
+
+- **Feito:** migration `0007` aplicada, site publicado (versão `d9001025`) e 148 jogos removidos da biblioteca de um dos responsáveis, com lista aprovada por ele. Um jogo instalado foi mantido a pedido.
+- **Validações:** páginas respondendo e arquivos iguais aos do build; nenhuma linha restante dos 148; totais das outras pessoas e dos jogos da conta iguais aos de antes.
+- **Cópia de segurança:** só no computador do responsável, fora do repositório, por conter dados pessoais.
+- **Não comprovado:** a primeira sincronização real depois da remoção.
+
+## 31/12/2026: Remoção conferida com a conta real (GH-068)
+
+- **Validações:** depois da remoção, a conta foi lida de novo e o coletor enviou uma sessão e a lista de horas. Nenhum dos 148 jogos voltou, e a sessão nova chegou.
+
+## 31/12/2026: Imagens mais rápidas
+
+- **Feito:** GH-069. Pedidos adiantados no HTML, banner imediato na visão geral, imagens menores onde cabem e memória das que falham.
+- **Medido:** imagens visíveis prontas de 8% a 18% mais cedo; na Biblioteca, de 2,1 s para 1,8 s.
+- **Validações:** 245 testes de unidade e API, 61 e2e.
+- **Próximo passo:** publicar, com autorização, e concluir a Família Steam (GH-067).

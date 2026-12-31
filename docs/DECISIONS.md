@@ -164,3 +164,14 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Zero não é desconhecido.** "Nunca jogado" exige que a Steam informe zero. Perfil fechado, tempo escondido ou falha viram aviso, e nada do que já foi lido é apagado.
 - **Poucas consultas:** uma chamada traz a biblioteca. Conquistas só de jogos com tempo novo, 8 por pedido. Loja em lotes de 25, renovada a cada 30 dias. Cada pedido faz um só tipo de trabalho, porque o plano gratuito dá 10 ms por pedido e os lotes maiores mediram 12 ms. Descrição, imagens e DLCs só quando alguém abre a página do jogo, com cache de 7 dias. A leitura é automática, sem botão: de hora em hora no servidor e ao abrir a Biblioteca, com espera de 5 minutos entre pedidos.
 - **Conquistas em JSON**, uma linha por jogo e pessoa: quem junta com a lista do jogo é o navegador, para caber nos 10 ms do plano gratuito.
+
+## D-030: Jogo removido da biblioteca e filtros combinados
+
+31/12/2026 · Pedida por um dos responsáveis.
+
+- **"Fora da conta" não prova reembolso.** Quer dizer só que a Steam não lista o jogo na conta. Numa conta real, a maioria eram gratuitos já jogados, jogos encerrados e demonstrações. Por isso nada é apagado sozinho: a pessoa aprova a lista, e a remoção vale só para ela.
+- **Apagar não basta.** A Steam guarda no computador o tempo de todo jogo já aberto, e o coletor o reenvia. A tabela `removed_games` marca o que saiu, e toda gravação ignora esses jogos, inclusive nas sugestões.
+- **Volta em dois casos:** a Steam lista o jogo na conta de novo, ou ele é jogado depois da remoção.
+- **Filtros:** na mesma categoria basta atender a uma opção; entre categorias, a todas. "Mostrar só" é a exceção: favoritos e instalados valem juntos.
+- **"Adicionados recentemente"** usa a data em que o site viu o jogo na conta pela primeira vez (`owned_games.first_seen_at`). A Steam não informa a data da compra, então tudo o que já estava na conta na primeira leitura tem a mesma data.
+- **Sem biblioteca nova:** painel, caixas de seleção e opções vêm do Base UI, já instalado.
