@@ -4,11 +4,11 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
-**Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
+**Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2 ou mais novo**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
 **Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Falta conferir horas, datas e conquistas com a Steam (GH-037).
 
-**Família Steam pronta, falta publicar** (GH-067, D-031). Ordem obrigatória, com autorização: migration `0008`, site e só então o coletor 0.3.0. Depois, uma pessoa da família lê o QR Code no coletor. As imagens mais rápidas (GH-069) vão na mesma publicação.
+**Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Falta uma pessoa da família instalar o coletor, ler o QR Code e conferir o resultado com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
 
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
@@ -24,7 +24,7 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragasdev.workers.dev>.
 
-**Coletor 0.2.2** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
+**Coletor 0.3.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
 
 ## Validado nos dois computadores
 

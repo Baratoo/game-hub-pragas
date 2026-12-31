@@ -65,7 +65,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-066 | Leitura automática e aplicativos sem nome       | P1         | Em revisão | GH-065                 |
 | GH-067 | Mostrar os jogos da Família Steam               | P1         | Em revisão | GH-064                 |
 | GH-068 | Painel de filtros e jogos fora da conta         | P1         | Concluída  | GH-064                 |
-| GH-069 | Acelerar as imagens                             | P1         | Em revisão | GH-064                 |
+| GH-069 | Acelerar as imagens                             | P1         | Concluída  | GH-064                 |
 | GH-070 | Loja: dados públicos da Steam                   | P1         | Em revisão | GH-064                 |
 | GH-071 | Loja: cálculo da recomendação pessoal           | P1         | Pendente   | GH-070                 |
 | GH-072 | Loja: página                                    | P1         | Pendente   | GH-071                 |
@@ -620,7 +620,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 - [x] Migration `0008_steam_family.sql` e `GET /api/family`, com isolamento entre famílias testado
 - [x] Biblioteca junta próprio e compartilhado pelo número do jogo, sem somar horas nem perder favorito e estado
 - [x] Aba Família: membros, números, busca, filtros e ordenação; donos e cópias também na página do jogo
-- [ ] Migration `0008` aplicada, site publicado e coletor 0.3.0 lançado, com autorização
+- [x] Migration `0008` aplicada, site publicado e coletor 0.3.0 lançado em 31/12/2026
 - [ ] Conferido de ponta a ponta com a conta real, com o processamento medido na Cloudflare
 - [ ] Comparação com a tela da Steam
 
@@ -639,14 +639,14 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-064
 
 ### GH-069: Acelerar as imagens
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-064
+Prioridade: P1 · Status: Concluída · Depende de: GH-064
 
 - [x] Desempenho medido antes e depois ([resultados](RESEARCH.md#desempenho-das-imagens-gh-069))
 - [x] Conta, jogos e conexão com as imagens pedidos junto com a página, e não um depois do outro
 - [x] Banner da visão geral sem esperar a loja; no celular, uma imagem menor
 - [x] Miniaturas pequenas baixam a versão de 292 px
 - [x] Imagem que falha não é pedida de novo na mesma visita; ícone de conquista ganhou alternativa
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ### GH-070: Loja, dados públicos da Steam
 
