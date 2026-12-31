@@ -147,10 +147,22 @@ Fonte: [termos da Steam Web API](https://steamcommunity.com/dev/apiterms) (Ofici
 
 - **Endereço das capas:** mudou para um formato com código próprio por imagem (Testado). Não dá para montar o endereço só com o número do jogo; é preciso guardar o que a Steam informa. No `GetItems`, o endereço é `https://shared.akamai.steamstatic.com/store_item_assets/` seguido de `asset_url_format`, com o nome do arquivo em `header`.
 - **Busca por gênero (GH-057):** `IStoreQueryService/Query`, sem chave e sem documentação oficial. Testado em 31/12/2026: `tagids_must_match` com dois gêneros e `sort: 12` trouxeram jogos conhecidos e parecidos; com três gêneros, quase só desconhecidos. O significado de `sort: 12` (mais procurados) é observação nossa. No `GetItems`, `include_tag_count` traz os gêneros em ordem de importância, `type` 0 é jogo e 6 é programa, e `library_hero` é o banner. **Em uso.**
+- **Sinopse, gêneros e trailer (GH-062):** o `GetItems` traz `short_description` em português (alguns jogos só têm em inglês), estúdio, lançamento, avaliações e `trailers.highlights[].microtrailer`, em webm e mp4. O arquivo fica em `https://video.akamai.steamstatic.com/store_trailers/` seguido de `filename`; o `trailer_url_format` da resposta **não** serve para ele (erro 404). Testado em 31/12/2026 sem chave: 11 de 12 jogos tinham trailer, de 1,7 a 3 MB. Os nomes dos gêneros vêm de `IStoreService/GetTagList`, que respondeu sem chave. O endereço do vídeo é observação nossa e pode mudar; sem ele, fica a capa. **Em uso.**
 - **Jogos fora da loja:** o `GetItems` não traz capa deles, mas a imagem antiga pode continuar no ar em `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/<número>/header.jpg`. Testado em 31/12/2026 com 15 códigos sem capa: 9 tinham a imagem. Serve só como segunda opção e precisa de uma consulta por jogo. Ainda não usado.
 - **Condições de uso:** os termos da API permitem mostrar "Steam Data" ao usuário, mas a propriedade continua da Valve e dos licenciantes. **Não encontramos permissão explícita para capas** obtidas pela loja. A opção mais prudente é exibi-las a partir do endereço da Steam, com link para a loja e aviso de que não há vínculo, sem copiar os arquivos para o nosso servidor ou repositório. Isto é avaliação técnica, não jurídica.
 - **Alternativa:** mostrar só o nome e uma arte própria quando a capa faltar.
 - Jogos removidos da loja podem não retornar nada. Guardar nome e dados quando forem obtidos.
+
+### Biblioteca completa e página do jogo (GH-063)
+
+Testado em 31/12/2026, sem chave, com jogos públicos:
+
+- **Chave em cabeçalho:** a API lê `x-webapi-key`. Com chave inválida, `GetOwnedGames` responde 401 e `GetPlayerAchievements`, 403 em HTML.
+- **`IPlayerService/GetGameAchievements`** (não documentado): nome e descrição em português, ícones, se é secreta e % de jogadores, sem chave. Nos 6 jogos comparados, os nomes internos e as porcentagens bateram com o `GetGlobalAchievementPercentagesForApp`. Substitui `GetSchemaForGame` para conquistas. **Em uso.** Ícones em `https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/<jogo>/<arquivo>`.
+- **`GetItems`** em lote de 50: 128 KB, com capa vertical (`library_capsule`), marcadores e categorias. De 324 jogos, 308 voltaram. Categoria 22 é "Conquistas Steam". Tipos vistos: 0 jogo, 1 demo, 6 programa, 12 teste, 14 jogo encerrado.
+- **Nomes em português:** `IStoreService/GetTagList` (446 marcadores) e `IStoreBrowseService/GetStoreCategories` (72 categorias). **Em uso.**
+- **DLCs:** só em `appdetails`, um jogo por vez, com `filters=basic`. Com `filters=dlc`, a resposta diz sucesso e **omite a lista**. A API não informa quais DLCs a pessoa tem.
+- **D1:** um `UNION` aceita no máximo cinco partes.
 
 ### Histórico e sessões (GH-014)
 

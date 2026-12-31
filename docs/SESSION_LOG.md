@@ -215,5 +215,21 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 
 - **Feito:** resposta ao clique, contorno nas capas e abertura do menu do celular (GH-061). As regras de movimento estão no `DESIGN.md`.
 - **Validações:** 225 testes, 40 testes e2e e medição dos efeitos no navegador, com dados simulados.
-- **Não comprovado:** a sensação em um celular de verdade; nada foi publicado.
+- **Publicado** no mesmo dia, com autorização: páginas e `/api/health` responderam 200, com o mesmo estilo do build.
+- **Não comprovado:** a sensação em um celular de verdade e as telas com login no site publicado.
+
+## 31/12/2026: Vitrine na visão geral
+
+- **Feito:** GH-062. A capa se expande com o mouse e mostra trailer, gêneros, sinopse, estúdio, ano e avaliação; o destaque ganhou gêneros e sinopse.
+- **Validações:** testes unitários, da API e e2e; jogos reais em banco descartável, com o trailer começando em até 1,4 s e a peça sempre dentro da tela.
+- **Decisão:** D-028.
+- **Não comprovado:** uso com conta real e tempo de processamento de `/api/store` na Cloudflare.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Biblioteca completa da Steam
+
+- **Feito:** GH-063. Leitura da conta pela API oficial, aba Biblioteca e página do jogo em abas.
+- **Validações:** testes unitários, da API com Steam falsa e e2e; o código do servidor rodou contra os endereços públicos da Steam; capturas em 390, 820, 1440 e 1920 px.
+- **Decisão:** D-029.
+- **Não comprovado:** tudo que exige a chave (biblioteca, horas, datas e conquistas da pessoa) com conta real, e o tempo de processamento na Cloudflare.
+- **Próximo passo:** cadastrar a chave, aplicar a migration `0005` e publicar, com autorização.

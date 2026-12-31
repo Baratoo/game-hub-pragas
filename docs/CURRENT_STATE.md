@@ -6,11 +6,13 @@ Atualizado em 31/12/2026.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
-**Segunda etapa concluída.** Coleta local ampliada (GH-048 a GH-052) publicada em 31/12/2026. A integração com a API da Steam segue em paralelo; o ponto de encontro é a [D-022](DECISIONS.md).
+**Biblioteca completa da Steam pronta, ainda não publicada** (GH-063, D-029). Faltam a [chave da Steam](INFRASTRUCTURE.md#chave-da-steam), a migration `0005` e o deploy, nessa ordem ou com a chave por último: sem ela, o site só avisa que falta ligar. **Aplique a migration antes do deploy**: o código novo não abre a biblioteca sem ela.
+
+**Segunda etapa concluída.** Coleta local ampliada (GH-048 a GH-052) publicada em 31/12/2026. O contrato com a API da Steam é a [D-022](DECISIONS.md).
 
 **Identidade visual nova no ar** desde 31/12/2026 (GH-056). Antes de criar ou mudar uma tela, leia [DESIGN.md](DESIGN.md).
 
-**Home gamer, aba Jogos e página de cada jogo no ar** desde 31/12/2026 (GH-057, GH-058 e GH-025), com a migration `0004` aplicada. Falta usar com conta real, medir `/api/discover` na Cloudflare e testar o botão Jogar. Para citar um jogo numa tela, use `GameLink`.
+**Home gamer, lista de jogos e página de cada jogo no ar** desde 31/12/2026 (GH-057, GH-058 e GH-025), com a migration `0004` aplicada. Falta usar com conta real, medir `/api/discover` na Cloudflare e testar o botão Jogar. Para citar um jogo numa tela, use `GameLink`.
 
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
@@ -42,5 +44,5 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
 - O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Os envios em si ficam em até 5,3 ms. Os picos, de até 14,7 ms e sem erro, coincidem com a consulta à loja da Steam feita junto do envio; só ocorrem quando há jogos novos sem capa.
-- Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa diária (GH-054). Publicado em 31/12/2026: 308 de 324 jogos com capa.
+- Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa periódica (GH-054). Publicado em 31/12/2026: 308 de 324 jogos com capa.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).

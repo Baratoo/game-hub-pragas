@@ -85,6 +85,32 @@ it("recomenda pelos gêneros do que se joga, sem repetir nem mostrar o que já �
   });
 });
 
+it("detalha um jogo da loja, só para quem entrou e sem trailer explícito", async () => {
+  expect((await api.call("/api/store/70")).status).toBe(401);
+  const details = await (await api.site(ana, "/api/store/70")).json();
+  expect(details).toEqual({
+    about: "Uma sinopse.",
+    // O gênero sem nome conhecido fica de fora.
+    tags: ["Ação", "Aventura"],
+    developer: "Estúdio",
+    releasedAt: 1506693600,
+    reviews: { positive: 96, count: 2000 },
+    // Endereço fora do formato esperado é descartado.
+    trailer: [
+      {
+        type: "video/webm",
+        url: "https://video.akamai.steamstatic.com/store_trailers/70/1/abc/2/microtrailer.webm",
+      },
+    ],
+  });
+  expect((await (await api.site(ana, "/api/store/73")).json()).trailer).toEqual([]);
+  expect((await api.site(ana, "/api/store/999")).status).toBe(404);
+  expect((await api.site(ana, "/api/store/abc")).status).toBe(404);
+  api.steam.state.online = false;
+  expect((await api.site(ana, "/api/store/70")).status).toBe(502);
+  api.steam.state.online = true;
+});
+
 it("jogo abandonado não gera recomendação, e a loja fora do ar é avisada", async () => {
   await save(ana, 70, { favorite: false, status: "dropped" });
   const data = await (await api.site(ana, "/api/discover")).json();

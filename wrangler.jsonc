@@ -31,6 +31,7 @@
     "STEAM_API_URL": "https://api.steampowered.com/",
     "STEAM_APP_URL": "https://store.steampowered.com/api/appdetails",
     "STEAM_QUERY_URL": "https://api.steampowered.com/IStoreQueryService/Query/v1/",
+    "STEAM_TAGS_URL": "https://api.steampowered.com/IStoreService/GetTagList/v1/",
   },
   // SteamIDs que podem entrar, separados por vírgula. Fica só na Cloudflare, assim como a chave
   // da Steam (STEAM_API_KEY), que é opcional: sem ela, só a biblioteca completa fica parada.

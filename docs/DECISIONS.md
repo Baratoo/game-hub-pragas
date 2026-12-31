@@ -6,10 +6,9 @@ Uma decisão substituída não é apagada: marque-a como substituída e aponte a
 
 Fora da primeira etapa. Podem esperar.
 
-| Pergunta                                                              | Recomendação técnica                            |
-| --------------------------------------------------------------------- | ----------------------------------------------- |
-| Deixar os detalhes do jogo públicos na Steam e usar uma chave da API? | Só quando a biblioteca completa entrar (GH-024) |
-| Mostrar dados de amigos que não usam o site?                          | Só entre usuários do site (GH-033)              |
+| Pergunta                                     | Recomendação técnica               |
+| -------------------------------------------- | ---------------------------------- |
+| Mostrar dados de amigos que não usam o site? | Só entre usuários do site (GH-033) |
 
 ## D-001: Monólito modular com Next.js
 
@@ -129,7 +128,7 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Favorito e estado** são escolhas da pessoa e ficam em `user_games`, separados do que vem da Steam. Jogo sem estado e com tempo jogado entra em "Retomar": a Steam não informa se um jogo foi terminado.
 - **Recomendações** partem dos três jogos com mais tempo recente (o peso cai à metade em 90 dias) e buscam na loja os mais procurados com os mesmos dois gêneros principais, com pelo menos 75% de avaliações positivas e 200 avaliações. Conteúdo sexual explícito fica de fora.
 - **Nada é guardado:** a loja é consultada a cada abertura da página. Só números de jogos e gêneros vão para a Steam, nunca quem perguntou.
-- **Limite conhecido:** um jogo comprado e nunca aberto pode ser sugerido, até a biblioteca completa chegar (GH-024).
+- **Limite conhecido:** um jogo comprado e nunca aberto pode ser sugerido, até a biblioteca da conta ser lida (D-029).
 
 ## D-026: Conta da Cloudflare só do projeto
 
@@ -145,3 +144,23 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 
 - **Menu horizontal** no topo: as capas ganham a largura inteira da tela. Saem `sidebar`, `tooltip` e `use-mobile`, que só ele usava.
 - **Setas** no lugar da barra de rolagem. A lista continua sendo uma rolagem comum do navegador, então dedo, teclado e leitor de tela funcionam sem código extra nem biblioteca nova.
+
+## D-028: Capa que se expande com dados da loja
+
+31/12/2026 · Pedida por um dos responsáveis. Muda a regra de que a capa nunca aumenta: ela continua do mesmo tamanho na fileira, e uma peça maior abre **por cima** dela.
+
+- **Só com o mouse**, parado por 350 ms, para não abrir ao atravessar a página. No toque, a capa continua sendo um link; a página inicial mostra gêneros e sinopse do destaque.
+- **Trailer curto da própria loja**, de 2 a 3 MB, sem som e direto do endereço da Steam. Não toca para quem prefere menos animação ou economiza dados, nem em jogo com aviso de conteúdo sexual explícito.
+- **Uma consulta por jogo**, só quando a capa abre, e uma vez por visita (`GET /api/store/:id`). Nada vai para o banco. Só o número do jogo sai para a Steam.
+- **Sem biblioteca nova:** usa o `PreviewCard` do Base UI, já instalado.
+
+## D-029: Biblioteca completa pela API oficial da Steam
+
+31/12/2026 · Pedida por um dos responsáveis. A aba Jogos vira **Biblioteca** e passa a listar a conta inteira. `/jogos` e `/coleta` levam a `/biblioteca`.
+
+- **Uma chave só**, no segredo `STEAM_API_KEY`, enviada em cabeçalho, nunca no endereço. É opcional: não entra em `secrets.required`, para não impedir quem publica.
+- **Origens separadas (D-022):** a API grava com `source = 'steam_api'`. A tela usa o maior entre conta, computador e sessões, nunca a soma.
+- **Jogo da conta é só o que a Steam lista.** Jogo da família ou visto só no computador continua na biblioteca, identificado como de fora.
+- **Zero não é desconhecido.** "Nunca jogado" exige que a Steam informe zero. Perfil fechado, tempo escondido ou falha viram aviso, e nada do que já foi lido é apagado.
+- **Poucas consultas:** uma chamada traz a biblioteca. Conquistas só de jogos com tempo novo, 12 por passagem. Loja em lotes de 50, renovada a cada 30 dias. Descrição, imagens e DLCs só quando alguém abre a página do jogo, com cache de 7 dias. O botão Atualizar espera 5 minutos.
+- **Conquistas em JSON**, uma linha por jogo e pessoa: quem junta com a lista do jogo é o navegador, para caber nos 10 ms do plano gratuito.

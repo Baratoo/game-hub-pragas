@@ -1,7 +1,7 @@
 import { finishLogin, isAdmin, logout, requireUser, startLogin } from "./auth";
 import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
-import { getDiscover, updateGame } from "./games";
+import { getDiscover, getShowcase, updateGame } from "./games";
 import { HttpError, json, now, requireSameOrigin } from "./http";
 import { getLocal, syncLocal } from "./local";
 import {
@@ -75,6 +75,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (key === "POST /api/library/sync") return requestSync(env, user, ctx);
   const page = /^GET \/api\/games\/([1-9]\d{0,9})(\/achievements)?$/.exec(key);
   if (page) return (page[2] ? getGameAchievements : getGamePage)(env, user, Number(page[1]));
+  const store = /^GET \/api\/store\/([1-9]\d{0,9})$/.exec(key);
+  if (store) return getShowcase(env, Number(store[1]));
   const game = /^PUT \/api\/games\/([1-9]\d{0,9})$/.exec(key);
   if (game) return updateGame(request, env, user, Number(game[1]));
   if (key === "POST /api/pairing") return approvePairing(request, env, user);

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { GameCover } from "@/components/game-cover";
-import { GameLink, gameTitle } from "@/components/game-link";
+import { GameLink, gamePath, gameTitle } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatDuration, formatHours } from "@/features/history/format";
@@ -20,8 +20,33 @@ import { playUrl } from "@/lib/links";
 
 import { useDiscover } from "./discover";
 import { Shelf, SHELF_ITEM, StoreCard } from "./shelf";
+import { Showcase, Tags, useStoreDetails } from "./showcase";
 
 const RESUME = 12;
+
+/** Jogo da pessoa em uma fileira: a capa se expande com o mouse. */
+function ShelfGame({ game }: { game: LocalGame }) {
+  return (
+    <GameCard
+      game={game}
+      className={SHELF_ITEM}
+      link={
+        <Showcase
+          game={game}
+          href={gamePath(game.appId)}
+          action={
+            <a href={playUrl(game.appId)} className={buttonVariants()}>
+              <PlayIcon aria-hidden />
+              Jogar
+            </a>
+          }
+        >
+          <GameLink game={game} />
+        </Showcase>
+      }
+    />
+  );
+}
 
 function Continue({
   session,
@@ -33,6 +58,7 @@ function Continue({
   banner: string | undefined;
 }) {
   const title = gameTitle(session);
+  const details = useStoreDetails(session.appId);
   return (
     <section aria-labelledby="continuar" className="relative overflow-hidden rounded-lg bg-card">
       {banner ? (
@@ -71,6 +97,13 @@ function Continue({
           </a>
           {game && <GameChoices game={game} className="w-56 pt-1" />}
         </div>
+        {/* Por último: a sinopse não pode empurrar o botão Jogar para fora da primeira tela. */}
+        {details && (
+          <div className="flex w-full flex-col gap-3">
+            <Tags tags={details.tags} />
+            {details.about && <p className="max-w-[70ch] text-pretty">{details.about}</p>}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -150,7 +183,7 @@ export function Home() {
         >
           <Shelf label="Jogos para retomar">
             {resume.map((game) => (
-              <GameCard key={game.appId} game={game} className={SHELF_ITEM} />
+              <ShelfGame key={game.appId} game={game} />
             ))}
           </Shelf>
         </Section>
@@ -188,7 +221,7 @@ export function Home() {
           {favorites.length > 0 ? (
             <Shelf label="Jogos favoritos">
               {favorites.map((game) => (
-                <GameCard key={game.appId} game={game} className={SHELF_ITEM} />
+                <ShelfGame key={game.appId} game={game} />
               ))}
             </Shelf>
           ) : (

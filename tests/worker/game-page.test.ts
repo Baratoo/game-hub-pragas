@@ -25,11 +25,11 @@ it("a página do jogo traz loja, DLCs e conquistas, e usa o cache", async () => 
   const { page, stale } = await (await get("100")).json();
   expect(stale).toBe(false);
   expect(page).toMatchObject({
-    description: "Resumo",
+    description: "Uma sinopse.",
     developers: ["Estúdio"],
     publishers: [],
-    releasedAt: 1_600_000_000,
-    reviews: { positive: 90, total: 50, label: "Boas" },
+    releasedAt: 1506693600,
+    reviews: { positive: 96, total: 2000, label: "Boas" },
     tags: ["Aventura"],
     // A categoria sem tradução não aparece.
     modes: ["Cooperativo"],
@@ -75,7 +75,7 @@ it("a página do jogo traz loja, DLCs e conquistas, e usa o cache", async () => 
   await sql("UPDATE game_details SET page_checked_at = 1");
   expect(await (await get("100")).json()).toMatchObject({
     stale: true,
-    page: { description: "Resumo" },
+    page: { description: "Uma sinopse." },
   });
   expect((await get("101")).status).toBe(502);
 

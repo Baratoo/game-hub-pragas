@@ -58,6 +58,18 @@ async function signedIn(page: Page) {
   await page.route("**/api/local", (route) =>
     route.fulfill({ json: { games: [game(10), game(11), game(12)], events: [], sync } }),
   );
+  await page.route("**/api/store/*", (route) =>
+    route.fulfill({
+      json: {
+        about: `Sinopse do jogo ${route.request().url().split("/").at(-1)}.`,
+        tags: ["Ação", "Mundo Aberto"],
+        developer: "Estúdio fictício",
+        releasedAt: 1506693600,
+        reviews: { positive: 96, count: 2000 },
+        trailer: [],
+      },
+    }),
+  );
   await page.route("**/api/discover", (route) =>
     route.fulfill({
       json: {
@@ -171,6 +183,39 @@ test("as setas passam a fileira de jogos e param no fim", async ({ page }) => {
 
   // Uma fileira que cabe inteira não mostra setas.
   await expect(page.getByRole("button", { name: /Parecidos com/ })).toHaveCount(0);
+});
+
+test("a capa se expande com o mouse e mostra sinopse e gêneros", async ({ page, isMobile }) => {
+  await signedIn(page);
+  await page.goto("/");
+  const hero = page.getByRole("region", { name: "Continuar jogando" });
+  await expect(hero.getByText("Sinopse do jogo 11.")).toBeVisible();
+  await expect(hero.getByRole("list", { name: "Gêneros" })).toContainText("Mundo Aberto");
+  test.skip(isMobile, "No toque, a capa é só um link.");
+
+  const showcase = page.locator('[data-slot="showcase"]');
+  const resume = page.getByRole("region", { name: "Retomar" });
+  await resume.getByRole("link", { name: "Jogo fictício 12", exact: true }).hover();
+  await expect(showcase).toContainText("Sinopse do jogo 12.");
+  await expect(showcase).toContainText("Estúdio fictício, lançado em 2017");
+  await expect(showcase.getByRole("link", { name: "Jogar" })).toHaveAttribute(
+    "href",
+    "steam://run/12",
+  );
+  await expect(showcase).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(0, 0);
+  await expect(showcase).toHaveCount(0);
+
+  // Na sugestão da loja, a capa expandida leva ao mesmo lugar que o link.
+  await page.getByRole("link", { name: /Parecido 500/ }).hover();
+  await expect(showcase).toContainText("Sinopse do jogo 500.");
+  await expect(showcase.getByRole("link", { name: "Ver na Steam" })).toHaveAttribute(
+    "href",
+    "https://store.steampowered.com/app/500",
+  );
+  await page.keyboard.press("Escape");
+  await expect(showcase).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
 test("favorita e finaliza um jogo, e desfaz quando o servidor recusa", async ({ page }) => {
