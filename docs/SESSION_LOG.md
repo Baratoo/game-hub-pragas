@@ -310,3 +310,7 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** páginas respondendo e arquivos iguais aos do build; nenhuma linha restante dos 148; totais das outras pessoas e dos jogos da conta iguais aos de antes.
 - **Cópia de segurança:** só no computador do responsável, fora do repositório, por conter dados pessoais.
 - **Não comprovado:** a primeira sincronização real depois da remoção.
+
+## 31/12/2026: Remoção conferida com a conta real (GH-068)
+
+- **Validações:** depois da remoção, a conta foi lida de novo e o coletor enviou uma sessão e a lista de horas. Nenhum dos 148 jogos voltou, e a sessão nova chegou.
