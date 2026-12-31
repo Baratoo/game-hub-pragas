@@ -41,3 +41,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Método:** documentação oficial, chamadas públicas sem chave e relatos da comunidade, identificados como tal. Nenhuma chave ou conta foi usada.
 - **Decisões:** nenhuma tomada. Nove perguntas em aberto em `DECISIONS.md`.
 - **Próximo passo:** revisão pelos dois (GH-017) e teste com chave real (GH-037).
+
+## 31/12/2026: Pesquisa desktop e híbrida
+
+- **Feito:** exame somente leitura dos arquivos da Steam em um computador, estudo de projetos existentes e comparação de arquiteturas (GH-038).
+- **Principal conclusão:** a Steam guarda no computador sessões passadas com início e fim; a web pode importá-las sem um programa instalado.
+- **Correção:** o Steam Replay tem um método não documentado, ao contrário do que a pesquisa anterior registrava.
+- **Decisões:** nenhuma tomada. A arquitetura atual não mudou.
+- **Próximo passo:** revisão pelos dois (GH-017) e GH-037.

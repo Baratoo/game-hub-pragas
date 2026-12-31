@@ -4,7 +4,7 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
-**Fase 1 (Discovery Steam).** A pesquisa está documentada em [RESEARCH.md](RESEARCH.md#steam): a Steam informa biblioteca, horas totais e conquistas, mas não o histórico de quando jogamos. Faltam a revisão dos dois (GH-017) e um teste com chave real (GH-037).
+**Fase 1 (Discovery Steam).** A pesquisa está documentada em [RESEARCH.md](RESEARCH.md#steam): a Steam informa biblioteca, horas totais e conquistas, mas não o histórico de quando jogamos. Parte desse histórico está em registros da Steam no próprio computador ([pesquisa desktop](RESEARCH.md#desktop-e-arquitetura-híbrida-gh-038)). Faltam a revisão dos dois (GH-017) e um teste com chave real (GH-037).
 
 **Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. O código está no repositório público [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o CI passou no primeiro push. Ainda não existe banco de dados ou site publicado.
 
@@ -33,6 +33,7 @@ A definição do MVP (GH-018) espera a revisão dos dois. O convite (GH-009) dep
 
 ## Pontos de atenção
 
+- O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
 - A Vercel gratuita só permite tarefas agendadas uma vez por dia. Isso limita a precisão do histórico de sessões (GH-014 e GH-021).
 - O Supabase gratuito pausa o projeto após uma semana com pouca atividade.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).

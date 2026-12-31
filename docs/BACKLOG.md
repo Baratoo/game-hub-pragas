@@ -33,6 +33,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-015 | Investigar amigos e família Steam            | P2         | Concluída  | GH-010                                 |
 | GH-016 | Investigar serviço local de sessões          | P3         | Concluída  | GH-014                                 |
 | GH-037 | Confirmar a API da Steam com uma chave real  | P1         | Pendente   | GH-011, GH-012                         |
+| GH-038 | Investigar arquitetura desktop ou híbrida    | P1         | Concluída  | GH-014, GH-016                         |
 | GH-017 | Consolidar o discovery                       | P0         | Em revisão | GH-010, GH-011, GH-012, GH-013, GH-014 |
 | GH-018 | Definir o MVP                                | P0         | Pendente   | GH-017                                 |
 | GH-019 | Definir a estratégia de autenticação         | P0         | Pendente   | GH-010, GH-018                         |
@@ -237,8 +238,19 @@ Teste pontual das dúvidas listadas em RESEARCH.md. Precisa de autorização e d
 Prioridade: P1 · Status: Pendente · Depende de: GH-011, GH-012
 
 - [ ] Campos de datas conferidos com a chave do dono e com a de outra pessoa
-- [ ] Respostas de perfil privado e de jogos da família registradas
+- [ ] Respostas de perfil privado, de jogos da família e do Steam Replay registradas
 - [ ] RESEARCH.md atualizado, sem chave, SteamID ou dados pessoais
+
+### GH-038: Investigar arquitetura desktop ou híbrida
+
+O que os arquivos locais da Steam oferecem e se vale ter um programa no computador. A escolha fica para GH-018.
+
+Prioridade: P1 · Status: Concluída · Depende de: GH-014, GH-016
+
+- [x] Arquivos locais examinados, sem credenciais nem dados pessoais publicados
+- [x] Recuperação de sessões anteriores medida contra o tempo oficial
+- [x] Projetos existentes, Delphi e sincronização avaliados
+- [x] Arquiteturas web, desktop e híbrida comparadas
 
 ### GH-017: Consolidar o discovery
 

@@ -40,26 +40,26 @@ Pesquisa de 31/12/2026 (GH-010 a GH-016). Nenhuma chave nem conta foi usada. Cad
 
 ### Visão consolidada
 
-| Dado desejado                              | Viável?            | Tipo (SCOPE.md)             | Observação                                                           |
-| ------------------------------------------ | ------------------ | --------------------------- | -------------------------------------------------------------------- |
-| Comprovar a posse da conta Steam           | Sim                | não se aplica               | OpenID 2.0, sem senha                                                |
-| Biblioteca e jogos nunca jogados           | Sim                | Histórico recuperável       | "Nunca jogado" é tempo igual a zero                                  |
-| Horas totais por jogo                      | Sim                | Histórico recuperável       | Só o acumulado                                                       |
-| Jogos das últimas duas semanas             | Sim                | Histórico recuperável       | Janela móvel                                                         |
-| Data da última vez que jogou               | Provável           | Histórico recuperável       | Relatos: só para o dono da chave                                     |
-| Data da primeira vez que jogou             | Incerto            | Histórico recuperável       | Método não documentado                                               |
-| Conquistas com data                        | Provável           | Histórico recuperável       | Uma chamada por jogo                                                 |
-| Percentual de conclusão                    | Sim                | Estimativa                  | Desbloqueadas ÷ total                                                |
-| Nome, capa, gêneros e categorias           | Sim                | não se aplica               | Fontes sem documentação oficial                                      |
-| Tempo jogado por dia, semana ou mês        | Daqui em diante    | Coleta contínua             | O passado não é recuperável                                          |
-| Início, fim e duração das sessões          | Daqui em diante    | Coleta contínua, Estimativa | Exige consulta frequente ou serviço local                            |
-| Amigos na Steam                            | Sim                | Histórico recuperável       | Depende da privacidade da lista                                      |
-| Jogos em comum e comparações               | Sim, entre nós     | Estimativa                  | Para outros amigos, depende da privacidade e do consentimento        |
-| Com quem jogou em cada sessão              | Não                | Registro manual             | Nenhum método encontrado                                             |
-| Biblioteca da família Steam                | Não, com segurança | Registro manual             | Exigiria a credencial de sessão da conta                             |
-| Status, progresso, notas, avaliações, mods | Não vem da API     | Registro manual             | Nenhum método encontrado; conquistas podem sugerir o fim da campanha |
+| Dado desejado                              | Viável?                           | Tipo (SCOPE.md)                        | Observação                                                           |
+| ------------------------------------------ | --------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| Comprovar a posse da conta Steam           | Sim                               | não se aplica                          | OpenID 2.0, sem senha                                                |
+| Biblioteca e jogos nunca jogados           | Sim                               | Histórico recuperável                  | "Nunca jogado" é tempo igual a zero                                  |
+| Horas totais por jogo                      | Sim                               | Histórico recuperável                  | Só o acumulado                                                       |
+| Jogos das últimas duas semanas             | Sim                               | Histórico recuperável                  | Janela móvel                                                         |
+| Data da última vez que jogou               | Provável                          | Histórico recuperável                  | Relatos: só para o dono da chave                                     |
+| Data da primeira vez que jogou             | Incerto                           | Histórico recuperável                  | Método não documentado                                               |
+| Conquistas com data                        | Provável                          | Histórico recuperável                  | Uma chamada por jogo                                                 |
+| Percentual de conclusão                    | Sim                               | Estimativa                             | Desbloqueadas ÷ total                                                |
+| Nome, capa, gêneros e categorias           | Sim                               | não se aplica                          | Fontes sem documentação oficial                                      |
+| Tempo jogado por dia, semana ou mês        | Daqui em diante; passado em parte | Coleta contínua, Histórico recuperável | A API não informa o passado; o registro local, sim (GH-038)          |
+| Início, fim e duração das sessões          | Daqui em diante; passado em parte | Coleta contínua, Histórico recuperável | Registro local da Steam, consulta frequente ou coletor (GH-038)      |
+| Amigos na Steam                            | Sim                               | Histórico recuperável                  | Depende da privacidade da lista                                      |
+| Jogos em comum e comparações               | Sim, entre nós                    | Estimativa                             | Para outros amigos, depende da privacidade e do consentimento        |
+| Com quem jogou em cada sessão              | Não                               | Registro manual                        | Nenhum método encontrado                                             |
+| Biblioteca da família Steam                | Não, com segurança                | Registro manual                        | Exigiria a credencial de sessão da conta                             |
+| Status, progresso, notas, avaliações, mods | Não vem da API                    | Registro manual                        | Nenhum método encontrado; conquistas podem sugerir o fim da campanha |
 
-**Conclusão:** a Steam entrega bem o estado atual (o que tenho, quanto joguei, o que conquistei), mas **não entrega o histórico de quando joguei**. Linha do tempo, sessões e retrospectivas só existem a partir do dia em que a coleta começar, completadas por conquistas com data e registros manuais.
+**Conclusão:** a Steam entrega bem o estado atual (o que tenho, quanto joguei, o que conquistei), mas **sua API não entrega o histórico de quando joguei**. Pela API, linha do tempo e sessões só existem a partir do dia em que a coleta começar. Os registros locais da Steam recuperam parte do passado ([GH-038](#desktop-e-arquitetura-híbrida-gh-038)).
 
 ### Regras de uso da API
 
@@ -144,7 +144,8 @@ Fonte: [termos da Steam Web API](https://steamcommunity.com/dev/apiterms) (Ofici
 **Fato central:** nenhum método documentado informa sessões ou tempo por dia. A API oferece o total e as duas últimas semanas. Outros projetos chegam ao mesmo ponto e [guardam fotografias diárias](https://github.com/manuelgrabowski/steam-playtime-to-sqlite) (Comunidade).
 
 - Existe um método de sessões recentes, mas pelo nome atende responsáveis consultando a conta de filhos. Não serve para nós.
-- O **Steam Replay** tem resumo anual, porém não encontramos API. Pode ajudar em um registro manual. Segundo a imprensa, não conta tempo offline.
+- O **Steam Replay** tem resumo anual e mensal por um método não documentado ([detalhes](#steam-replay)). Segundo a imprensa, não conta tempo offline.
+- **Fora da API**, o próprio computador guarda sessões passadas ([detalhes](#desktop-e-arquitetura-híbrida-gh-038)).
 
 | Forma de coleta                                        | O que revela                                          | Precisão                                                                                                                              |
 | ------------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -195,10 +196,146 @@ Exige uma chave real, preenchida pela própria pessoa em `.env.local`, e autoriz
 4. Jogos da família: a definição do cliente tem a opção `include_family_licenses`, mas relatos dizem que nenhum parâmetro os inclui.
 5. Quanto tempo a Steam leva para atualizar o total depois da partida e como trata o tempo offline.
 6. O domínio exigido no cadastro da chave antes de termos site e se contas limitadas podem criá-la.
+7. O que `GetUserYearInReview` devolve para um Replay público e para um privado.
 
 ### Decisões para tomarmos juntos
 
 Lista em [DECISIONS.md](DECISIONS.md#em-aberto).
+
+## Desktop e arquitetura híbrida (GH-038)
+
+Pesquisa de 31/12/2026. Examinamos os arquivos da Steam em **um** computador com Windows 10, somente leitura e sem abrir arquivos de credenciais. Aqui só há formatos e proporções, sem nomes de jogos, contas ou horas. Além das marcas da seção anterior, usamos **Local**: visto nesse computador. Outro computador pode ter registros mais curtos.
+
+### Conclusão
+
+- **Sessões passadas são recuperáveis em parte.** A API não as informa, mas a Steam guarda no computador um registro com início e fim. No computador examinado, ele cobre cerca de 23 meses.
+- **Não é preciso um programa para aproveitar isso.** O site pode ler esse arquivo quando a pessoa o enviar, processando no próprio navegador.
+- **Recomendação técnica:** manter a web como base e começar pela importação do arquivo. Um coletor em segundo plano vem depois, opcional, se a importação manual cansar.
+
+### O que cada arquivo da Steam oferece
+
+| Fonte local                               | O que contém                                                      | Situação                                                                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `logs/gameprocess_log.txt`                | Início e fim de cada processo de jogo, com data e hora            | Comprovado (Local). **Melhor fonte de sessões**                                                                                                   |
+| `logs/content_log.txt`                    | Mudança para "App Running" e volta                                | Comprovado (Local). Serve de conferência; cobriu um período menor                                                                                 |
+| `logs/streaming_log.txt`                  | Processos por jogo                                                | Comprovado (Local), cerca de 6 meses. Há relato de que [é apagado em atualizações](https://github.com/lol443345/SteamSessionTracker) (Comunidade) |
+| `logs/librarysharing_log.txt`             | Jogos abertos pela família, com data                              | Comprovado (Local)                                                                                                                                |
+| `userdata/<conta>/config/localconfig.vdf` | Tempo total e última vez jogado, inclusive de jogos desinstalados | Comprovado (Local). O arquivo tem outros dados pessoais: ler só o bloco de jogos                                                                  |
+| `steamapps/appmanifest_*.acf`             | Jogos instalados, pasta, última vez jogado e dono da licença      | Comprovado (Local)                                                                                                                                |
+| `steamapps/workshop/appworkshop_*.acf`    | Itens da Oficina instalados, tamanho e datas                      | Comprovado (Local)                                                                                                                                |
+| `appcache/stats/UserGameStats_*`          | Datas de conquistas, em formato binário                           | Comprovado em parte (Local): só alguns jogos trazem datas                                                                                         |
+| Registro do Windows, `RunningAppID`       | Jogo aberto agora                                                 | O valor existe (Local). A mudança ao abrir um jogo não foi observada                                                                              |
+
+Nenhum desses formatos é documentado pela Valve. Podem mudar sem aviso.
+
+### Sessões anteriores: quanto dá para confiar
+
+Reconstruímos as sessões pelo `gameprocess_log.txt` e comparamos com outras fontes (Local):
+
+- **Tempo total:** em 26 de 40 jogos, a soma das sessões ficou a até 5% do tempo oficial; juntos, a diferença foi menor que 1%. Na maioria dos demais, o registro mostra menos que o oficial, o que é esperado quando parte do tempo é anterior a ele ou de outro computador.
+- **Última vez jogado:** em 38 de 40 jogos, a data oficial coincide com o **fim** da última sessão, com margem de 5 minutos.
+- **Segunda fonte:** fora um programa auxiliar, quase todas as sessões do período comum aparecem também no `content_log.txt`, com diferença mediana de 0 segundo.
+
+**Cuidados**
+
+- **Cobertura incerta.** Outro projeto encontrou [semanas a poucos meses](https://github.com/daredoole/GameLedger/pull/49), porque a Steam corta o arquivo quando cresce (Comunidade). O que for cortado se perde.
+- **Programas auxiliares** aparecem como se fossem jogos. Um deles somou cem vezes o tempo oficial. É preciso descartar o que sempre roda junto com outro jogo ou destoa do tempo oficial.
+- **O registro não diz qual conta jogou.** Em computador compartilhado, as sessões se misturam.
+- O horário é o do computador, sem fuso. Sessões que cruzam a meia-noite precisam ser divididas por dia.
+- Se a Steam fecha no meio do jogo, o fim é aproximado.
+- Tempo com o jogo aberto não é tempo jogando de fato. O número oficial tem a mesma limitação.
+
+### Detecção de início e fim
+
+| Forma                                      | Vantagem                                                                                                                              | Limitação                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Acompanhar o `gameprocess_log.txt`         | Mesma lógica da importação; recupera o que perdeu se o programa estava fechado                                                        | Só Steam; formato pode mudar                         |
+| Vigiar o registro do Windows               | O Windows [avisa quando muda](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regnotifychangekeyvalue) (Oficial) | Só Steam; um jogo por vez; há relatos de falha       |
+| Comparar processos com as pastas dos jogos | Vale para jogos fora da Steam                                                                                                         | Exige manter uma lista; mais sensível em privacidade |
+
+Combinação sugerida: o registro da Steam como fonte principal e processos só para jogos de fora. **Hipótese:** não testamos detecção ao vivo, pois não havia jogo aberto.
+
+### Jogos instalados e mods
+
+- **Instalados:** comprovado, em todas as pastas de biblioteca.
+- **Mods da Oficina:** comprovado quais itens estão **instalados**, não quais foram usados em cada sessão. O arquivo traz só códigos; os nomes podem vir de `GetPublishedFileDetails`, listado [entre os métodos públicos](https://api.steampowered.com/ISteamWebAPIUtil/GetSupportedAPIList/v1/) sem chave (não testado).
+- **Mods de fora**, como Nexus ou cópia manual: sem solução geral. Registro manual.
+
+### Multiplayer entre amigos
+
+- **Não encontramos** nos registros examinados quem estava na partida.
+- A Steam conhece as pessoas com quem se jogou, mas a função [`GetCoplayFriend`](https://partner.steamgames.com/doc/api/ISteamFriends) pertence ao kit usado dentro dos jogos (Oficial). Não é uma opção para nós.
+- **Estimativa possível:** se os dois têm sessões do mesmo jogo ao mesmo tempo, o site sugere "vocês jogaram juntos?" e a pessoa confirma. Com horários reais dos dois lados, a sugestão fica boa, mas não é prova.
+
+### Steam Replay
+
+Corrige a pesquisa anterior, que não tinha encontrado uma API.
+
+- Existe `ISaleFeatureService/GetUserYearInReview`, não documentado. A [definição](https://github.com/SteamDatabase/Protobufs/blob/master/webui/service_salefeature.proto) prevê tempo e número de sessões por jogo, resumo **por mês**, sequência de dias e **primeira vez jogado** (Comunidade).
+- Um projeto que o usa relata dados desde 2022, leitura sem chave apenas de Replays **públicos** e tempo exato só dos dez jogos mais jogados ([steam-pokale](https://github.com/denssle/steam-pokale)) (Comunidade).
+- Não informa horários. Serve para preencher os anos anteriores ao registro local, por mês. Não testamos com uma conta; entra na GH-037.
+
+### Família Steam
+
+- **Comprovado (Local):** o computador registra quando um jogo da família é aberto, e o manifesto do jogo instalado indica o dono da licença.
+- Isso identifica jogos emprestados **já usados ou instalados ali**. A lista completa da família continua exigindo a credencial de sessão, que não recomendamos.
+
+### Projetos existentes
+
+| Projeto                                                                                | Como funciona                                                   | O que aproveitar                                                                                                       |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [Playnite](https://github.com/JosefNemec/Playnite) (MIT, C#)                           | Biblioteca de jogos madura e ativa                              | Pronto para uso, mas [só registra jogos abertos por ele](https://api.playnite.link/docs/manual/library/games/faq.html) |
+| [GameActivity](https://github.com/Lacro59/playnite-gameactivity-plugin) (MIT, C#)      | Extensão do Playnite com sessões e gráficos                     | Ideias de estatísticas                                                                                                 |
+| [SteamPlaytimeTracker](https://github.com/12Acorns/SteamPlaytimeTracker) (GPL-3.0, C#) | Mostra o histórico do `gameprocess_log.txt`; não coleta ao vivo | Confirma a fonte. A licença obriga a abrir sob GPL o que copiar seu código                                             |
+| [steam-log-visualizer](https://github.com/vauxe/steam-log-visualizer) (MIT)            | O navegador lê os registros enviados                            | **Prova que a importação pela web funciona**                                                                           |
+| [steam-playtime](https://github.com/gokender/steam-playtime) (sem licença informada)   | Agente local com SQLite que envia sessões a um servidor         | Mesmo desenho do coletor híbrido. Sem licença, não copiar código                                                       |
+
+### Aplicativo leve, armazenamento e sincronização
+
+Viável com técnicas comuns. É um desenho possível, não uma decisão:
+
+1. Programa na bandeja do Windows, iniciado com a sessão do usuário, sem exigir administrador.
+2. Guarda as sessões em um banco local SQLite, e o jogo nunca depende da internet.
+3. Envia ao Supabase quando houver conexão. Cada sessão tem um identificador fixo, para o reenvio não duplicar. A fila local também cobre os períodos em que o projeto gratuito estiver pausado.
+4. A pessoa entra com a própria conta. O programa leva só a chave publicável, que o Supabase considera [segura em aplicativos desktop](https://supabase.com/docs/guides/getting-started/api-keys) (Oficial) porque a RLS limita o acesso. A chave secreta nunca vai no programa.
+5. Envia apenas jogo, início, fim e origem. Linhas de comando, pastas e nomes de processos ficam no computador.
+
+**Avisos do Windows:** programa sem assinatura digital pode gerar alerta do SmartScreen, e [cada versão nova recomeça sem reputação](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) (Oficial). Para dois usuários, é um incômodo aceitável.
+
+### Coletor em Delphi
+
+**Viável.** Ler arquivos, registro e processos, ficar na bandeja, usar SQLite e chamar HTTP são tarefas comuns em Delphi, que gera um executável único e leve.
+
+| Critério          | Delphi                                                                                                                            | C# (.NET)                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Experiência atual | Um dos dois domina                                                                                                                | Nenhum informado               |
+| Custo             | Community Edition gratuita, com [limite de receita](https://www.embarcadero.com/products/delphi/starter/faq) de US$ 5.000 por ano | Gratuito                       |
+| Exemplos prontos  | Não encontramos                                                                                                                   | Playnite, SteamPlaytimeTracker |
+| CI no GitHub      | A verificar: depende de licença no servidor                                                                                       | Suportado pelos runners padrão |
+| Manutenção a dois | Só quem tem Delphi instalado compila                                                                                              | Qualquer um com o SDK gratuito |
+
+**Atenção à licença:** segundo fontes secundárias, o limite considera toda a receita do desenvolvedor com contratos, não só a deste projeto. Quem trabalha com Delphi precisa conferir os termos ou usar uma licença própria.
+
+### Comparação das arquiteturas
+
+| Critério             | Web (atual)                 | Web com importação do registro            | Híbrida: web e coletor                    | Só desktop                                  |
+| -------------------- | --------------------------- | ----------------------------------------- | ----------------------------------------- | ------------------------------------------- |
+| Simplicidade         | Alta                        | Alta                                      | Média: dois programas                     | Média: um programa, mas sem site            |
+| Custo                | Gratuito nos limites atuais | Igual                                     | Igual, mais licença se for o caso         | Gratuito; compartilhar exigiria um servidor |
+| Precisão das sessões | Por dia, ou aproximada      | Alta para jogos da Steam nesse computador | Alta e automática                         | Alta e automática                           |
+| Histórico passado    | Só Replay e conquistas      | Sim, até onde o registro alcança          | Sim, e não perde mais nada                | Sim                                         |
+| Esforço da pessoa    | Nenhum                      | Enviar um arquivo de tempos em tempos     | Instalar uma vez                          | Instalar uma vez                            |
+| Celular e outro PC   | Sim                         | Sim                                       | Sim                                       | Não                                         |
+| Experiência a dois   | Sim                         | Sim                                       | Sim                                       | Difícil                                     |
+| Manutenção           | Baixa                       | Baixa; o formato pode mudar               | Maior: versões, instalação e dois códigos | Média                                       |
+| Jogos fora da Steam  | Não                         | Não                                       | Possível                                  | Possível                                    |
+
+**Leitura técnica:** só desktop perde o uso no celular e o lado compartilhado do escopo. A híbrida é a mais completa e a mais trabalhosa. A web com importação entrega a maior parte do ganho sem mudar a arquitetura, e o leitor do registro define desde já o formato que um coletor usaria depois.
+
+### Limitações desta pesquisa
+
+- Um único computador. Falta conferir a cobertura no do segundo colaborador.
+- Não testados: detecção ao vivo, Replay com conta real, sessões offline e Steam Deck.
 
 ## Riot Games
 
