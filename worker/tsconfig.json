@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext"],
+    "types": [],
+    "incremental": false,
+    "noUncheckedIndexedAccess": true,
+    "plugins": []
+  },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

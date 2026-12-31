@@ -439,6 +439,35 @@ function checkPackages(program, args, powershell) {
   return checkWords(args.slice(index), powershell);
 }
 
+/** Cloudflare: o que roda só neste computador é livre; o que toca a conta pergunta. */
+function checkWrangler(args) {
+  const [sub = "", action = "", detail = ""] = args.filter((arg) => !arg.startsWith("-"));
+  const has = (...flags) => args.some((arg) => flags.includes(arg.split("=")[0]));
+  if (sub === "" || ["types", "whoami", "docs", "check"].includes(sub)) return allow;
+  if (sub === "dev" && !has("--remote")) return allow;
+  if (sub === "deploy" && has("--dry-run")) return allow;
+  if (["secret", "deployments", "versions"].includes(sub) && action === "list") return allow;
+  if (sub === "d1") {
+    if (["list", "info"].includes(action)) return allow;
+    const local = has("--local") && !has("--remote");
+    if (local && (action === "execute" || action === "migrations")) return allow;
+    if (action === "migrations" && ["list", "create"].includes(detail)) return allow;
+  }
+  return ask("Operações de infraestrutura e deploy exigem autorização.");
+}
+
+function checkDotnet(args) {
+  const sub = args[0] ?? "";
+  const words = args.filter((arg) => !arg.startsWith("-"));
+  // Forma antiga (dotnet add x package y) e nova (dotnet package add y).
+  const changesPackages =
+    (sub === "package" && !["search", "list"].includes(words[1] ?? "")) ||
+    (["add", "remove"].includes(sub) && words.includes("package"));
+  return changesPackages || ["tool", "workload", "nuget", "sdk"].includes(sub)
+    ? ask("Instalar ou alterar pacotes e ferramentas do .NET exige autorização.")
+    : allow;
+}
+
 function checkEnvFiles(program, args) {
   const isSecret = (arg) => {
     const base =
@@ -446,7 +475,7 @@ function checkEnvFiles(program, args) {
         .replace(/^[\d<>&]+/, "")
         .split(/[\\/:=]/)
         .pop() ?? "";
-    return /^\.env($|\*|\.(?!example$))/i.test(base);
+    return /^\.env($|\*|\.(?!example$))/i.test(base) || /^\.dev\.vars/i.test(base);
   };
   if (!args.some(isSecret)) return allow;
   if (["ls", "dir", "get-childitem", "test", "[", "[[", "test-path"].includes(program))
@@ -495,11 +524,13 @@ function checkWords(rawWords, powershell) {
     results.push(ask("Trocar a versão do Node exige autorização."));
   }
   if (
-    ["vercel", "vc", "supabase"].includes(program) &&
+    ["cloudflared", "cf", "workerd"].includes(program) &&
     !/^(--version|-v|--help|-h)$/.test(args[0] ?? "")
   ) {
     results.push(ask("Operações de infraestrutura e deploy exigem autorização."));
   }
+  if (program === "wrangler") results.push(checkWrangler(args));
+  if (program === "dotnet") results.push(checkDotnet(args));
   if (program === "claude") {
     const joined = args.join(" ");
     if (/dangerously-skip-permissions|bypassPermissions/.test(joined)) {
@@ -520,7 +551,7 @@ function checkText(text, powershell) {
   ];
   if (powershell && /::Delete\(/i.test(text))
     results.push(ask("Excluir arquivos exige autorização."));
-  if (!complete && /\b(git|gh|npx|vercel|supabase|rm|remove-item)\b/i.test(text)) {
+  if (!complete && /\b(git|gh|npx|wrangler|dotnet|rm|remove-item)\b/i.test(text)) {
     results.push(ask("Não foi possível interpretar o comando por completo: confirme."));
   }
   return strongest(results);

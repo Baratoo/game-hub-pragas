@@ -33,7 +33,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-016 | Investigar serviço local de sessões            | P3         | Concluída  | GH-014                 |
 | GH-037 | Confirmar a API da Steam com uma chave real    | P1         | Pendente   | GH-011, GH-012         |
 | GH-038 | Investigar arquitetura desktop ou híbrida      | P1         | Concluída  | GH-014, GH-016         |
-| GH-039 | Preparar o repositório para web, API e coletor | P0         | Pendente   | nenhuma                |
+| GH-039 | Preparar o repositório para web, API e coletor | P0         | Concluída  | nenhuma                |
 | GH-040 | Criar o banco D1 e a base da API               | P0         | Pendente   | GH-039                 |
 | GH-022 | Entrar com a Steam                             | P0         | Pendente   | GH-040                 |
 | GH-026 | Publicar na Cloudflare                         | P0         | Pendente   | GH-022                 |
@@ -252,12 +252,12 @@ Fluxo completo: jogar, registrar e ver no site, sem ação manual. Executar nest
 
 Pastas, build estático, CI do coletor e limpeza do que era de Vercel e Supabase.
 
-Prioridade: P0 · Status: Pendente · Depende de: nenhuma
+Prioridade: P0 · Status: Concluída · Depende de: nenhuma
 
-- [ ] Site gera arquivos estáticos e os testes atuais passam
-- [ ] CI compila e testa o coletor no Windows
-- [ ] Hook reconhece os comandos da Cloudflare e do .NET
-- [ ] vercel.json, pasta supabase e as duas skills do Supabase removidos
+- [x] Site gera arquivos estáticos e os testes atuais passam
+- [x] CI compila e testa o coletor no Windows
+- [x] Hook reconhece os comandos da Cloudflare e do .NET
+- [x] vercel.json, pasta supabase e as duas skills do Supabase removidos
 
 ### GH-040: Criar o banco D1 e a base da API
 

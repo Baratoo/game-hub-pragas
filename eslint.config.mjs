@@ -10,6 +10,10 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "next-env.d.ts",
+    "out/**",
+    ".wrangler/**",
+    "worker/worker-configuration.d.ts",
+    "collector/**",
     "playwright-report/**",
     "test-results/**",
     // Exemplos que acompanham as skills de terceiros.

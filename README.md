@@ -62,6 +62,10 @@ Abra <http://localhost:3000>. Para parar, pressione `Ctrl+C`.
 
 Nenhuma variável de ambiente é necessária por enquanto. Quando for, copie `.env.example` para `.env.local` e preencha. O `.env.local` nunca vai para o Git.
 
+O site busca os dados na API. Para vê-los no `pnpm dev`, deixe `pnpm dev:api` aberto em outro terminal. Para testar o site como será publicado: `pnpm build` e `pnpm preview`.
+
+Só para mexer no coletor, instale também o .NET 10: `winget install Microsoft.DotNet.SDK.10`.
+
 ### 5. Preparar o Claude Code
 
 1. Abra a pasta do projeto no VS Code, entre com a sua conta no Claude Code e confie na pasta quando ele perguntar.

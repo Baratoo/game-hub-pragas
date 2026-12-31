@@ -1,6 +1,6 @@
 ---
 name: research-integration
-description: Investiga a viabilidade de uma API ou serviço externo (Steam, Riot, Supabase, Vercel e outros) para o Game Hub Pragas antes de implementar. Use em tarefas de discovery ou quando surgir a dúvida "dá para obter esse dado?".
+description: Investiga a viabilidade de uma API ou serviço externo (Steam, Riot, Cloudflare e outros) para o Game Hub Pragas antes de implementar. Use em tarefas de discovery ou quando surgir a dúvida "dá para obter esse dado?".
 ---
 
 # Pesquisar integração

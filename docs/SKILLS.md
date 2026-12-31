@@ -32,14 +32,12 @@ Peça em linguagem natural ou digite `/nome-da-skill`. Skills e subagents consom
 
 Lidas antes da cópia em 31/12/2026. Já vêm com o repositório.
 
-| Pasta em `.claude/skills/`         | Origem                                                                                                 | Commit de origem                           | Licença    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ---------- |
-| `vercel-react-best-practices`      | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), `skills/react-best-practices` | `18e8440f8e9eebe072fe1617bf19af957e942a97` | MIT        |
-| `web-design-guidelines`            | mesmo repositório                                                                                      | `18e8440f8e9eebe072fe1617bf19af957e942a97` | MIT        |
-| `supabase`                         | [supabase/agent-skills](https://github.com/supabase/agent-skills)                                      | `c9be0e931b7930f7d02126d04774d904c381e7d7` | MIT        |
-| `supabase-postgres-best-practices` | mesmo repositório                                                                                      | `c9be0e931b7930f7d02126d04774d904c381e7d7` | MIT        |
-| `frontend-design`                  | [anthropics/skills](https://github.com/anthropics/skills)                                              | `719bc4d770751e89b8937629f83a2f87bcdef070` | Apache 2.0 |
-| `shadcn`                           | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                                        | `00d00f6a6c64c5854dcfa5be1351d9f00c57383c` | MIT        |
+| Pasta em `.claude/skills/`    | Origem                                                                                                 | Commit de origem                           | Licença    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ---------- |
+| `vercel-react-best-practices` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), `skills/react-best-practices` | `18e8440f8e9eebe072fe1617bf19af957e942a97` | MIT        |
+| `web-design-guidelines`       | mesmo repositório                                                                                      | `18e8440f8e9eebe072fe1617bf19af957e942a97` | MIT        |
+| `frontend-design`             | [anthropics/skills](https://github.com/anthropics/skills)                                              | `719bc4d770751e89b8937629f83a2f87bcdef070` | Apache 2.0 |
+| `shadcn`                      | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                                        | `00d00f6a6c64c5854dcfa5be1351d9f00c57383c` | MIT        |
 
 O repositório da Vercel declara a licença MIT no README, sem arquivo próprio.
 
@@ -47,9 +45,8 @@ O repositório da Vercel declara a licença MIT no README, sem arquivo próprio.
 
 - `shadcn`: removidas a autorização prévia para `npx shadcn@latest` e a execução automática ao carregar. Todos os comandos usam a versão do projeto (`pnpm exec shadcn`) e os que alteram arquivos pedem autorização. A consulta à documentação externa deixou de ser obrigatória em edições simples. Sem avaliações, imagens e configuração de outro agente.
 - `vercel-react-best-practices`: sem `REFERENCE.md`, que repete as regras, e sem arquivos de manutenção.
-- `supabase` e `supabase-postgres-best-practices`: sem changelog e arquivos de manutenção; licença incluída em cada pasta.
 
-**Cuidados:** a skill `supabase` sugere configurar MCP e enviar feedback por Issue; ambos exigem autorização. A `vercel-react-best-practices` cita bibliotecas que não usamos (SWR, `better-all`, `lru-cache`): são exemplos, não dependências aprovadas.
+**Cuidados:** a `vercel-react-best-practices` cita bibliotecas que não usamos (SWR, `better-all`, `lru-cache`): são exemplos, não dependências aprovadas.
 
 ### Atualizar uma skill copiada
 
@@ -82,11 +79,11 @@ Em [.claude/settings.json](../.claude/settings.json), compartilhado:
 - **Permissões:** liberam consultas, validações e o fluxo Git normal, perguntam nas operações controladas e bloqueiam as proibidas. O modo que ignora permissões está desligado.
 - **Hook** [guard-command.mjs](../.claude/hooks/guard-command.mjs): analisa cada comando do Bash e do PowerShell e cada ferramenta MCP. Reconhece variações como `git -C pasta push`, comandos encadeados e subcomandos. As regras ficam em [guard-rules.mjs](../.claude/hooks/guard-rules.mjs), com testes em `tests/unit/guard-command.test.ts`.
 
-| Decisão  | Exemplos                                                                                                                                                     |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Libera   | consultas, `pnpm test`, commit, push da branch, pull, merge, `git switch`, `git stash`, criar e integrar Pull Request                                        |
-| Pergunta | instalações, `npx`, `pnpm exec shadcn add`, exclusões, `rebase`, `restore`, `checkout`, `commit --amend`, `merge -X`, Vercel, Supabase, MCP que altera dados |
-| Bloqueia | force push, push direto na `main`, `gh pr merge --admin`, `reset --hard`, `clean -f`, leitura ou inclusão de `.env`, modos que ignoram permissões            |
+| Decisão  | Exemplos                                                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Libera   | consultas, `pnpm test`, commit, push da branch, pull, merge, `git switch`, `git stash`, criar e integrar Pull Request                                                                          |
+| Pergunta | instalações, `npx`, `pnpm exec shadcn add`, exclusões, `rebase`, `restore`, `checkout`, `commit --amend`, `merge -X`, `wrangler` na conta da Cloudflare, pacotes do .NET, MCP que altera dados |
+| Bloqueia | force push, push direto na `main`, `gh pr merge --admin`, `reset --hard`, `clean -f`, leitura ou inclusão de `.env` e `.dev.vars`, modos que ignoram permissões                                |
 
 Um "pergunta" ou "bloqueia" do hook vale mesmo quando a permissão libera o comando ([documentação](https://code.claude.com/docs/en/permissions)). Para trocar de branch, use `git switch`: `git checkout` também descarta arquivos, por isso ainda pergunta.
 
@@ -108,9 +105,8 @@ Referências: [hooks](https://code.claude.com/docs/en/hooks), [permissões](http
 
 Nenhum configurado pelo projeto.
 
-| Serviço  | Possível uso                     | Por enquanto              | Se adotarmos                                                            |
-| -------- | -------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| GitHub   | Consultar Issues e Pull Requests | GitHub CLI (`gh`) resolve | Só este repositório, com permissões mínimas                             |
-| Supabase | Consultar documentação e esquema | Ainda não há banco        | Primeiro só documentação (`?features=docs`); nunca produção com escrita |
+| Serviço | Possível uso                     | Por enquanto              | Se adotarmos                                |
+| ------- | -------------------------------- | ------------------------- | ------------------------------------------- |
+| GitHub  | Consultar Issues e Pull Requests | GitHub CLI (`gh`) resolve | Só este repositório, com permissões mínimas |
 
 Conexões pessoais da sua conta Claude podem aparecer nas sessões. O projeto não depende delas.

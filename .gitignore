@@ -36,8 +36,18 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
+# cloudflare
+/.wrangler/
+.dev.vars*
+worker-configuration.d.ts
+
+# coletor (.NET) e bancos locais
+/collector/**/bin/
+/collector/**/obj/
+/collector/publish/
+*.db
+*.db-*
+*.sqlite*
 
 # typescript
 *.tsbuildinfo

@@ -85,8 +85,12 @@ Fora da primeira etapa. Podem esperar.
 
 ## D-019: Site estático e API separada
 
-31/12/2026 · **Proposta, aguarda aprovação do plano.** Next.js gera páginas estáticas e o Worker cuida só da API, para caber nos 10 ms do plano gratuito. Alternativas: OpenNext ou vinext, que montam páginas no servidor, com risco de passar do limite. Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md#por-que-o-site-é-estático).
+31/12/2026 · Aceita com o plano da primeira etapa. Next.js gera páginas estáticas e o Worker cuida só da API, para caber nos 10 ms do plano gratuito. Alternativas: OpenNext ou vinext, que montam páginas no servidor, com risco de passar do limite. Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md#por-que-o-site-é-estático).
 
 ## D-020: Entrar com a Steam
 
-31/12/2026 · **Proposta, aguarda aprovação do plano.** O SteamID é a identidade no site, com lista de pessoas permitidas. Evita senhas, cuja proteção adequada não cabe em 10 ms, e comprova de uma vez que a conta é da pessoa. Se a Steam recusar conexões vindas da Cloudflare, a alternativa é entrar com o GitHub.
+31/12/2026 · Aceita com o plano da primeira etapa. O SteamID é a identidade no site, com lista de pessoas permitidas. Evita senhas, cuja proteção adequada não cabe em 10 ms, e comprova de uma vez que a conta é da pessoa. Se a Steam recusar conexões vindas da Cloudflare, a alternativa é entrar com o GitHub, mantendo a comprovação da conta Steam.
+
+## D-021: Só atribuir sessões com a conta comprovada
+
+31/12/2026 · Aceita, pedida pelo responsável do projeto. O registro de sessões da Steam não diz a conta. Uma sessão só é atribuída quando todos os sinais daquele uso da Steam, entre uma abertura e outra, apontam para uma única conta e há sinal antes do início do jogo. As demais ficam no computador, sem conta, e nunca são enviadas. Na medição, 523 de 527 sessões foram identificadas.
