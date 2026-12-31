@@ -1,7 +1,7 @@
 import { type GameStatus, listKnownIds, listPlayed, saveUserGame, STATUSES } from "./db/games";
 import type { User } from "./db/queries";
 import { HttpError, json, now, readJson, strictObject } from "./http";
-import { fetchDetails, type StoreGame, searchStore } from "./steam";
+import { fetchDetails, fetchShowcase, type StoreGame, searchStore } from "./steam";
 
 const RECENT = 12;
 const FAVORED = 8;
@@ -23,6 +23,18 @@ export async function updateGame(request: Request, env: Env, user: User, appId: 
     throw new HttpError(404, "not_found");
   }
   return new Response(null, { status: 204 });
+}
+
+/** Detalhes públicos de um jogo na loja, para a capa que se expande. */
+export async function getShowcase(env: Env, appId: number) {
+  const details = await fetchShowcase(env.STEAM_STORE_URL, env.STEAM_TAGS_URL, appId).catch(
+    (error: unknown) => {
+      console.warn("Loja da Steam indisponível", error instanceof Error ? error.message : "");
+      throw new HttpError(502, "steam_unavailable");
+    },
+  );
+  if (!details) throw new HttpError(404, "not_found");
+  return json(details);
 }
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import { PlayIcon, StarIcon } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { GameLink, gameTitle } from "@/components/game-link";
@@ -69,10 +69,13 @@ export function GameChoices({ game, className }: { game: LocalGame; className?: 
 export function GameCard({
   game,
   canChoose = true,
+  link = <GameLink game={game} />,
   className,
 }: {
   game: LocalGame;
   canChoose?: boolean;
+  /** Troca o link comum do nome, por exemplo por um que expande a capa. */
+  link?: ReactNode;
   className?: string;
 }) {
   const title = gameTitle(game);
@@ -85,7 +88,7 @@ export function GameCard({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 text-sm">
             <h3 className="truncate text-base font-semibold" title={title}>
-              <GameLink game={game} />
+              {link}
             </h3>
             <p className="text-muted-foreground">
               {seconds > 0 ? `${formatHours(seconds)} jogadas` : "Sem tempo registrado"}

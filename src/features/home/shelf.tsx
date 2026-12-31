@@ -4,10 +4,12 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Children, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
+import { buttonVariants } from "@/components/ui/button";
 import { storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import type { StoreGame } from "./discover";
+import { Showcase } from "./showcase";
 
 /** Largura que faz caber um número inteiro de capas. No celular, a próxima aparece um pouco. */
 export const SHELF_ITEM = "w-(--shelf-item) shrink-0 snap-start";
@@ -127,25 +129,41 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
 export function StoreCard({ game }: { game: StoreGame }) {
   return (
     <li className={cn(SHELF_ITEM, "group/game")}>
-      <a
-        data-game-link
+      <Showcase
+        game={game}
         href={storeUrl(game.appId)}
-        target="_blank"
-        rel="noreferrer"
-        className="group flex flex-col gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
-      >
-        <GameCover src={game.imageUrl} className="w-full" />
-        <span className="flex flex-col text-sm">
-          <span
-            className="truncate text-base font-semibold group-hover:underline"
-            title={game.name}
+        external
+        action={
+          <a
+            href={storeUrl(game.appId)}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants()}
           >
-            {game.name}
+            Ver na Steam
+          </a>
+        }
+      >
+        <a
+          data-game-link
+          href={storeUrl(game.appId)}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex flex-col gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <GameCover src={game.imageUrl} className="w-full" />
+          <span className="flex flex-col text-sm">
+            <span
+              className="truncate text-base font-semibold group-hover:underline"
+              title={game.name}
+            >
+              {game.name}
+            </span>
+            <span className="text-muted-foreground">{game.positive}% de avaliações positivas</span>
+            <span className="sr-only">Abre a loja da Steam em outra aba</span>
           </span>
-          <span className="text-muted-foreground">{game.positive}% de avaliações positivas</span>
-          <span className="sr-only">Abre a loja da Steam em outra aba</span>
-        </span>
-      </a>
+        </a>
+      </Showcase>
     </li>
   );
 }

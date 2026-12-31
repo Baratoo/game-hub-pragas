@@ -16,6 +16,7 @@ export function GameCover({
 }) {
   return (
     <div
+      data-slot="game-cover"
       className={cn(
         "flex aspect-460/215 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted",
         "outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-150 pointer-fine:group-has-[[data-game-link]:hover]/game:outline-foreground/70",

@@ -104,6 +104,9 @@ type StoreItem = {
   assets?: Assets;
   content_descriptorids?: unknown;
   reviews?: { summary_filtered?: { percent_positive?: unknown; review_count?: unknown } };
+  basic_info?: { short_description?: unknown; developers?: { name?: unknown }[] };
+  release?: { steam_release_date?: unknown };
+  trailers?: { highlights?: { microtrailer?: { filename?: unknown; type?: unknown }[] }[] };
 };
 
 const byIds = (appIds: number[]) => ({ ids: appIds.map((appid) => ({ appid })) });
@@ -165,6 +168,65 @@ export async function fetchDetails(storeUrl: string, appIds: number[]) {
     });
   }
   return details;
+}
+
+const TRAILERS = "https://video.akamai.steamstatic.com/store_trailers/";
+const TRAILER_FILE = /^[\w/-]+\.(webm|mp4)$/;
+const DAY = 24 * 60 * 60 * 1000;
+let tagNames: { names: Map<number, string>; expiresAt: number } | null = null;
+
+/** Nomes dos gêneros em português. São públicos e mudam pouco: ficam na memória por um dia. */
+async function fetchTagNames(tagsUrl: string): Promise<Map<number, string>> {
+  if (tagNames && tagNames.expiresAt > Date.now()) return tagNames.names;
+  try {
+    const url = new URL(tagsUrl);
+    url.searchParams.set("language", CONTEXT.language);
+    const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+    const body: { response?: { tags?: { tagid: number; name: string }[] } } = await response.json();
+    const names = new Map((body.response?.tags ?? []).map(({ tagid, name }) => [tagid, name]));
+    if (names.size > 0) tagNames = { names, expiresAt: Date.now() + DAY };
+    return names;
+  } catch {
+    return new Map(); // Sem os nomes, o resto dos detalhes ainda vale.
+  }
+}
+
+const text = (value: unknown, max: number) =>
+  typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
+
+/** Sinopse, gêneros, avaliação e trailer curto de um jogo. null se ele não está na loja. */
+export async function fetchShowcase(storeUrl: string, tagsUrl: string, appId: number) {
+  const [items, names] = await Promise.all([
+    askStore(storeUrl, {
+      ...byIds([appId]),
+      data_request: {
+        include_basic_info: true,
+        include_release: true,
+        include_reviews: true,
+        include_tag_count: 5,
+        include_trailers: true,
+      },
+    }),
+    fetchTagNames(tagsUrl),
+  ]);
+  const item = items.find(({ appid, name }) => appid === appId && typeof name === "string");
+  if (!item) return null;
+  const { basic_info: info, content_descriptorids: warnings, tagids } = item;
+  const { percent_positive: positive, review_count: count } = item.reviews?.summary_filtered ?? {};
+  const releasedAt = item.release?.steam_release_date;
+  const explicit = Array.isArray(warnings) && warnings.some((id) => ADULT.includes(id));
+  const files = explicit ? [] : (item.trailers?.highlights?.[0]?.microtrailer ?? []);
+  return {
+    about: text(info?.short_description, 1000),
+    tags: Array.isArray(tagids) ? tagids.slice(0, 5).flatMap((id) => names.get(id) ?? []) : [],
+    developer: text(info?.developers?.[0]?.name, 100),
+    releasedAt: typeof releasedAt === "number" ? releasedAt : null,
+    reviews: typeof positive === "number" && typeof count === "number" ? { positive, count } : null,
+    trailer: files.flatMap(({ filename }) => {
+      const kind = typeof filename === "string" ? TRAILER_FILE.exec(filename)?.[1] : undefined;
+      return kind ? [{ type: `video/${kind}`, url: `${TRAILERS}${filename}` }] : [];
+    }),
+  };
 }
 
 export type StoreGame = { appId: number; name: string; imageUrl: string; positive: number };

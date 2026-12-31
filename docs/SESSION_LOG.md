@@ -217,3 +217,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** 225 testes, 40 testes e2e e medição dos efeitos no navegador, com dados simulados.
 - **Publicado** no mesmo dia, com autorização: páginas e `/api/health` responderam 200, com o mesmo estilo do build.
 - **Não comprovado:** a sensação em um celular de verdade e as telas com login no site publicado.
+
+## 31/12/2026: Vitrine na visão geral
+
+- **Feito:** GH-062. A capa se expande com o mouse e mostra trailer, gêneros, sinopse, estúdio, ano e avaliação; o destaque ganhou gêneros e sinopse.
+- **Validações:** testes unitários, da API e e2e; jogos reais em banco descartável, com o trailer começando em até 1,4 s e a peça sempre dentro da tela.
+- **Decisão:** D-028.
+- **Não comprovado:** uso com conta real e tempo de processamento de `/api/store` na Cloudflare.
+- **Próximo passo:** publicar, com autorização.
