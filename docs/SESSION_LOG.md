@@ -232,3 +232,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** páginas e `/api/health` com 200; `/api/store` recusa quem não entrou; arquivos no ar iguais aos do build.
 - **Não comprovado:** vitrine com conta real no site publicado e tempo de processamento de `/api/store` na Cloudflare.
 - **Próximo passo:** um dos responsáveis conferir a página inicial, já com a conta dele.
+
+## 31/12/2026: Site em monitores grandes
+
+- **Feito:** GH-063. A largura das páginas acompanha a tela acima do Full HD, com 6, 8 ou 10 capas por linha e o texto do destaque ao lado do banner.
+- **Validações:** testes unitários e e2e, com um teste novo em 1920, 2560, 3440 e 3840 px; jogos reais em banco descartável.
+- **Limite conhecido:** no Histórico, a capa do jogo mais jogado passa do tamanho original da imagem e pode perder nitidez em telas muito largas.
+- **Próximo passo:** publicar, com autorização.
