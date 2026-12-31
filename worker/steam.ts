@@ -94,7 +94,12 @@ const CONTEXT = { language: "brazilian", country_code: "BR" };
 /** Avisos da loja para conteúdo sexual explícito (3 e 4): fora das sugestões. */
 const ADULT = [3, 4];
 
-type Assets = { asset_url_format?: unknown; header?: unknown; library_hero?: unknown };
+type Assets = {
+  asset_url_format?: unknown;
+  header?: unknown;
+  library_hero?: unknown;
+  library_capsule?: unknown;
+};
 type StoreItem = {
   appid?: unknown;
   name?: unknown;
@@ -103,7 +108,21 @@ type StoreItem = {
   tagids?: unknown;
   assets?: Assets;
   content_descriptorids?: unknown;
-  reviews?: { summary_filtered?: { percent_positive?: unknown; review_count?: unknown } };
+  reviews?: {
+    summary_filtered?: {
+      percent_positive?: unknown;
+      review_count?: unknown;
+      review_score_label?: unknown;
+    };
+  };
+  categories?: {
+    supported_player_categoryids?: unknown;
+    feature_categoryids?: unknown;
+    controller_categoryids?: unknown;
+  };
+  basic_info?: { short_description?: unknown; publishers?: unknown; developers?: unknown };
+  release?: { steam_release_date?: unknown };
+  screenshots?: { all_ages_screenshots?: unknown };
 };
 
 const byIds = (appIds: number[]) => ({ ids: appIds.map((appid) => ({ appid })) });
@@ -121,26 +140,129 @@ async function askStore(storeUrl: string, input: object): Promise<StoreItem[]> {
   return items;
 }
 
-function imageOf(assets: Assets | undefined, kind: "header" | "library_hero"): string | null {
+function imageOf(
+  assets: Assets | undefined,
+  kind: "header" | "library_hero" | "library_capsule",
+): string | null {
   const format = assets?.asset_url_format;
   const file = assets?.[kind];
   if (typeof format !== "string" || typeof file !== "string") return null;
   return URL.parse(IMAGES + format.replace("${FILENAME}", () => file))?.toString() ?? null;
 }
 
-/** Nomes e capas de vários jogos de uma vez. Jogo sem página na loja não vem na resposta. */
+const numbers = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item): item is number => Number.isInteger(item)) : [];
+/** Categoria "Conquistas Steam" da loja. */
+const ACHIEVEMENTS = 22;
+
+export type CatalogGame = {
+  name: string;
+  imageUrl: string | null;
+  capsuleUrl: string | null;
+  kind: number | null;
+  tags: number[];
+  hasAchievements: boolean;
+};
+
+const catalogOf = ({ name, assets, type, tagids, categories }: StoreItem): CatalogGame => ({
+  name: String(name).slice(0, 200),
+  imageUrl: imageOf(assets, "header"),
+  capsuleUrl: imageOf(assets, "library_capsule"),
+  kind: Number.isInteger(type) ? (type as number) : null,
+  tags: numbers(tagids).slice(0, 20),
+  hasAchievements: numbers(categories?.feature_categoryids).includes(ACHIEVEMENTS),
+});
+
+const isListed = (item: StoreItem): item is StoreItem & { appid: number; name: string } =>
+  Number.isInteger(item.appid) &&
+  (item.appid as number) > 0 &&
+  typeof item.name === "string" &&
+  item.name.length > 0;
+
+/** Nomes, capas e marcadores de vários jogos de uma vez. Quem não tem página na loja não vem. */
 export async function fetchGames(storeUrl: string, appIds: number[]) {
   const items = await askStore(storeUrl, {
     ...byIds(appIds),
-    data_request: { include_assets: true },
+    data_request: { include_assets: true, include_tag_count: 20 },
   });
-  const games = new Map<number, { name: string; imageUrl: string }>();
-  for (const { appid, name, assets } of items) {
-    const imageUrl = imageOf(assets, "header");
-    if (typeof appid !== "number" || typeof name !== "string" || !imageUrl) continue;
-    games.set(appid, { name: name.slice(0, 200), imageUrl });
-  }
-  return games;
+  return new Map(items.filter(isListed).map((item) => [item.appid, catalogOf(item)]));
+}
+
+const namesOf = (value: unknown) =>
+  (Array.isArray(value) ? (value as { name?: unknown }[]) : [])
+    .flatMap(({ name }) => (typeof name === "string" && name ? [name.slice(0, 120)] : []))
+    .slice(0, 6);
+
+/** Tudo o que a página do jogo mostra da loja. null quando ele não tem página lá. */
+export async function fetchStorePage(storeUrl: string, appId: number) {
+  const [item] = (
+    await askStore(storeUrl, {
+      ...byIds([appId]),
+      data_request: {
+        include_assets: true,
+        include_tag_count: 20,
+        include_basic_info: true,
+        include_release: true,
+        include_reviews: true,
+        include_screenshots: true,
+      },
+    })
+  ).filter(isListed);
+  if (!item) return null;
+  const { basic_info: info, release, reviews, screenshots, categories } = item;
+  const summary = reviews?.summary_filtered;
+  const {
+    percent_positive: positive,
+    review_count: total,
+    review_score_label: label,
+  } = summary ?? {};
+  const shots = screenshots?.all_ages_screenshots;
+  return {
+    game: catalogOf(item),
+    modeIds: numbers(categories?.supported_player_categoryids),
+    featureIds: [
+      ...numbers(categories?.controller_categoryids),
+      ...numbers(categories?.feature_categoryids),
+    ],
+    about: {
+      bannerUrl: imageOf(item.assets, "library_hero"),
+      description:
+        typeof info?.short_description === "string" && info.short_description
+          ? info.short_description.slice(0, 1000)
+          : null,
+      developers: namesOf(info?.developers),
+      publishers: namesOf(info?.publishers),
+      releasedAt:
+        typeof release?.steam_release_date === "number" ? release.steam_release_date : null,
+      reviews:
+        typeof positive === "number" && typeof total === "number" && total > 0
+          ? { positive, total, label: typeof label === "string" ? label.slice(0, 60) : null }
+          : null,
+      screenshots: (Array.isArray(shots) ? (shots as { filename?: unknown }[]) : [])
+        .flatMap(({ filename }) =>
+          typeof filename === "string" ? (URL.parse(IMAGES + filename)?.toString() ?? []) : [],
+        )
+        .slice(0, 12),
+    },
+  };
+}
+
+/** Números das DLCs. A loja só informa um jogo por vez e limita as consultas: use sob demanda. */
+export async function fetchDlcIds(appUrl: string, appId: number): Promise<number[]> {
+  const url = new URL(appUrl);
+  // Pedir só "dlc" devolve sucesso sem a lista: pareceria um jogo sem DLC. Em "basic" ela vem.
+  url.search = new URLSearchParams({
+    appids: String(appId),
+    filters: "basic",
+    cc: "br",
+  }).toString();
+  const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+  if (!response.ok) throw new Error(`loja respondeu ${response.status}`);
+  const body: Record<string, { success?: unknown; data?: { dlc?: unknown } }> | null =
+    await response.json();
+  const entry = body?.[appId];
+  if (entry?.success !== true) throw new Error("loja respondeu sem o jogo");
+  return numbers(entry.data?.dlc);
 }
 
 /** Banner, os dois gêneros principais e se é mesmo um jogo. */

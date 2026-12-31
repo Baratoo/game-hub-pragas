@@ -1,13 +1,28 @@
 export const STATUSES = ["want", "playing", "finished", "paused", "dropped"] as const;
 export type GameStatus = (typeof STATUSES)[number];
 
-/** Todo jogo que já apareceu para a pessoa, em qualquer origem. ?1 é a pessoa. */
+/**
+ * Todo jogo que já apareceu para a pessoa, em qualquer origem. ?1 é a pessoa. Jogo da conta Steam
+ * sempre tem linha em game_totals. O D1 aceita no máximo cinco partes em um UNION: já são cinco.
+ */
 export const KNOWN_GAMES = `
-  SELECT app_id FROM game_totals WHERE user_id = ?1 AND source = 'steam_local'
+  SELECT app_id FROM game_totals WHERE user_id = ?1
   UNION SELECT app_id FROM family_games WHERE user_id = ?1
   UNION SELECT app_id FROM play_sessions WHERE user_id = ?1
   UNION SELECT i.app_id FROM installed_games i JOIN devices d ON d.id = i.device_id WHERE d.user_id = ?1
   UNION SELECT w.app_id FROM workshop_items w JOIN devices d ON d.id = w.device_id WHERE d.user_id = ?1`;
+
+/** Também aceita jogo que só aparece em instalações antigas: ele tem página, mas não estado. */
+export async function isKnownGame(db: D1Database, userId: number, appId: number) {
+  const row = await db
+    .prepare(
+      `SELECT 1 AS found WHERE ?2 IN (${KNOWN_GAMES})
+       OR EXISTS (SELECT 1 FROM install_events WHERE user_id = ?1 AND app_id = ?2)`,
+    )
+    .bind(userId, appId)
+    .first();
+  return row !== null;
+}
 
 /** Só aceita jogo que já é da pessoa. Devolve false para os outros. */
 export async function saveUserGame(

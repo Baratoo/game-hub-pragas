@@ -73,7 +73,7 @@ it("separa cada origem, sem somar, e isola cada pessoa", async () => {
     collector: null,
     family: { firstUsedAt: AT - 90, lastUsedAt: AT },
   });
-  expect(await bia.read()).toEqual({ games: [], events: [] });
+  expect(await bia.read()).toMatchObject({ games: [], events: [] });
 });
 
 it("retira o que foi desinstalado, só neste computador", async () => {
@@ -111,7 +111,8 @@ it("um computador desatualizado não reduz o tempo nem mexe na origem da API", a
   const { DB } = (await api.worker.getEnv()) as { DB: D1Like };
   await ana.send("totals", [{ appId: 40, minutes: 100, lastPlayedAt: AT }]);
   await DB.prepare(
-    `INSERT INTO game_totals SELECT user_id, app_id, 'steam_api', 999, NULL, observed_at
+    `INSERT INTO game_totals
+       (user_id, app_id, source, minutes, last_played_at, observed_at) SELECT user_id, app_id, 'steam_api', 999, NULL, observed_at
      FROM game_totals WHERE app_id = 40`,
   ).run();
   await ana.send("totals", [{ appId: 40, minutes: 50, lastPlayedAt: AT - 5 }]);

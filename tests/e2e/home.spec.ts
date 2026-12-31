@@ -17,6 +17,12 @@ const game = (appId: number) => ({
   appId,
   name: `Jogo fictício ${appId}`,
   imageUrl: null,
+  capsuleUrl: null,
+  owned: null,
+  program: false,
+  tags: [],
+  achievements: null,
+  steamApi: null,
   steamLocal: { minutes: 90, lastPlayedAt: start - appId, observedAt: start },
   collector: null,
   family: null,
@@ -25,6 +31,14 @@ const game = (appId: number) => ({
   favorite: false,
   status: null,
 });
+const sync = {
+  configured: false,
+  attemptedAt: null,
+  syncedAt: null,
+  library: null,
+  achievements: null,
+  pendingAchievements: 0,
+};
 const store = (appId: number, name: string) => ({
   appId,
   name,
@@ -42,7 +56,7 @@ async function signedIn(page: Page) {
     }),
   );
   await page.route("**/api/local", (route) =>
-    route.fulfill({ json: { games: [game(10), game(11), game(12)], events: [] } }),
+    route.fulfill({ json: { games: [game(10), game(11), game(12)], events: [], sync } }),
   );
   await page.route("**/api/discover", (route) =>
     route.fulfill({

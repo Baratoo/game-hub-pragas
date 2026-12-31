@@ -236,41 +236,7 @@ export async function summarize(db: D1Database, userId: number) {
     .first<{ sessions: number; games: number; seconds: number }>();
 }
 
-// ---- Jogos e limpeza (sem dados pessoais)
-
-export async function gamesToCheck(db: D1Database, retryBefore: number, limit: number) {
-  const { results } = await db
-    .prepare(
-      `SELECT app_id AS appId FROM games
-       WHERE image_url IS NULL AND (checked_at IS NULL OR checked_at < ?)
-       ORDER BY checked_at IS NOT NULL, app_id DESC LIMIT ?`,
-    )
-    .bind(retryBefore, limit)
-    .all<{ appId: number }>();
-  return results.map((row) => row.appId);
-}
-
-/** Guarda o que a loja respondeu. Jogo sem resposta só fica marcado como consultado. */
-export async function saveGames(
-  db: D1Database,
-  appIds: number[],
-  found: Map<number, { name: string; imageUrl: string }>,
-  now: number,
-) {
-  const rows = appIds.map((id) => [
-    id,
-    found.get(id)?.name ?? null,
-    found.get(id)?.imageUrl ?? null,
-  ]);
-  await db
-    .prepare(
-      `UPDATE games SET name = COALESCE(j.value ->> 1, name), image_url = j.value ->> 2,
-              checked_at = ?1
-       FROM json_each(?2) j WHERE app_id = j.value ->> 0`,
-    )
-    .bind(now, JSON.stringify(rows))
-    .run();
-}
+// ---- Limpeza (sem dados pessoais)
 
 export async function deleteExpired(db: D1Database, now: number) {
   await db.batch(

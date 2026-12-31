@@ -19,6 +19,7 @@ export function useCatalog() {
   return {
     games,
     events: data?.events ?? [],
+    sync: data?.sync ?? null,
     sessions: items,
     signedOut: library.status === "out",
     failed: status === "error" || library.status === "error",
