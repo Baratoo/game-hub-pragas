@@ -21,6 +21,7 @@ export function GameLink({
     <Link
       href={gamePath(game.appId)}
       prefetch={false}
+      data-game-link
       className={cn(
         "outline-none after:absolute after:inset-0 after:rounded-sm hover:underline hover:underline-offset-4 focus-visible:after:ring-3 focus-visible:after:ring-ring",
         className,

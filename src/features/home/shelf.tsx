@@ -71,8 +71,10 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
         aria-label={`${direction === 1 ? "Avançar" : "Voltar"}: ${label}`}
         onClick={go}
         className={cn(
-          "flex size-10 items-center justify-center rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring",
-          ended ? "cursor-default text-muted-foreground/40" : "hover:bg-secondary",
+          "flex size-10 items-center justify-center rounded-sm transition-[background-color,scale] duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring",
+          ended
+            ? "cursor-default text-muted-foreground/40"
+            : "hover:bg-secondary motion-safe:active:scale-[0.97]",
           // No computador, as setas ficam nas margens da página, na altura das capas.
           "lg:absolute lg:top-0 lg:h-[calc(var(--shelf-item)*215/460)] lg:w-9",
           direction === 1 ? "lg:-right-10" : "lg:-left-10",
@@ -124,8 +126,9 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
 /** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
 export function StoreCard({ game }: { game: StoreGame }) {
   return (
-    <li className={SHELF_ITEM}>
+    <li className={cn(SHELF_ITEM, "group/game")}>
       <a
+        data-game-link
         href={storeUrl(game.appId)}
         target="_blank"
         rel="noreferrer"

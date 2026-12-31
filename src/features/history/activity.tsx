@@ -56,7 +56,10 @@ export function Activity({ sessions }: { sessions: PlaySession[] }) {
       <Section id="recentes" title="Jogados recentemente">
         <ul className="grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-3 2xl:grid-cols-6">
           {recentGames(sessions, RECENT_GAMES).map((session) => (
-            <li key={session.appId} className="relative flex min-w-0 flex-col gap-2 text-sm">
+            <li
+              key={session.appId}
+              className="group/game relative flex min-w-0 flex-col gap-2 text-sm"
+            >
               <GameCover src={session.imageUrl} className="w-full" />
               <div>
                 <h3 className="truncate font-semibold" title={session.name ?? undefined}>

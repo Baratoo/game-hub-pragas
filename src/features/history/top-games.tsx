@@ -14,7 +14,7 @@ export function TopGames({ games }: { games: TopGame[] }) {
         <li
           key={game.appId}
           className={cn(
-            "relative flex min-w-0 flex-col gap-2",
+            "group/game relative flex min-w-0 flex-col gap-2",
             index === 0 && "col-span-2 row-span-2 gap-3",
             // Cada largura mostra só o que fecha a grade, sem capa sobrando na última linha.
             index === 6 && "md:max-xl:hidden",

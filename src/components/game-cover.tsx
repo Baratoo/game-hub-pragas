@@ -3,7 +3,8 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-/** Capa horizontal da Steam (460x215). Fica ao lado do nome do jogo, por isso é decorativa. */
+/** Capa horizontal da Steam (460x215). Fica ao lado do nome do jogo, por isso é decorativa.
+ * Dentro de "group/game", ganha um contorno quando o mouse está sobre o link do jogo. */
 export function GameCover({
   src,
   priority = false,
@@ -17,6 +18,7 @@ export function GameCover({
     <div
       className={cn(
         "flex aspect-460/215 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-muted",
+        "outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-150 pointer-fine:group-has-[[data-game-link]:hover]/game:outline-foreground/70",
         className,
       )}
     >

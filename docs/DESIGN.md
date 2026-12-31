@@ -58,6 +58,7 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Jogos: todos os meus jogos e o estado de cada um. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
 - **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
-- **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação.
+- **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
+- **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta, para não ser cortada.
 - Confira em 390, 820, 1440 e 1920 px de largura, só com o teclado, e com nomes de jogo compridos.
 - Contraste mínimo: 4,5 em textos e 3 em barras e contornos.

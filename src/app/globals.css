@@ -42,6 +42,11 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Curva única de movimento: responde rápido e assenta devagar. A padrão do CSS é fraca demais. */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 /*
  * Identidade do Pragas Club (docs/DESIGN.md). O site só tem tema escuro.
  * Preto do emblema, grafite do pelo, branco do contorno e o roxo do lenço como único destaque.
