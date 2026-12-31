@@ -188,3 +188,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** páginas respondem, a API recusa quem não entrou, `/coleta` leva a `/jogos`, a entrada abre em desktop e celular, e os dados existentes foram preservados.
 - **Não comprovado:** navegação com conta real, recomendações e botão Jogar no site publicado.
 - **Próximo passo:** os dois colaboradores usarem as telas e apontarem ajustes.
+
+## 31/12/2026: Mudança para a conta da Cloudflare do projeto
+
+- **Feito:** GH-059. Site antigo pausado, banco copiado e site publicado na conta nova. O endereço antigo virou atalho, sem banco. Coletor 0.2.2 lançado.
+- **Decisões:** D-026.
+- **Validações:** conteúdo de todas as tabelas idêntico nos dois bancos, nenhuma migration pendente, páginas respondendo, API recusando quem não entrou. No primeiro computador, a 0.2.2 foi instalada por cima e enviou dados sem conectar de novo nem duplicar.
+- **Não comprovado:** entrada com uma conta real da Steam no endereço novo, 0.2.2 no segundo computador e deploy feito pelo segundo responsável.
+- **Próximo passo:** instalar a 0.2.2 no segundo computador e convidar o segundo responsável para a conta. Só depois, com autorização, excluir o Worker e o banco antigos.
