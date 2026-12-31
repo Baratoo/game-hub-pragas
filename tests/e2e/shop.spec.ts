@@ -188,44 +188,89 @@ test("sem a Steam, explica o que fazer", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
 });
 
-test("a capa se expande com trailer, sinopse e preço em todas as seções", async ({
-  page,
-  isMobile,
-}) => {
-  const { previews } = await open(page);
-  await expect(shelf(page, "Recomendados para você")).toHaveCount(12);
-  // Nenhuma prévia é carregada antes de a pessoa pedir.
-  expect(previews).toEqual([]);
-  test.skip(isMobile, "No toque, a capa é só um link.");
+const SECTIONS = [
+  "Recomendados para você",
+  "Ofertas que combinam com você",
+  "Em alta na Steam",
+  "Descobertas",
+  "Mais vendidos",
+];
+const cards = (page: Page, name: string) =>
+  page.getByRole("list", { name, exact: true }).locator(":scope > li");
+const opened = (page: Page) => page.locator('[data-slot="shop-preview"]:not([inert])');
 
-  const showcase = page.locator('[data-slot="showcase"]');
-  for (const name of [
-    "Recomendados para você",
-    "Ofertas que combinam com você",
-    "Em alta na Steam",
-    "Descobertas",
-    "Mais vendidos",
-  ]) {
-    const link = page.getByRole("region", { name, exact: true }).locator("[data-game-link]").last();
-    await link.scrollIntoViewIfNeeded();
-    await link.hover();
-    await expect(showcase).toContainText("Sinopse do jogo");
-    await expect(showcase).toContainText(/R\$\s/);
-    await expect(showcase.getByRole("link", { name: "Ver na Steam" })).toBeVisible();
-    // Um vídeo por vez, sem som.
-    await expect(page.locator("video")).toHaveCount(1);
-    await expect(page.locator("video")).toHaveJSProperty("muted", true);
-    await page.mouse.move(0, 0);
-    await expect(showcase).toHaveCount(0);
+/** Capas inteiras à vista, a maior sobreposição entre vizinhas e as alturas da fileira e da página. */
+const layout = (page: Page, name: string) =>
+  page.getByRole("list", { name, exact: true }).evaluate((list) => {
+    const area = list.getBoundingClientRect();
+    const boxes = Array.from(list.children, (card) => card.getBoundingClientRect());
+    return {
+      visible: boxes.flatMap(({ left, right }, index) =>
+        left >= area.left - 1 && right <= area.right + 1 ? [index] : [],
+      ),
+      overlap: Math.max(...boxes.slice(1).map(({ left }, index) => boxes[index]!.right - left)),
+      height: area.height,
+      page: document.documentElement.scrollHeight,
+    };
+  });
+
+for (const name of SECTIONS) {
+  test(`${name}: a capa cresce sem cobrir as vizinhas nem mover a página`, async ({
+    page,
+    isMobile,
+  }) => {
+    const { previews } = await open(page);
+    await expect(cards(page, SECTIONS[0]!)).toHaveCount(12);
+    // Nenhuma prévia é carregada antes de a pessoa pedir.
+    expect(previews).toEqual([]);
+    test.skip(isMobile, "No toque, a capa é só um link.");
+
+    await cards(page, name).first().scrollIntoViewIfNeeded();
+    const rest = await layout(page, name);
+    expect(rest.visible.length).toBeGreaterThan(2);
+    // Começo, meio e fim: as bordas são onde a prévia poderia sair da fileira.
+    for (const index of [0, 1, rest.visible.at(-1)!]) {
+      const card = cards(page, name).nth(index);
+      const width = (await card.boundingBox())!.width;
+      await card.hover();
+      const preview = card.locator('[data-slot="shop-preview"]');
+      await expect(preview).toContainText("Sinopse do jogo");
+      await expect(preview).toContainText(/R\$\s|Na sua biblioteca/);
+      await expect(opened(page)).toHaveCount(1);
+      await expect(page.locator("video")).toHaveCount(1);
+      await expect(page.locator("video")).toHaveJSProperty("muted", true);
+      await expect.poll(async () => (await card.boundingBox())!.width).toBeGreaterThan(width * 2);
+      expect(await layout(page, name)).toEqual({ ...rest, overlap: expect.any(Number) });
+      expect((await layout(page, name)).overlap).toBeLessThan(0);
+      await page.mouse.move(0, 0);
+      await expect(page.locator('[data-slot="shop-preview"]')).toHaveCount(0);
+      await expect.poll(async () => (await card.boundingBox())!.width).toBeCloseTo(width, 0);
+    }
+    expect(await overflow(page)).toBe(0);
+  });
+}
+
+test("a prévia da Loja também abre pelo teclado e fecha com Esc", async ({ page, isMobile }) => {
+  test.skip(isMobile, "No toque, a capa é só um link.");
+  await open(page);
+  const name = "Em alta na Steam";
+  await cards(page, name).first().locator("[data-game-link]").focus();
+  // Passa da última capa à vista: a fileira rola, se alinha e só então abre.
+  for (let index = 1; index < 6; index += 1) {
+    await page.keyboard.press("Tab");
+    const card = cards(page, name).nth(index);
+    await expect(card.locator('[data-slot="shop-preview"]')).toContainText("Sinopse do jogo");
+    await expect.poll(async () => (await layout(page, name)).visible).toContain(index);
   }
-  expect(previews).toHaveLength(5);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-slot="shop-preview"]')).toHaveCount(0);
 });
 
 test("com menos movimento, a prévia não toca o trailer", async ({ page, isMobile }) => {
   test.skip(isMobile, "No toque, a capa é só um link.");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  await shelf(page, "Recomendados para você").first().getByRole("link").hover();
-  await expect(page.locator('[data-slot="showcase"]')).toContainText("Sinopse do jogo");
+  await cards(page, SECTIONS[0]!).first().hover();
+  await expect(opened(page)).toContainText("Sinopse do jogo");
   await expect(page.locator("video")).toHaveCount(0);
 });

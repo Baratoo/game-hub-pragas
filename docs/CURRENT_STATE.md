@@ -12,7 +12,7 @@ Atualizado em 31/12/2026.
 
 **Avisos de versão nova e versões no rodapé prontos, falta publicar** (GH-076, D-034): site e coletor 0.5.0, sem migration.
 
-**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais. A prévia com trailer também nos mais vendidos, com o preço (GH-075), está pronta e ainda não foi publicada.
+**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais. A prévia com trailer que cresce dentro da fileira (GH-075 e GH-077) está pronta e ainda não foi publicada.
 
 **Coletor 0.4.0 lançado, com atualização automática** (GH-074, D-033) em 31/12/2026, com a migration `0009` aplicada. É a última instalação manual em cada computador. A troca automática só será vista na próxima versão.
 

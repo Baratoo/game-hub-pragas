@@ -73,6 +73,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-074 | Coletor que se atualiza sozinho                 | P1         | Em revisão | GH-067                 |
 | GH-075 | Loja: prévia com trailer em todas as seções     | P1         | Em revisão | GH-072                 |
 | GH-076 | Aviso de versão nova do site e do coletor       | P1         | Em revisão | GH-074                 |
+| GH-077 | Loja: prévia sem cobrir os vizinhos             | P1         | Em revisão | GH-075                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -725,6 +726,18 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-074
 - [x] Botão do site pede a atualização ao coletor 0.5.0
 - [ ] Site publicado e coletor 0.5.0 lançado, com autorização
 - [ ] Troca da 0.4.0 para a 0.5.0 vista em um computador real
+
+### GH-077: Loja, prévia sem cobrir os vizinhos
+
+Pedida por um dos responsáveis: a prévia flutuava sobre a fileira e escondia os outros jogos.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-075
+
+- [x] A capa cresce dentro da fileira e as vizinhas cedem espaço, inteiras e à vista
+- [x] Fileira e página não mudam de altura, também nas bordas e na última página
+- [x] Mesma prévia em todas as seções; os mais vendidos viraram uma fileira numerada
+- [x] Teclado, toque e movimento reduzido conferidos; visão geral sem mudança
+- [ ] Site publicado
 
 ## Fase 3: Biblioteca pessoal
 
