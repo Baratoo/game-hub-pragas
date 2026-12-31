@@ -225,3 +225,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisão:** D-028.
 - **Não comprovado:** uso com conta real e tempo de processamento de `/api/store` na Cloudflare.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Publicação da vitrine
+
+- **Feito:** GH-062 publicada, versão `96aee594`, sem migration.
+- **Validações:** páginas e `/api/health` com 200; `/api/store` recusa quem não entrou; arquivos no ar iguais aos do build.
+- **Não comprovado:** vitrine com conta real no site publicado e tempo de processamento de `/api/store` na Cloudflare.
+- **Próximo passo:** um dos responsáveis conferir a página inicial, já com a conta dele.
