@@ -37,10 +37,10 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-040 | Criar o banco D1 e a base da API               | P0         | Concluída  | GH-039                 |
 | GH-022 | Entrar com a Steam                             | P0         | Em revisão | GH-040                 |
 | GH-026 | Publicar na Cloudflare                         | P0         | Pendente   | GH-022                 |
-| GH-041 | Parear o coletor com a conta                   | P0         | Pendente   | GH-022                 |
-| GH-042 | Recuperar o histórico local da Steam           | P0         | Pendente   | GH-039                 |
-| GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Pendente   | GH-042                 |
-| GH-044 | Sincronizar sem duplicar                       | P0         | Pendente   | GH-041, GH-043         |
+| GH-041 | Parear o coletor com a conta                   | P0         | Em revisão | GH-022                 |
+| GH-042 | Recuperar o histórico local da Steam           | P0         | Concluída  | GH-039                 |
+| GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Em revisão | GH-042                 |
+| GH-044 | Sincronizar sem duplicar                       | P0         | Em revisão | GH-041, GH-043         |
 | GH-045 | Mostrar o histórico de sessões no site         | P0         | Concluída  | GH-040, GH-022         |
 | GH-046 | Validar a primeira versão de ponta a ponta     | P0         | Pendente   | GH-026, GH-044, GH-045 |
 | GH-024 | Mostrar a biblioteca pessoal                   | P0         | Pendente   | GH-037, GH-046         |
@@ -294,42 +294,42 @@ Prioridade: P0 · Status: Pendente · Depende de: GH-022
 
 O coletor abre o navegador e a pessoa confirma.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-022
+Prioridade: P0 · Status: Em revisão · Depende de: GH-022
 
-- [ ] Código expira e só serve uma vez
-- [ ] Token guardado cifrado no Windows e só como hash no servidor
-- [ ] Computador pode ser revogado no site
+- [x] Código expira e só serve uma vez
+- [x] Token guardado cifrado no Windows e só como hash no servidor
+- [x] Computador pode ser revogado no site
 
 ### GH-042: Recuperar o histórico local da Steam
 
 Encontrar a Steam e reconstruir sessões do gameprocess_log.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-039
+Prioridade: P0 · Status: Concluída · Depende de: GH-039
 
-- [ ] Instalação encontrada pelo registro do Windows
-- [ ] Sessões atribuídas à conta certa; as de outras contas são descartadas
-- [ ] Programas auxiliares filtrados
-- [ ] Testes com registros fictícios: reinício, corte, meia-noite e linhas inválidas
+- [x] Instalação encontrada pelo registro do Windows
+- [x] Sessões atribuídas à conta certa; as de outras contas são descartadas
+- [x] Programas auxiliares filtrados
+- [x] Testes com registros fictícios: reinício, corte, meia-noite e linhas inválidas
 
 ### GH-043: Acompanhar novas sessões em segundo plano
 
 Ícone na bandeja, início com o Windows e SQLite local.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-042
+Prioridade: P0 · Status: Em revisão · Depende de: GH-042
 
 - [ ] Nova sessão registrada após fechar um jogo real
-- [ ] Continua de onde parou depois de reiniciar
-- [ ] Não exige administrador; consumo medido e registrado
+- [x] Continua de onde parou depois de reiniciar
+- [x] Não exige administrador; consumo medido e registrado
 
 ### GH-044: Sincronizar sem duplicar
 
 Envio em lotes, com fila local e novas tentativas.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-041, GH-043
+Prioridade: P0 · Status: Em revisão · Depende de: GH-041, GH-043
 
-- [ ] Sem internet, nada se perde e o envio retoma sozinho
-- [ ] Reenviar o mesmo lote não duplica
-- [ ] Só os campos previstos saem do computador, com teste
+- [x] Sem internet, nada se perde e o envio retoma sozinho
+- [x] Reenviar o mesmo lote não duplica
+- [x] Só os campos previstos saem do computador, com teste
 
 ### GH-045: Mostrar o histórico de sessões no site
 
