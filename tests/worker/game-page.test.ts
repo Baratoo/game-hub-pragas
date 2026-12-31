@@ -129,9 +129,15 @@ it("a tarefa periódica cuida de todos os liberados, aos poucos", async () => {
   api.steam.state.accounts[BIA] = { games: [never] };
   const run = () => api.worker.scheduled({ cron: "*/10 * * * *" });
   await run();
+  expect(asked("GetPlayerAchievements")).toHaveLength(12);
+  // Com jogo sem capa, a passagem é só da loja.
+  await run();
+  expect((await game(200))?.capsuleUrl).toContain("capsule.jpg");
+  expect((await read(bia)).games).toHaveLength(0);
   await run();
   await settled(async () => (await read(bia)).games.length).toBe(1);
   await settled(async () => (await read()).sync.pendingAchievements).toBe(8);
+  await run();
   await run();
   await settled(async () => (await read()).sync.pendingAchievements).toBe(0);
   expect(asked("GetOwnedGames")).toHaveLength(2);
