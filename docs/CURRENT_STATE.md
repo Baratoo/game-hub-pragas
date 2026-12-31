@@ -6,7 +6,7 @@ Atualizado em 31/12/2026.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
-**Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Falta conferir horas, datas e conquistas com a Steam (GH-037).
+**Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Em andamento: jogos da Família Steam (GH-067), com a pesquisa pronta e a forma de coleta a decidir. Falta conferir horas, datas e conquistas com a Steam (GH-037).
 
 **Segunda etapa concluída.** Coleta local ampliada (GH-048 a GH-052) publicada em 31/12/2026. O contrato com a API da Steam é a [D-022](DECISIONS.md).
 
