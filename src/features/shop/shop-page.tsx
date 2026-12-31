@@ -11,7 +11,7 @@ import { isShared, readGames } from "@/features/family/family";
 import { useLibrary } from "@/features/games/library";
 import { toDate } from "@/features/history/format";
 import { LoadError, SignedOut } from "@/features/history/messages";
-import { Shelf, StoreCard } from "@/features/home/shelf";
+import { Shelf, StoreCard, StoreShowcase } from "@/features/home/shelf";
 import { Page, Section } from "@/features/shell/page";
 import { storeUrl } from "@/lib/links";
 
@@ -89,8 +89,7 @@ function usePersonal(now: number) {
 const PickCard = ({ pick, now }: { pick: Pick; now: number }) => {
   const reason = pick.because && reasonText(pick.because, now);
   return (
-    <StoreCard game={pick.game}>
-      <PriceTag game={pick.game} now={now} />
+    <StoreCard game={pick.game} price={<PriceTag game={pick.game} now={now} />}>
       {reason && (
         <span className="line-clamp-2 text-muted-foreground" title={reason}>
           {reason}
@@ -229,8 +228,7 @@ function Shop() {
             {unique(deals.data.games)
               .slice(0, TRENDING)
               .map((game) => (
-                <StoreCard key={game.appId} game={game}>
-                  {status(game)}
+                <StoreCard key={game.appId} game={game} price={status(game)}>
                   <Rating game={game} />
                 </StoreCard>
               ))}
@@ -252,8 +250,7 @@ function Shop() {
             {unique(fresh.data.games)
               .slice(0, TRENDING)
               .map((game) => (
-                <StoreCard key={game.appId} game={game}>
-                  {status(game)}
+                <StoreCard key={game.appId} game={game} price={status(game)}>
                   <Rating game={game} />
                 </StoreCard>
               ))}
@@ -269,8 +266,7 @@ function Shop() {
         >
           <Shelf label="Descobertas">
             {choice.discoveries.map((game) => (
-              <StoreCard key={game.appId} game={game}>
-                <PriceTag game={game} now={now} />
+              <StoreCard key={game.appId} game={game} price={<PriceTag game={game} now={now} />}>
                 <Rating game={game} />
               </StoreCard>
             ))}
@@ -299,18 +295,20 @@ function Shop() {
                   </span>
                   <GameCover src={game.imageUrl} small className="w-28 sm:w-36" />
                   <span className="flex min-w-0 flex-col gap-0.5 text-sm">
-                    <a
-                      data-game-link
-                      href={storeUrl(game.appId)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-base font-semibold outline-none after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring"
-                    >
-                      <span className="block truncate" title={game.name}>
-                        {game.name}
-                      </span>
-                      <span className="sr-only">, abre a loja da Steam em outra aba</span>
-                    </a>
+                    <StoreShowcase game={game} price={status(game)}>
+                      <a
+                        data-game-link
+                        href={storeUrl(game.appId)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-base font-semibold outline-none after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring"
+                      >
+                        <span className="block truncate" title={game.name}>
+                          {game.name}
+                        </span>
+                        <span className="sr-only">, abre a loja da Steam em outra aba</span>
+                      </a>
+                    </StoreShowcase>
                     {status(game)}
                   </span>
                 </li>

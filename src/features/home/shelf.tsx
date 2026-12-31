@@ -1,7 +1,16 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { Children, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  Children,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { buttonVariants } from "@/components/ui/button";
@@ -124,22 +133,27 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-/** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
-export function StoreCard({
+type StoreCover = { appId: number; name: string; imageUrl: string };
+
+/** Prévia de um jogo da loja. O preço vai junto, porque ela cobre o que está embaixo da capa. */
+export function StoreShowcase({
   game,
+  price,
   children,
 }: {
-  game: { appId: number; name: string; imageUrl: string };
-  /** Linhas embaixo do nome: avaliação, preço ou motivo. */
-  children: ReactNode;
+  game: StoreCover;
+  price?: ReactNode;
+  /** O link do jogo, dentro de "group/game". */
+  children: ReactElement;
 }) {
   return (
-    <li className={cn(SHELF_ITEM, "group/game")}>
-      <Showcase
-        game={game}
-        href={storeUrl(game.appId)}
-        external
-        action={
+    <Showcase
+      game={game}
+      href={storeUrl(game.appId)}
+      external
+      action={
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {price}
           <a
             href={storeUrl(game.appId)}
             target="_blank"
@@ -148,8 +162,28 @@ export function StoreCard({
           >
             Ver na Steam
           </a>
-        }
-      >
+        </div>
+      }
+    >
+      {children}
+    </Showcase>
+  );
+}
+
+/** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
+export function StoreCard({
+  game,
+  price,
+  children,
+}: {
+  game: StoreCover;
+  price?: ReactNode;
+  /** Linhas embaixo do nome e do preço: avaliação ou motivo. */
+  children?: ReactNode;
+}) {
+  return (
+    <li className={cn(SHELF_ITEM, "group/game")}>
+      <StoreShowcase game={game} price={price}>
         <a
           data-game-link
           href={storeUrl(game.appId)}
@@ -165,11 +199,12 @@ export function StoreCard({
             >
               {game.name}
             </span>
+            {price}
             {children}
             <span className="sr-only">Abre a loja da Steam em outra aba</span>
           </span>
         </a>
-      </Showcase>
+      </StoreShowcase>
     </li>
   );
 }
