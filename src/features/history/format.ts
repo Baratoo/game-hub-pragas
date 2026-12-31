@@ -2,8 +2,8 @@ import type { PlaySession } from "@/lib/api";
 
 export type Day = { key: string; label: string; seconds: number; sessions: PlaySession[] };
 
-const toDate = (seconds: number) => new Date(seconds * 1000);
-const dayKey = (seconds: number) => toDate(seconds).toLocaleDateString("sv-SE");
+export const toDate = (seconds: number) => new Date(seconds * 1000);
+export const dayKey = (seconds: number) => toDate(seconds).toLocaleDateString("sv-SE");
 
 export function formatDuration(seconds: number): string {
   const minutes = Math.max(1, Math.round(seconds / 60));
@@ -27,6 +27,19 @@ export function formatDate(seconds: number): string {
     month: "short",
     year: "numeric",
   });
+}
+
+/** Só horas inteiras, para números de destaque: "1.234 h". Abaixo de uma hora, minutos. */
+export function formatHours(seconds: number): string {
+  if (seconds < 3600) return seconds > 0 ? formatDuration(seconds) : "0 h";
+  return `${Math.round(seconds / 3600).toLocaleString("pt-BR")} h`;
+}
+
+/** Início e fim na régua de 24 horas do dia em que a sessão começou, de 0 a 1. */
+export function dayPosition({ startedAt, endedAt }: PlaySession): { from: number; to: number } {
+  const start = toDate(startedAt);
+  const from = (start.getHours() * 60 + start.getMinutes()) / 1440;
+  return { from, to: Math.min(1, from + (endedAt - startedAt) / 86_400) };
 }
 
 /** Agrupa pelo dia em que a sessão começou, no horário de quem está vendo. */

@@ -60,24 +60,83 @@ test("o site publicado leva as proteções do navegador", async ({ page }) => {
   expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 });
 
-test("mostra o histórico, continua a lista e desconecta um computador", async ({ page }) => {
+test("resume a vida gamer com indicadores, gráfico e mais jogados", async ({ page }) => {
+  await signedIn(page);
+  await page.goto("/");
+
+  await expect(page.getByRole("region", { name: "Última sessão" })).toContainText(
+    "Jogo fictício 0",
+  );
+  const summary = page.getByRole("region", { name: "Atividade" });
+  await page.getByRole("button", { name: "Tudo" }).click();
+  await expect(summary.getByText("5 h", { exact: true })).toBeVisible();
+  await expect(summary.getByText("jogos registrados")).toBeVisible();
+  const chart = summary.getByRole("group", { name: /Horas jogadas por mês/ });
+  await chart.focus();
+  await page.keyboard.press("Home");
+  await expect(chart).toContainText(/3 sessões/);
+  await expect(
+    page.getByRole("region", { name: "Mais jogados" }).getByRole("listitem"),
+  ).toHaveCount(3);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("não mostra números parciais quando o histórico falha no meio", async ({ page }) => {
+  await signedIn(page);
+  let online = false;
+  await page.route("**/api/sessions?before=*", (route) =>
+    online ? route.fallback() : route.fulfill({ status: 500, json: { error: "internal" } }),
+  );
+  await page.goto("/");
+  await expect(page.getByText("Não foi possível carregar todas as sessões")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Atividade" })).toHaveCount(0);
+  online = true;
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(page.getByRole("region", { name: "Atividade" })).toBeVisible();
+});
+
+test("mostra o histórico e continua a lista", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   await signedIn(page);
-  await page.goto("/");
+  await page.route("**/api/sessions?before=*", (route) =>
+    route.fulfill({
+      json: {
+        items: Array.from({ length: 40 }, (_, index) =>
+          item(index + 2, index === 39 ? { endApprox: true, source: "history" } : {}),
+        ),
+        next: null,
+      },
+    }),
+  );
+  await page.goto("/historico");
 
   await expect(page.getByRole("heading", { name: "Jogo fictício 0" })).toBeVisible();
   await expect(page.getByText("20:14 até 21:44").first()).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
+  // A linha da sessão tem a altura do texto: nada caiu para baixo da capa.
+  const row = page.getByRole("listitem").filter({ hasText: "Jogo fictício 0" });
+  expect((await row.boundingBox())!.height).toBeLessThan(80);
+
+  await expect(page.getByText(/histórico da Steam, com fim aproximado/)).toHaveCount(0);
   await page.getByRole("button", { name: "Mostrar sessões mais antigas" }).click();
   await expect(page.getByText(/histórico da Steam, com fim aproximado/)).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("navega pelo menu e desconecta um computador", async ({ page, isMobile }) => {
+  await signedIn(page);
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Abrir ou recolher o menu" }).click();
+  await page.getByRole("link", { name: "Computadores" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Computadores" })).toBeVisible();
 
   await page.route("**/api/devices/7", (route) => route.fulfill({ status: 204 }));
   await page.getByRole("button", { name: "Desconectar PC da sala" }).click();
   await page.getByRole("button", { name: "Confirmar desconexão" }).click();
   await expect(page.getByText("Nenhum computador conectado")).toBeVisible();
-  expect(problems).toEqual([]);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
 test("conecta o coletor e devolve o código a este computador", async ({ page }) => {

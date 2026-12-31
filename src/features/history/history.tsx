@@ -1,120 +1,97 @@
 "use client";
 
-import { Gamepad2 } from "lucide-react";
-import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { api, type PlaySession, type SessionPage } from "@/lib/api";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Page } from "@/features/shell/page";
 
-import { formatDuration, formatRange, groupByDay } from "./format";
+import { DayRow, HourRuler } from "./day-row";
+import { type Day, formatDuration, groupByDay, toDate } from "./format";
+import { LoadError, NoSessions } from "./messages";
+import { useSessions } from "./sessions";
 
-const SOURCE = { history: "Recuperada do histórico da Steam", live: "Registrada pelo coletor" };
+const DAYS_PER_STEP = 30;
 
-function SessionItem({ session }: { session: PlaySession }) {
-  return (
-    <li className="grid grid-cols-[5.75rem_1fr] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[7.5rem_1fr_auto]">
-      <div className="row-span-2 flex aspect-460/215 items-center justify-center overflow-hidden rounded-sm bg-secondary sm:row-span-1">
-        {session.imageUrl ? (
-          <Image
-            src={session.imageUrl}
-            alt=""
-            width={460}
-            height={215}
-            unoptimized
-            className="size-full object-cover"
-          />
-        ) : (
-          <Gamepad2 aria-hidden className="size-5 text-muted-foreground" />
-        )}
-      </div>
-      <div className="min-w-0">
-        <h4 className="truncate font-semibold">{session.name ?? `Jogo ${session.appId}`}</h4>
-        <p className="text-sm text-muted-foreground tabular-nums">{formatRange(session)}</p>
-        <p className="text-sm text-muted-foreground">
-          {SOURCE[session.source]}
-          {session.endApprox && ", com fim aproximado"}
-        </p>
-      </div>
-      <p className="col-start-2 font-semibold text-gold tabular-nums sm:col-start-3 sm:text-lg">
-        {formatDuration(session.endedAt - session.startedAt)}
-      </p>
-    </li>
-  );
+function groupByMonth(days: Day[]) {
+  const months: { key: string; label: string; days: Day[] }[] = [];
+  for (const day of days) {
+    const key = day.key.slice(0, 7);
+    let month = months.at(-1);
+    if (month?.key !== key) {
+      const label = toDate(day.sessions[0]!.startedAt).toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric",
+      });
+      month = { key, label, days: [] };
+      months.push(month);
+    }
+    month.days.push(day);
+  }
+  return months;
 }
 
 export function History() {
-  const [items, setItems] = useState<PlaySession[]>([]);
-  const [next, setNext] = useState<string | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-
-  const fetchPage = useCallback(
-    (before: string | null) =>
-      api<SessionPage>(before ? `/sessions?before=${before}` : "/sessions").then(
-        (page) => {
-          setItems((current) => (before ? [...current, ...page.items] : page.items));
-          setNext(page.next);
-          setState("ready");
-        },
-        () => setState("error"),
-      ),
-    [],
-  );
-
-  useEffect(() => {
-    void fetchPage(null);
-  }, [fetchPage]);
-
-  const load = (before: string | null) => {
-    setState("loading");
-    void fetchPage(before);
-  };
+  const { items, status, retry } = useSessions();
+  const [shown, setShown] = useState(DAYS_PER_STEP);
+  const days = useMemo(() => groupByDay(items), [items]);
+  const monthSeconds = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const day of days) {
+      const key = day.key.slice(0, 7);
+      totals.set(key, (totals.get(key) ?? 0) + day.seconds);
+    }
+    return totals;
+  }, [days]);
 
   return (
-    <section aria-labelledby="historico" className="flex flex-col gap-8">
-      <h2 id="historico" className="text-2xl font-bold tracking-tight">
-        Histórico de sessões
-      </h2>
+    <Page
+      title="Histórico de sessões"
+      about="Cada faixa é um dia, da meia-noite à meia-noite. O roxo marca quando você jogou."
+    >
+      {status === "ready" && items.length === 0 && <NoSessions />}
 
-      {state === "ready" && items.length === 0 && (
-        <p className="max-w-prose text-muted-foreground">
-          Nenhuma sessão ainda. Instale o coletor no computador onde você joga: ele envia o que a
-          Steam ainda guarda e registra as próximas sozinho.
-        </p>
-      )}
-
-      {groupByDay(items).map((day) => (
-        <section key={day.key} aria-labelledby={`dia-${day.key}`}>
-          <header className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-gold/50 pb-2">
-            <h3 id={`dia-${day.key}`} className="first-letter:uppercase">
-              {day.label}
-            </h3>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {formatDuration(day.seconds)} neste dia
-            </p>
-          </header>
-          <ul className="divide-y divide-border">
-            {day.sessions.map((session) => (
-              <SessionItem key={session.id} session={session} />
-            ))}
-          </ul>
+      {groupByMonth(days.slice(0, shown)).map((month) => (
+        <section key={month.key} aria-labelledby={`mes-${month.key}`}>
+          <div className="sticky top-0 z-10 flex flex-col gap-2 bg-background pt-4 pb-2">
+            <div className="flex flex-wrap items-baseline gap-x-4">
+              <h2 id={`mes-${month.key}`} className="text-xl type-title first-letter:uppercase">
+                {month.label}
+              </h2>
+              {/* Só mostra o total quando o mês já chegou inteiro. */}
+              {(status === "ready" || month.key !== days.at(-1)?.key.slice(0, 7)) && (
+                <p className="text-sm text-muted-foreground">
+                  {formatDuration(monthSeconds.get(month.key) ?? 0)}
+                </p>
+              )}
+            </div>
+            <HourRuler />
+          </div>
+          {month.days.map((day) => (
+            <DayRow key={day.key} day={day} />
+          ))}
         </section>
       ))}
 
-      <div role="status" className="flex flex-col items-start gap-3">
-        {state === "loading" && <p className="text-muted-foreground">Carregando sessões…</p>}
-        {state === "error" && (
-          <>
-            <p>Não foi possível carregar as sessões. Confira a internet e tente de novo.</p>
-            <Button onClick={() => load(items.length ? next : null)}>Tentar de novo</Button>
-          </>
-        )}
-        {state === "ready" && next && (
-          <Button variant="secondary" size="lg" onClick={() => load(next)}>
-            Mostrar sessões mais antigas
-          </Button>
-        )}
-      </div>
-    </section>
+      {status === "loading" && (
+        <div role="status" className="flex flex-col gap-4">
+          <p className="text-muted-foreground">Carregando sessões…</p>
+          {items.length === 0 && [0, 1, 2].map((row) => <Skeleton key={row} className="h-24" />)}
+        </div>
+      )}
+      {status === "error" && (
+        <LoadError title="Não foi possível carregar todas as sessões" onRetry={retry} />
+      )}
+      {days.length > shown && (
+        <Button
+          variant="secondary"
+          size="lg"
+          className="self-start"
+          onClick={() => setShown((current) => current + DAYS_PER_STEP)}
+        >
+          Mostrar sessões mais antigas
+        </Button>
+      )}
+    </Page>
   );
 }

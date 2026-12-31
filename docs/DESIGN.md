@@ -1,0 +1,54 @@
+# Identidade visual
+
+Vale para toda tela do site. As cores e a letra ficam em `src/app/globals.css`; aqui está quando usar cada uma.
+
+## Ideia
+
+O emblema do Pragas Club já tem tudo: preto, grafite do pelo, branco do contorno e o roxo do lenço. A interface usa só isso, e quem dá cor à página são as **capas dos jogos**. O elemento próprio do site é a **faixa de 24 horas**: cada dia é uma linha da meia-noite à meia-noite, com o roxo marcando quando se jogou.
+
+## Cores
+
+Use sempre pelo nome, nunca o valor direto.
+
+| Nome               | Uso                                                        |
+| ------------------ | ---------------------------------------------------------- |
+| `background`       | Fundo das páginas                                          |
+| `sidebar`          | Preto puro do menu                                         |
+| `card`             | Grafite, só para a última sessão e formulários             |
+| `secondary`        | Trilhos, capas ausentes e botões secundários               |
+| `primary`          | Ação principal, página atual e opção selecionada           |
+| `brand`            | Roxo do lenço em áreas grandes: entrada e conexão          |
+| `brand-text`       | Roxo claro para letras. `primary` é escuro demais para ler |
+| `chart-1`          | Toda barra e faixa. Gráfico de uma série usa uma cor só    |
+| `muted-foreground` | Texto de apoio                                             |
+
+O dourado existe só dentro do emblema. Sem degradê, brilho ou sombra colorida.
+
+## Letra
+
+Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do emblema) vai em títulos e números de destaque. O resto usa a largura normal. Números em coluna levam `tabular-nums`. Sem rótulos em maiúsculas.
+
+## Blocos prontos
+
+| Bloco                     | Onde                                | Para quê                                               |
+| ------------------------- | ----------------------------------- | ------------------------------------------------------ |
+| `AppShell`                | `src/features/shell/app-shell.tsx`  | Menu e entrada. Toda página em `src/app/(app)/` já usa |
+| `Page`, `Section`         | `src/features/shell/page.tsx`       | Título da página e blocos com título, texto e ação     |
+| `Gate`                    | `src/features/shell/gate.tsx`       | Tela sem menu, com o emblema sobre o roxo              |
+| `GameCover`               | `src/components/game-cover.tsx`     | Capa 460x215, com ícone quando falta                   |
+| `DayRow`, `HourRuler`     | `src/features/history/day-row.tsx`  | Faixa de 24 horas e sessões do dia                     |
+| `ActivityChart`           | `src/features/overview/`            | Colunas com dica, teclado e tabela para leitor de tela |
+| `NoSessions`, `LoadError` | `src/features/history/messages.tsx` | Tela vazia e erro com nova tentativa                   |
+| Botões, campos, avisos    | `src/components/ui/`                | shadcn/ui, já com as cores do projeto                  |
+
+Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o item no menu em `app-shell.tsx`.
+
+## Regras
+
+- **Sem caixa por padrão.** Título, espaço e linha fina separam. `card` só quando o conteúdo é uma peça única.
+- **Capa horizontal sempre inteira**, sem texto por cima. Até cerca de 500 px de largura, para não borrar.
+- **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.
+- **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
+- **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação.
+- Confira em 390, 820, 1440 e 1920 px de largura, só com o teclado, e com nomes de jogo compridos.
+- Contraste mínimo: 4,5 em textos e 3 em barras e contornos.
