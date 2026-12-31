@@ -5,11 +5,8 @@ import Image from "next/image";
 import { gameTitle } from "@/components/game-link";
 import { cn } from "@/lib/utils";
 
+import { directImage } from "./steam-image";
 import { useFirstImage } from "./use-first-image";
-
-/** Endereço antigo da Steam: ainda guarda a capa de jogos que saíram da loja. */
-const direct = (appId: number, file: string) =>
-  `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
 
 type Game = {
   appId: number;
@@ -32,8 +29,12 @@ export function GameCapsule({
   priority?: boolean;
   className?: string;
 }) {
-  const tall = [game.capsuleUrl, direct(game.appId, "library_600x900.jpg")];
-  const [src, next] = useFirstImage([...tall, game.imageUrl, direct(game.appId, "header.jpg")]);
+  const tall = [game.capsuleUrl, directImage(game.appId, "library_600x900.jpg")];
+  const [src, next] = useFirstImage([
+    ...tall,
+    game.imageUrl,
+    directImage(game.appId, "header.jpg"),
+  ]);
   const isTall = tall.includes(src);
   return (
     <div

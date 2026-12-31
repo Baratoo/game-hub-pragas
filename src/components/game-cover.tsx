@@ -5,20 +5,24 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
+import { smallHeader } from "./steam-image";
 import { useFirstImage } from "./use-first-image";
 
 /** Capa horizontal da Steam (460x215). Fica ao lado do nome do jogo, por isso é decorativa.
  * Dentro de "group/game", ganha um contorno quando o mouse está sobre o link do jogo. */
 export function GameCover({
   src,
+  small = false,
   priority = false,
   className,
 }: {
   src: string | null;
+  /** Miniatura de até 146 px de largura: baixa a versão pequena da capa. */
+  small?: boolean;
   priority?: boolean;
   className?: string;
 }) {
-  const [image, next] = useFirstImage([src]);
+  const [image, next] = useFirstImage([small ? smallHeader(src) : null, src]);
   return (
     <div
       data-slot="game-cover"

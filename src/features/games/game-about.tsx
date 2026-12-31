@@ -59,7 +59,7 @@ function Dlcs({ dlcs }: { dlcs: NonNullable<StorePage["dlcs"]> }) {
       <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {(all ? items : items.slice(0, FIRST_DLCS)).map((dlc) => (
           <li key={dlc.appId} className="group/game relative flex items-center gap-3">
-            <GameCover src={dlc.imageUrl} className="w-28" />
+            <GameCover src={dlc.imageUrl} small className="w-28" />
             <a
               data-game-link
               href={storeUrl(dlc.appId)}

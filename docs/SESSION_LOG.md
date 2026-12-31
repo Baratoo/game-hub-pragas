@@ -314,3 +314,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 ## 31/12/2026: Remoção conferida com a conta real (GH-068)
 
 - **Validações:** depois da remoção, a conta foi lida de novo e o coletor enviou uma sessão e a lista de horas. Nenhum dos 148 jogos voltou, e a sessão nova chegou.
+
+## 31/12/2026: Imagens mais rápidas
+
+- **Feito:** GH-069. Pedidos adiantados no HTML, banner imediato na visão geral, imagens menores onde cabem e memória das que falham.
+- **Medido:** imagens visíveis prontas de 8% a 18% mais cedo; na Biblioteca, de 2,1 s para 1,8 s.
+- **Validações:** 245 testes de unidade e API, 61 e2e.
+- **Próximo passo:** publicar, com autorização, e concluir a Família Steam (GH-067).
