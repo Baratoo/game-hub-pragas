@@ -16,6 +16,14 @@ public sealed class InstallerTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
+    [Theory]
+    [InlineData("gamehub-pragas://atualizar", true)]
+    [InlineData("gamehub-pragas://atualizar/", true)] // alguns navegadores acrescentam a barra
+    [InlineData("gamehub-pragas://atualizar?de=https://example.com", false)]
+    [InlineData("--desinstalar", false)]
+    public void Endereco_do_site_so_aceita_o_pedido_exato(string text, bool accepted) =>
+        Assert.Equal(accepted, Installer.IsUpdateLink(text));
+
     [Fact]
     public async Task Atualizacao_espera_o_programa_antigo_liberar_o_arquivo()
     {

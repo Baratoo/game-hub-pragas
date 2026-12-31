@@ -366,3 +366,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** prévia da visão geral também nos mais vendidos, e preço dentro da prévia (GH-075), sem criar outro componente.
 - **Validações:** e2e com mouse, toque e movimento reduzido; trailers reais da Steam tocando nas cinco seções, em demonstração local.
 - **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
+## 31/12/2026: Aviso de versão nova (GH-076)
+
+- **Feito:** avisos separados do site e do coletor, versões no rodapé e botão que pede a atualização ao coletor 0.5.0. Testes de navegador deixaram de poder falar com o GitHub (`tests/e2e/test.ts`).
+- **Comprovado:** a Família Steam de ponta a ponta com a conta real, e a tarefa periódica com a Loja em 4 ms.
+- **Decisão:** D-034.
+- **Próximo passo:** com autorização, publicar o site e lançar o coletor 0.5.0, que também prova a troca automática.

@@ -66,7 +66,16 @@ public sealed class Tray : ApplicationContext
         if (_updater.Finish()) Notify($"Coletor atualizado para a versão {Installer.Version}.");
         // Fora da instalação, como nos testes, o programa não se troca.
         _update.Visible = Installer.IsInstalled;
-        if (Installer.IsInstalled) _ = KeepUpdated();
+        if (!Installer.IsInstalled) return;
+        try
+        {
+            Installer.RegisterLink();
+        }
+        catch (Exception error) when (error is UnauthorizedAccessException or IOException)
+        {
+            Log.Write($"Falha ao registrar o endereço do site: {error.GetType().Name}"); // Resta o menu do ícone.
+        }
+        _ = KeepUpdated();
     }
 
     private async Task KeepUpdated()
@@ -257,6 +266,12 @@ public sealed class Tray : ApplicationContext
 
     private static void OpenBrowser(string url) =>
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+
+    /// <summary>Pedido pelo botão do site.</summary>
+    public void RequestUpdate() => _ui.Post(async _ =>
+    {
+        if (Installer.IsInstalled) await Update(asked: true);
+    }, null);
 
     public void RequestQuit() => _ui.Post(_ => Quit(), null);
 

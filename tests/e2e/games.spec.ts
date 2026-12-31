@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./test";
 
 const at = new Date(2026, 4, 3, 20, 14).getTime() / 1000;
 const game = (appId: number, change = {}) => ({

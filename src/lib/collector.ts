@@ -17,6 +17,23 @@ export function isAtLeast(version: string | null, needed: string) {
   return index === -1 || own![index]! > other![index]!;
 }
 
+/** A partir desta versão, o coletor atende ao botão do site. */
+const OPENS_FROM_SITE = "0.5.0";
+/** Registrado no Windows pelo coletor. Só manda procurar a versão publicada: não leva dado nenhum. */
+export const UPDATE_LINK = "gamehub-pragas://atualizar";
+/** Computador parado há mais que isto não gera aviso. */
+const RECENT = 30 * 24 * 60 * 60;
+
+export const opensFromSite = (device: Device) => isAtLeast(device.version, OPENS_FROM_SITE);
+
+export const outdated = (devices: Device[], latest: string, now = Date.now() / 1000) =>
+  devices.filter(
+    (device) =>
+      device.lastSeenAt !== null &&
+      now - device.lastSeenAt < RECENT &&
+      !isAtLeast(device.version, latest),
+  );
+
 export const updatesItself = (device: Device) => isAtLeast(device.version, SELF_UPDATING);
 
 /** Basta um computador em dia: é ele que envia o dado. */

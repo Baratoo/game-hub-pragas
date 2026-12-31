@@ -16,8 +16,10 @@ internal static class Program
         Log.File = Path.Combine(Installer.DataFolder, "coletor.log");
         try
         {
+            var asked = args.Any(Installer.IsUpdateLink);
+            if (asked && SingleInstance.AskForUpdate()) return;
             if (args.Contains("--desinstalar")) Installer.Uninstall();
-            else if (Installer.IsInstalled || args.Contains("--sem-instalar")) RunTray();
+            else if (Installer.IsInstalled || args.Contains("--sem-instalar")) RunTray(asked);
             else
             {
                 SingleInstance.CloseOther();
@@ -33,7 +35,7 @@ internal static class Program
         }
     }
 
-    private static void RunTray()
+    private static void RunTray(bool updateNow)
     {
         using var instance = SingleInstance.TryAcquire(TimeSpan.Zero);
         if (instance is null) return;
@@ -51,6 +53,8 @@ internal static class Program
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         using var tray = new Tray(engine, api, steam, updater, site);
         instance.OnCloseRequested(tray.RequestQuit);
+        instance.OnUpdateRequested(tray.RequestUpdate);
+        if (updateNow) tray.RequestUpdate();
         Application.Run(tray);
     }
 

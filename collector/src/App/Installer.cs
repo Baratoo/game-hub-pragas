@@ -11,6 +11,10 @@ public static class Installer
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string AppsKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name;
 
+    private const string LinkKey = @"Software\Classes\gamehub-pragas";
+    /// <summary>Endereço do botão "Atualizar coletor" do site. Só este texto exato é aceito.</summary>
+    public static bool IsUpdateLink(string text) => text.TrimEnd('/') == "gamehub-pragas://atualizar";
+
     private static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static string DataFolder => Path.Combine(LocalAppData, "GameHubPragas");
     private static string ProgramFolder => Path.Combine(LocalAppData, "Programs", "GameHubPragas");
@@ -34,6 +38,19 @@ public static class Installer
             if (value) key.SetValue(Name, $"\"{ProgramFile}\"");
             else key.DeleteValue(Name, throwOnMissingValue: false);
         }
+    }
+
+    /// <summary>
+    /// Ensina o Windows a abrir o coletor pelo botão do site. Qualquer página pode usar o endereço, por
+    /// isso ele só manda procurar a versão publicada no GitHub, o que já acontece de hora em hora.
+    /// </summary>
+    public static void RegisterLink()
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(LinkKey);
+        key.SetValue("", "URL:Game Hub Pragas");
+        key.SetValue("URL Protocol", "");
+        using var command = key.CreateSubKey(@"shell\open\command");
+        command.SetValue("", $"\"{ProgramFile}\" \"%1\"");
     }
 
     /// <summary>Copia o programa, liga o início automático e abre a cópia instalada.</summary>
@@ -106,6 +123,7 @@ public static class Installer
         SingleInstance.CloseOther();
         StartsWithWindows = false;
         Registry.CurrentUser.DeleteSubKey(AppsKey, throwOnMissingSubKey: false);
+        Registry.CurrentUser.DeleteSubKeyTree(LinkKey, throwOnMissingSubKey: false);
         MessageBox.Show(
             "O coletor não vai mais iniciar com o Windows. Para terminar, apague a pasta que vai abrir.", Title);
         Process.Start(new ProcessStartInfo(ProgramFolder) { UseShellExecute = true })?.Dispose();

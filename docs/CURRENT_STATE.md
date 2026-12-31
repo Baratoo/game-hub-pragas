@@ -8,7 +8,9 @@ Atualizado em 31/12/2026.
 
 **Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Falta conferir horas, datas e conquistas com a Steam (GH-037).
 
-**Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Falta uma pessoa da família instalar o coletor 0.4.0, ler o QR Code e conferir o resultado com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
+**Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Lida de verdade pelo coletor 0.4.0, com até 5 ms de processamento. Falta comparar com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
+
+**Avisos de versão nova e versões no rodapé prontos, falta publicar** (GH-076, D-034): site e coletor 0.5.0, sem migration.
 
 **Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais. A prévia com trailer também nos mais vendidos, com o preço (GH-075), está pronta e ainda não foi publicada.
 

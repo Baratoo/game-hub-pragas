@@ -12,7 +12,8 @@ import { SessionsProvider } from "@/features/history/sessions";
 import { DiscoverProvider } from "@/features/home/discover";
 import { FamilyProvider } from "@/features/family/data";
 import { LibraryProvider } from "@/features/games/library";
-import { loginPath, type Me } from "@/lib/api";
+import { VersionFooter, VersionNotices } from "@/features/version/notices";
+import { type Device, loginPath, type Me } from "@/lib/api";
 
 import { Gate } from "./gate";
 import { TopBar } from "./top-bar";
@@ -43,6 +44,7 @@ function SignedIn({ initial, children }: { initial: Me; children: ReactNode }) {
           ...current,
           devices: current.devices.filter((device) => device.id !== id),
         })),
+      setDevices: (devices: Device[]) => setMe((current) => ({ ...current, devices })),
     }),
     [me],
   );
@@ -60,10 +62,14 @@ function SignedIn({ initial, children }: { initial: Me; children: ReactNode }) {
               >
                 Ir para o conteúdo
               </a>
-              <TopBar me={me} />
-              <main id="conteudo" tabIndex={-1} className="outline-none">
-                {children}
-              </main>
+              <div className="flex min-h-svh flex-col">
+                <TopBar me={me} />
+                <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
+                  {children}
+                </main>
+                <VersionFooter />
+              </div>
+              <VersionNotices />
             </FamilyProvider>
           </DiscoverProvider>
         </LibraryProvider>
