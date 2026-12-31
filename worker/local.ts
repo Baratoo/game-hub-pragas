@@ -1,0 +1,163 @@
+import { requireDevice } from "./auth";
+import * as db from "./db/local";
+import type { User } from "./db/queries";
+import { HttpError, json, now, readJson, strictObject } from "./http";
+
+const STEAM_LAUNCH = 1_063_324_800; // 12/09/2003
+const MAX_ITEMS = 5_000;
+const MAX_BYTES = 600_000;
+
+const integer = (value: unknown, min: number, max: number): value is number =>
+  Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+
+/** Lê uma lista recusando campos a mais e valores impossíveis. */
+function parser(time: number) {
+  const check = <T>(ok: boolean, item: unknown) => {
+    if (!ok) throw new HttpError(400, "invalid_item");
+    return item as T;
+  };
+  const isApp = (value: unknown) => integer(value, 1, 0x7fffffff);
+  const isTime = (value: unknown) => integer(value, STEAM_LAUNCH, time + 300);
+  const isTimeOrNull = (value: unknown) => value === null || isTime(value);
+
+  return {
+    installed(value: unknown) {
+      const item = strictObject(value, ["appId", "name", "sizeBytes", "updatedAt", "license"]);
+      const { name, license } = item;
+      return check<db.InstalledGame>(
+        isApp(item.appId) &&
+          (name === null || (typeof name === "string" && name.length > 0 && name.length <= 200)) &&
+          integer(item.sizeBytes, 0, Number.MAX_SAFE_INTEGER) &&
+          isTimeOrNull(item.updatedAt) &&
+          (license === null || license === "own" || license === "family"),
+        item,
+      );
+    },
+    totals(value: unknown) {
+      const item = strictObject(value, ["appId", "minutes", "lastPlayedAt"]);
+      return check<db.GameTotal>(
+        isApp(item.appId) &&
+          (item.minutes === null || integer(item.minutes, 0, 20_000_000)) &&
+          isTimeOrNull(item.lastPlayedAt),
+        item,
+      );
+    },
+    family(value: unknown) {
+      const item = strictObject(value, ["appId", "firstUsedAt", "lastUsedAt"]);
+      return check<db.FamilyGame>(
+        isApp(item.appId) &&
+          isTime(item.firstUsedAt) &&
+          isTime(item.lastUsedAt) &&
+          (item.firstUsedAt as number) <= (item.lastUsedAt as number),
+        item,
+      );
+    },
+    events(value: unknown) {
+      const item = strictObject(value, ["appId", "kind", "at"]);
+      return check<db.InstallEvent>(
+        isApp(item.appId) &&
+          (item.kind === "installed" || item.kind === "uninstalled") &&
+          isTime(item.at),
+        item,
+      );
+    },
+    workshop(value: unknown) {
+      const item = strictObject(value, ["itemId", "updatedAt", "subscribed"]);
+      return check<db.WorkshopItem>(
+        typeof item.itemId === "string" &&
+          /^[1-9]\d{0,19}$/.test(item.itemId) &&
+          isTimeOrNull(item.updatedAt) &&
+          typeof item.subscribed === "boolean",
+        item,
+      );
+    },
+  };
+}
+
+/**
+ * Recebe uma parte por vez, sempre completa. Reenviar a mesma parte não muda nada, por isso
+ * o coletor pode repetir depois de uma falha. "appId" só vale para a Oficina, dividida por jogo.
+ */
+export async function syncLocal(request: Request, env: Env) {
+  const device = await requireDevice(request, env);
+  const body = strictObject(await readJson(request, MAX_BYTES), [
+    "steamId",
+    "computer",
+    "part",
+    "appId",
+    "items",
+  ]);
+  if (body.steamId !== device.steamId) throw new HttpError(409, "other_account");
+  const { computer, part, appId, items } = body;
+  if (
+    typeof computer !== "string" ||
+    !/^[0-9a-f]{32}$/.test(computer) ||
+    !Array.isArray(items) ||
+    items.length > MAX_ITEMS ||
+    (part === "workshop" ? !integer(appId, 1, 0x7fffffff) : appId !== null)
+  ) {
+    throw new HttpError(400, "invalid_fields");
+  }
+
+  const time = now();
+  const parse = parser(time);
+  const owner = { userId: device.id, deviceId: device.deviceId };
+  let save: () => Promise<void>;
+  if (part === "installed") {
+    const list = items.map(parse.installed);
+    save = () => db.replaceInstalled(env.DB, owner, list);
+  } else if (part === "totals") {
+    const list = items.map(parse.totals);
+    save = () => db.saveLocalTotals(env.DB, owner, list, time);
+  } else if (part === "family") {
+    const list = items.map(parse.family);
+    save = () => db.saveFamilyGames(env.DB, owner, list);
+  } else if (part === "events") {
+    const list = items.map(parse.events);
+    save = () => db.saveInstallEvents(env.DB, owner, list);
+  } else if (part === "workshop") {
+    const list = items.map(parse.workshop);
+    save = () => db.replaceWorkshop(env.DB, owner, appId as number, list);
+  } else {
+    throw new HttpError(400, "invalid_part");
+  }
+  await db.touchComputer(env.DB, owner, computer, time);
+  await save();
+  return json({ received: items.length });
+}
+
+export async function getLocal(env: Env, user: User) {
+  const { games, installed, workshop, events } = await db.listLocalGames(env.DB, user.id);
+  const mods = new Map(workshop.map(({ appId, ...counts }) => [appId, counts]));
+  const places = Map.groupBy(installed, (row) => row.appId);
+  return json({
+    games: games.map((game) => ({
+      appId: game.appId,
+      name: game.name,
+      imageUrl: game.imageUrl,
+      steamLocal:
+        game.steamObservedAt === null
+          ? null
+          : {
+              minutes: game.steamMinutes,
+              lastPlayedAt: game.steamLastPlayedAt,
+              observedAt: game.steamObservedAt,
+            },
+      collector:
+        game.sessions === null
+          ? null
+          : { sessions: game.sessions, seconds: game.seconds, lastPlayedAt: game.sessionLastAt },
+      family:
+        game.familyLastAt === null
+          ? null
+          : { firstUsedAt: game.familyFirstAt, lastUsedAt: game.familyLastAt },
+      installed: (places.get(game.appId) ?? []).map(({ computer, sizeBytes, license }) => ({
+        computer,
+        sizeBytes,
+        license,
+      })),
+      workshop: mods.get(game.appId) ?? null,
+    })),
+    events,
+  });
+}

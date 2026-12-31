@@ -2,6 +2,7 @@ import { finishLogin, logout, requireUser, startLogin } from "./auth";
 import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
 import { HttpError, json, now, requireSameOrigin } from "./http";
+import { getLocal, syncLocal } from "./local";
 import { fetchGame } from "./steam";
 
 const PAGE_SIZE = 50;
@@ -47,6 +48,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       ctx.waitUntil(completeGames(env, 3));
       return response;
     }
+    case "POST /api/sync/local": {
+      const response = await syncLocal(request, env);
+      ctx.waitUntil(completeGames(env, 3));
+      return response;
+    }
   }
 
   // Daqui em diante, tudo exige a pessoa autenticada no site.
@@ -71,6 +77,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       next: rows.length > PAGE_SIZE && last ? `${last.startedAt}-${last.id}` : null,
     });
   }
+  if (key === "GET /api/local") return getLocal(env, user);
   if (key === "POST /api/pairing") return approvePairing(request, env, user);
 
   const device = /^DELETE \/api\/devices\/(\d{1,15})$/.exec(key);
