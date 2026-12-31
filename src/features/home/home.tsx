@@ -19,7 +19,7 @@ import type { PlaySession } from "@/lib/api";
 import { playUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
-import { useDiscover } from "./discover";
+import { type StoreGame, useDiscover } from "./discover";
 import { Shelf, SHELF_ITEM, StoreCard } from "./shelf";
 import { Showcase, Tags, useStoreDetails } from "./showcase";
 
@@ -109,6 +109,12 @@ function Continue({
     </section>
   );
 }
+
+const Suggestion = ({ game }: { game: StoreGame }) => (
+  <StoreCard game={game}>
+    <span className="text-muted-foreground">{game.positive}% de avaliações positivas</span>
+  </StoreCard>
+);
 
 const ShelfSkeleton = () => (
   <div role="status">
@@ -211,7 +217,7 @@ export function Home() {
                 </h3>
                 <Shelf label={`Parecidos com ${because.name}`}>
                   {similar.map((game) => (
-                    <StoreCard key={game.appId} game={game} />
+                    <Suggestion key={game.appId} game={game} />
                   ))}
                 </Shelf>
               </div>
@@ -249,7 +255,7 @@ export function Home() {
         >
           <Shelf label="Jogos para descobrir">
             {discover.data.popular.map((game) => (
-              <StoreCard key={game.appId} game={game} />
+              <Suggestion key={game.appId} game={game} />
             ))}
           </Shelf>
         </Section>

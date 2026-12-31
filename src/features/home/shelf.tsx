@@ -8,7 +8,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
-import type { StoreGame } from "./discover";
 import { Showcase } from "./showcase";
 
 /** Largura que faz caber um número inteiro de capas. No celular, a próxima aparece um pouco. */
@@ -126,7 +125,14 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
 }
 
 /** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
-export function StoreCard({ game }: { game: StoreGame }) {
+export function StoreCard({
+  game,
+  children,
+}: {
+  game: { appId: number; name: string; imageUrl: string };
+  /** Linhas embaixo do nome: avaliação, preço ou motivo. */
+  children: ReactNode;
+}) {
   return (
     <li className={cn(SHELF_ITEM, "group/game")}>
       <Showcase
@@ -159,7 +165,7 @@ export function StoreCard({ game }: { game: StoreGame }) {
             >
               {game.name}
             </span>
-            <span className="text-muted-foreground">{game.positive}% de avaliações positivas</span>
+            {children}
             <span className="sr-only">Abre a loja da Steam em outra aba</span>
           </span>
         </a>

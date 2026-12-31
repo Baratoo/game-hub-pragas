@@ -338,6 +338,14 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** a primeira leitura real da família pelo coletor e o processamento dela na Cloudflare.
 - **Próximo passo:** instalar o coletor 0.3.0 e ler o QR Code.
 
+## 31/12/2026: Aba Loja
+
+- **Feito:** dados públicos da loja (GH-070), cálculo do gosto no navegador (GH-071), página (GH-072) e destaques com descobertas (GH-073).
+- **Validações:** testes unitários, do Worker e e2e; listas lidas da loja real em servidor local; telas conferidas de 390 a 2560 px com jogos reais e bibliotecas inventadas.
+- **Decisão:** D-032.
+- **Não comprovado:** processamento na Cloudflare, contas reais e celular de verdade.
+- **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
 ## 31/12/2026: Coletor que se atualiza sozinho (GH-074)
 
 - **Feito:** atualização automática no coletor 0.4.0, versão de cada computador no site e versão mínima por tela.
