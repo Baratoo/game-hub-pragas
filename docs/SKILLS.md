@@ -38,6 +38,7 @@ Lidas antes da cópia em 31/12/2026. Já vêm com o repositório.
 | `web-design-guidelines`       | mesmo repositório                                                                                      | `18e8440f8e9eebe072fe1617bf19af957e942a97` | MIT        |
 | `frontend-design`             | [anthropics/skills](https://github.com/anthropics/skills)                                              | `719bc4d770751e89b8937629f83a2f87bcdef070` | Apache 2.0 |
 | `shadcn`                      | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                                        | `00d00f6a6c64c5854dcfa5be1351d9f00c57383c` | MIT        |
+| `emil-design-eng`             | [emilkowalski/skills](https://github.com/emilkowalski/skills)                                          | `3ee2f065beba5b627beba0217d79d17b9c2a8423` | MIT        |
 
 O repositório da Vercel declara a licença MIT no README, sem arquivo próprio.
 
@@ -46,7 +47,7 @@ O repositório da Vercel declara a licença MIT no README, sem arquivo próprio.
 - `shadcn`: removidas a autorização prévia para `npx shadcn@latest` e a execução automática ao carregar. Todos os comandos usam a versão do projeto (`pnpm exec shadcn`) e os que alteram arquivos pedem autorização. A consulta à documentação externa deixou de ser obrigatória em edições simples. Sem avaliações, imagens e configuração de outro agente.
 - `vercel-react-best-practices`: sem `REFERENCE.md`, que repete as regras, e sem arquivos de manutenção.
 
-**Cuidados:** a `vercel-react-best-practices` cita bibliotecas que não usamos (SWR, `better-all`, `lru-cache`): são exemplos, não dependências aprovadas.
+**Cuidados:** a `vercel-react-best-practices` cita bibliotecas que não usamos (SWR, `better-all`, `lru-cache`): são exemplos, não dependências aprovadas. O mesmo vale para a `emil-design-eng`, que cita a biblioteca Motion e outras skills do autor que não copiamos. Em conflito com o [DESIGN.md](DESIGN.md), vale o DESIGN.md.
 
 ### Atualizar uma skill copiada
 
@@ -63,14 +64,13 @@ A antiga Next.js Best Practices não existe mais como skill. O conteúdo está e
 
 Planning with Files e Grill Me, por sobreposição (D-009).
 
-Skills de design, pesquisadas em 31/12/2026. Nenhuma foi instalada; dependem de autorização:
+Skills de design, pesquisadas em 31/12/2026. A `emil-design-eng` foi escolhida e copiada. As outras ficaram de fora:
 
-| Skill                                                                               | Licença    | Avaliação                                                                                         |
-| ----------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
-| `emil-design-eng`, de [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT        | Movimento e acabamento. Só texto, lida inteira. **Recomendada**                                   |
-| [Impeccable](https://github.com/pbakaus/impeccable)                                 | Apache 2.0 | Crítica e acabamento de telas prontas. Traz agentes, hook e programa próprio: exige leitura antes |
-| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)            | MIT        | Catálogo de estilos e paletas. O projeto já tem identidade definida                               |
-| [Taste Skill](https://github.com/Leonxlnx/taste-skill)                              | MIT        | Voltada a páginas de divulgação                                                                   |
+| Skill                                                                    | Licença    | Avaliação                                                                                         |
+| ------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------- |
+| [Impeccable](https://github.com/pbakaus/impeccable)                      | Apache 2.0 | Crítica e acabamento de telas prontas. Traz agentes, hook e programa próprio: exige leitura antes |
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT        | Catálogo de estilos e paletas. O projeto já tem identidade definida                               |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill)                   | MIT        | Voltada a páginas de divulgação                                                                   |
 
 ## Subagents
 
