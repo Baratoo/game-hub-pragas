@@ -57,21 +57,21 @@ function DayStrip({ sessions }: { sessions: PlaySession[] }) {
 // Áreas: linha/coluna/linha final/coluna final. No celular, três linhas ao lado da capa.
 function SessionItem({ session }: { session: PlaySession }) {
   return (
-    <li className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-4 lg:grid-cols-[7rem_minmax(0,1fr)_minmax(0,18rem)_7rem]">
+    <li className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-4 xl:grid-cols-[7rem_minmax(0,1fr)_minmax(0,18rem)_7rem]">
       <GameCover
         src={session.imageUrl}
-        className="w-full [grid-area:1/1/4/2] lg:[grid-area:1/1/3/2]"
+        className="w-full [grid-area:1/1/4/2] xl:[grid-area:1/1/3/2]"
       />
-      <h4 className="truncate font-semibold [grid-area:1/2] lg:self-end">
+      <h4 className="truncate font-semibold [grid-area:1/2] xl:self-end">
         {session.name ?? `Jogo ${session.appId}`}
       </h4>
-      <p className="text-right font-semibold tabular-nums [grid-area:1/3] lg:[grid-area:1/4/3/5]">
+      <p className="text-right font-semibold tabular-nums [grid-area:1/3] xl:[grid-area:1/4/3/5]">
         {formatDuration(session.endedAt - session.startedAt)}
       </p>
-      <p className="text-sm tabular-nums [grid-area:2/2/3/4] lg:text-base lg:[grid-area:1/3/3/4]">
+      <p className="text-sm tabular-nums [grid-area:2/2/3/4] xl:text-base xl:[grid-area:1/3/3/4]">
         {formatRange(session)}
       </p>
-      <p className="text-sm text-muted-foreground [grid-area:3/2/4/4] lg:self-start lg:[grid-area:2/2/3/3]">
+      <p className="text-sm text-muted-foreground [grid-area:3/2/4/4] xl:self-start xl:[grid-area:2/2/3/3]">
         {SOURCE[session.source]}
         {session.endApprox && ", com fim aproximado"}
       </p>
