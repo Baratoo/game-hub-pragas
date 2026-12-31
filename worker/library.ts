@@ -11,11 +11,13 @@ import * as steam from "./steam-web";
 
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
-/** Espera mínima entre atualizações pedidas pela pessoa. */
+/** Espera mínima entre as leituras pedidas pela página. */
 const MANUAL_WAIT = 5 * 60;
-const PERIODIC_WAIT = 6 * HOUR;
-const PROGRESS_PER_RUN = 12;
-const GAMES_PER_CHECK = 50;
+const PERIODIC_WAIT = HOUR;
+// O plano gratuito dá 10 ms de processamento por pedido. Biblioteca, conquistas e loja nunca vão
+// juntas, e os lotes são pequenos: 50 jogos da loja de uma vez já mediram 12 ms.
+const PROGRESS_PER_RUN = 8;
+const GAMES_PER_CHECK = 25;
 const PAGE_AGE = 7 * DAY;
 const DLCS_SHOWN = 40;
 
@@ -77,21 +79,26 @@ export async function readSyncStatus(env: Env, user: User) {
   return { configured, ...(await db.readSync(env.DB, user.id, now() - DAY)) };
 }
 
-/** Pedida pela pessoa ou pela página, no máximo uma vez a cada cinco minutos. */
-export async function requestSync(env: Env, user: User, ctx: ExecutionContext) {
+/** Pedida pela página ao abrir, no máximo uma vez a cada cinco minutos. */
+export async function requestSync(env: Env, user: User) {
   if (!steam.isConfigured(env)) throw new HttpError(503, "not_configured");
   if (!(await db.claimSync(env.DB, user.id, now(), MANUAL_WAIT))) {
     throw new HttpError(429, "too_soon");
   }
-  const synced = await syncLibrary(env, user);
-  // As capas ficam para a tarefa periódica: junto com elas, o pedido mediu 12 dos 10 ms permitidos.
-  if (synced) ctx.waitUntil(syncProgress(env, user));
+  await syncLibrary(env, user);
+  return json(await readSyncStatus(env, user));
+}
+
+/** Mais alguns jogos da fila de conquistas. A página repete enquanto a fila diminui. */
+export async function requestProgress(env: Env, user: User) {
+  if (!steam.isConfigured(env)) throw new HttpError(503, "not_configured");
+  await syncProgress(env, user);
   return json(await readSyncStatus(env, user));
 }
 
 /**
- * Uma passagem da tarefa periódica. Uma consulta à loja já gasta 7 dos 10 ms do plano gratuito: quando
- * há jogo sem capa, a passagem é só dele, e a biblioteca e as conquistas ficam para a próxima.
+ * Uma passagem da tarefa periódica faz um só tipo de trabalho: jogos sem dados da loja, a biblioteca
+ * de uma pessoa ou algumas conquistas.
  */
 export async function syncPeriodically(env: Env) {
   if (await completeGames(env)) return;
@@ -102,7 +109,7 @@ export async function syncPeriodically(env: Env) {
     );
     const due = people.find((user) => user.due);
     if (due && (await db.claimSync(env.DB, due.id, time, PERIODIC_WAIT))) {
-      if (await syncLibrary(env, due)) await syncProgress(env, due);
+      await syncLibrary(env, due);
     } else {
       for (const user of people) {
         // Conta fechada ou chave recusada: só tenta de novo junto da biblioteca.
@@ -115,7 +122,7 @@ export async function syncPeriodically(env: Env) {
 
 // ---- Dados públicos da loja
 
-/** Completa nome, capa e marcadores de até 50 jogos, com uma só consulta. Devolve se completou. */
+/** Completa nome, capa e marcadores de alguns jogos, com uma só consulta. Devolve se completou. */
 export async function completeGames(env: Env) {
   const time = now();
   const pending = await db.gamesToCheck(env.DB, time, GAMES_PER_CHECK);

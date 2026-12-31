@@ -132,7 +132,10 @@ export function Home() {
 
   const games = library.data?.games ?? [];
   const byId = new Map(games.map((game) => [game.appId, game]));
-  const programs = new Set(discover.data?.notGames);
+  const programs = new Set([
+    ...(discover.data?.notGames ?? []),
+    ...games.filter((game) => game.program).map((game) => game.appId),
+  ]);
   const closed = (appId: number) => {
     const status = byId.get(appId)?.status;
     return status === "finished" || status === "dropped";

@@ -274,3 +274,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Motivo:** medido em produção, o pedido gastou 12 ms, acima dos 10 ms do plano gratuito, sem falhar.
 - **Validações:** 241 testes de unidade e API e 57 no navegador.
 - **Próximo passo:** medir de novo depois de publicar.
+
+## 31/12/2026: Leitura automática da Steam
+
+- **Feito:** GH-066. Sai o botão Atualizar; aplicativos internos da Steam ganham nome e saem da lista de jogos.
+- **Medido:** tirar as capas do botão não bastou: pedido e tarefa periódica continuaram em 12 ms. Agora cada pedido faz um só tipo de trabalho, em lotes menores.
+- **Validações:** testes unitários, da API e e2e.
+- **Próximo passo:** aplicar a migration `0006` e publicar, com autorização.

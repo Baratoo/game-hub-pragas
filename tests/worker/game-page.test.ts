@@ -128,18 +128,20 @@ it("a tarefa periódica cuida de todos os liberados, aos poucos", async () => {
   api.steam.state.accounts[ANA] = { games: many, unlocked };
   api.steam.state.accounts[BIA] = { games: [never] };
   const run = () => api.worker.scheduled({ cron: "*/10 * * * *" });
+  // Uma passagem, um trabalho: biblioteca da Ana, capas, biblioteca da Bia, conquistas.
   await run();
-  expect(asked("GetPlayerAchievements")).toHaveLength(12);
-  // Com jogo sem capa, a passagem é só da loja.
+  await settled(async () => (await read()).sync.pendingAchievements).toBe(20);
   await run();
-  expect((await game(200))?.capsuleUrl).toContain("capsule.jpg");
+  await settled(async () => (await game(200))?.capsuleUrl).toContain("capsule.jpg");
   expect((await read(bia)).games).toHaveLength(0);
   await run();
   await settled(async () => (await read(bia)).games.length).toBe(1);
-  await settled(async () => (await read()).sync.pendingAchievements).toBe(8);
-  await run();
-  await run();
-  await settled(async () => (await read()).sync.pendingAchievements).toBe(0);
+  expect(asked("GetPlayerAchievements")).toHaveLength(0);
+  await run(); // A capa do jogo da Bia.
+  for (const waiting of [12, 4, 0]) {
+    await run();
+    await settled(async () => (await read()).sync.pendingAchievements).toBe(waiting);
+  }
   expect(asked("GetOwnedGames")).toHaveLength(2);
 });
 

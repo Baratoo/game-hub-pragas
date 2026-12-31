@@ -8,6 +8,7 @@ import {
   completeGames,
   getGameAchievements,
   getGamePage,
+  requestProgress,
   requestSync,
   syncPeriodically,
 } from "./library";
@@ -72,7 +73,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   if (key === "GET /api/local") return getLocal(env, user);
   if (key === "GET /api/discover") return getDiscover(env, user);
-  if (key === "POST /api/library/sync") return requestSync(env, user, ctx);
+  if (key === "POST /api/library/sync") return requestSync(env, user);
+  if (key === "POST /api/library/achievements") return requestProgress(env, user);
   const page = /^GET \/api\/games\/([1-9]\d{0,9})(\/achievements)?$/.exec(key);
   if (page) return (page[2] ? getGameAchievements : getGamePage)(env, user, Number(page[1]));
   const store = /^GET \/api\/store\/([1-9]\d{0,9})$/.exec(key);

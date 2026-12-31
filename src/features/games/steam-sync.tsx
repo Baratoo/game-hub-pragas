@@ -1,10 +1,8 @@
 "use client";
 
-import { RefreshCwIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError } from "@/lib/api";
 
@@ -12,10 +10,10 @@ import { type Game, summarizeLibrary } from "./catalog";
 import { useLibrary } from "./library";
 import type { SyncState, SyncStatus } from "./types";
 
-/** A página pede sozinha quando a última leitura tem mais de uma hora. */
-const STALE = 60 * 60;
-/** O servidor busca capas e conquistas depois de responder: confere de novo em seguida. */
-const FOLLOW_UP = 6_000;
+/** A página pede sozinha, ao abrir ou ao voltar para ela, se a leitura tem mais de dez minutos. */
+const STALE = 10 * 60;
+/** Pedidos de conquistas por visita. Cada um lê poucos jogos, para caber no plano gratuito. */
+const ROUNDS = 12;
 
 const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
 export function formatAgo(seconds: number, now: number) {
@@ -49,36 +47,63 @@ export const problemText = (state: SyncState | null, what: string): string | nul
 };
 
 /** Pede a leitura da conta e atualiza a lista, sem esconder o que já está na tela. */
-function useSteamSync(sync: SyncStatus) {
+function useSteamSync({ configured, attemptedAt, pendingAchievements }: SyncStatus) {
   const { refresh } = useLibrary();
-  const [state, setState] = useState<"idle" | "running" | "soon" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "running" | "failed">("idle");
   const [now, setNow] = useState(() => Date.now() / 1000);
-  const asked = useRef(false);
-  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const askedAt = useRef(0);
+  const filledAt = useRef(0);
+
+  /** Lê as conquistas que faltam, aos poucos, enquanto a fila diminuir. */
+  const fill = useCallback(
+    async (waiting: number) => {
+      filledAt.current = Date.now() / 1000;
+      try {
+        for (let round = 0; round < ROUNDS && waiting > 0; round += 1) {
+          const next = await api<SyncStatus>("/library/achievements", { method: "POST" });
+          await refresh();
+          if (next.pendingAchievements >= waiting) return;
+          waiting = next.pendingAchievements;
+        }
+      } catch {
+        // Sem aviso: a tarefa do servidor continua de onde parou.
+      }
+    },
+    [refresh],
+  );
 
   const run = useCallback(async () => {
+    askedAt.current = Date.now() / 1000;
     setState("running");
     try {
-      await api("/library/sync", { method: "POST" });
+      const next = await api<SyncStatus>("/library/sync", { method: "POST" });
       await refresh();
-      setNow(Date.now() / 1000);
-      setState("idle");
-      later.current = setTimeout(() => void refresh(), FOLLOW_UP);
+      void fill(next.pendingAchievements);
     } catch (error) {
-      setState(error instanceof ApiError && error.status === 429 ? "soon" : "failed");
+      // 429: outra aba ou a tarefa do servidor acabou de ler.
+      if (!(error instanceof ApiError && error.status === 429)) {
+        askedAt.current = 0;
+        return setState("failed");
+      }
     }
-  }, [refresh]);
+    setNow(Date.now() / 1000);
+    setState("idle");
+  }, [refresh, fill]);
 
-  const { configured, attemptedAt } = sync;
   useEffect(() => {
-    if (asked.current || !configured) return;
-    asked.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- pedido à API ao abrir a página
-    if (Date.now() / 1000 - (attemptedAt ?? 0) > STALE) void run();
-  }, [configured, attemptedAt, run]);
-  useEffect(() => () => clearTimeout(later.current), []);
+    const check = () => {
+      if (!configured || document.visibilityState !== "visible") return;
+      const time = Date.now() / 1000;
+      setNow(time);
+      if (time - Math.max(attemptedAt ?? 0, askedAt.current) > STALE) void run();
+      else if (time - filledAt.current > STALE) void fill(pendingAchievements);
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [configured, attemptedAt, pendingAchievements, run, fill]);
 
-  return { state, run, now };
+  return { state, now };
 }
 
 /** Discreto, ao lado da última leitura: o que já se sabe das conquistas. */
@@ -95,10 +120,9 @@ function AchievementsNote({ sync, games }: { sync: SyncStatus; games: Game[] }) 
   );
 }
 
-/** Quando a conta foi lida, o botão de atualizar e o que impediu a leitura. */
+/** Quando a conta foi lida e o que impediu a leitura. A leitura é automática. */
 export function SteamSync({ sync, games }: { sync: SyncStatus; games: Game[] }) {
-  const { state, run, now } = useSteamSync(sync);
-  const running = state === "running";
+  const { state, now } = useSteamSync(sync);
   const problem = sync.configured
     ? problemText(sync.library, "seus jogos")
     : "Falta ligar a leitura da conta Steam neste site. Por enquanto aparecem só os jogos vistos nos seus computadores.";
@@ -107,21 +131,15 @@ export function SteamSync({ sync, games }: { sync: SyncStatus; games: Game[] }) 
     <div className="flex flex-col gap-4">
       {sync.configured && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button variant="secondary" disabled={running} onClick={run}>
-            {running ? (
-              <Spinner data-icon="inline-start" />
-            ) : (
-              <RefreshCwIcon aria-hidden data-icon="inline-start" />
-            )}
-            {running ? "Lendo a conta Steam…" : "Atualizar agora"}
-          </Button>
-          <p role="status" className="text-sm text-muted-foreground">
-            {state === "soon" && "Atualizada há pouco. Espere cinco minutos para pedir de novo. "}
-            {state === "failed" && "O pedido não chegou ao servidor. Tente de novo. "}
-            {(state === "idle" || running) &&
-              (sync.syncedAt
-                ? `Conta Steam lida ${formatAgo(sync.syncedAt, now)}. `
-                : "Conta Steam ainda não lida. ")}
+          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+            {state === "running" && <Spinner aria-hidden />}
+            {state === "running"
+              ? "Lendo a conta Steam…"
+              : state === "failed"
+                ? "Não foi possível ler a conta Steam agora. O site tenta de novo sozinho."
+                : sync.syncedAt
+                  ? `Conta Steam lida ${formatAgo(sync.syncedAt, now)}.`
+                  : "Conta Steam ainda não lida."}
           </p>
           <AchievementsNote sync={sync} games={games} />
         </div>
