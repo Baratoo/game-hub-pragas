@@ -58,6 +58,8 @@ type Options = { games?: object[]; broken?: string[] };
 
 async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) {
   const searches: string[] = [];
+  const previews: string[] = [];
+  await page.route("https://video.akamai.steamstatic.com/**", (route) => route.abort());
   await page.route("https://*.steamstatic.com/**", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
@@ -78,6 +80,20 @@ async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) 
         ),
       });
     }
+    if (path.startsWith("/store/")) {
+      previews.push(path);
+      const video = "https://video.akamai.steamstatic.com/store_trailers/x.webm";
+      return route.fulfill({
+        json: {
+          about: `Sinopse do jogo ${path.split("/").at(-1)}.`,
+          tags: ["RPG"],
+          developer: "Estúdio fictício",
+          releasedAt: now,
+          reviews: { positive: 95, count: 5000 },
+          trailer: [{ type: "video/webm", url: video }],
+        },
+      });
+    }
     const answers: Record<string, object> = {
       "/me": { name: "Ana", steamId: "1", summary: {}, devices: [] },
       "/sessions": { items: [], next: null },
@@ -90,7 +106,7 @@ async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) 
     return route.fulfill({ json: answers[path] ?? {} });
   });
   await page.goto("/loja");
-  return searches;
+  return { searches, previews };
 }
 const shelf = (page: Page, name: string) =>
   page.getByRole("list", { name, exact: true }).getByRole("listitem");
@@ -98,7 +114,7 @@ const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test("mostra sugestões pessoais com motivo, preço e desconto", async ({ page }) => {
-  const searches = await open(page);
+  const { searches } = await open(page);
   await expect(page.getByRole("heading", { name: "Recomendados para você" })).toBeVisible();
   await expect(shelf(page, "Recomendados para você")).toHaveCount(12);
   await expect(
@@ -146,7 +162,7 @@ test("os destaques trocam só pela pessoa, também com o teclado", async ({ page
 });
 
 test("com poucos dados, avisa e mostra só destaques gerais", async ({ page }) => {
-  const searches = await open(page, { games: LIBRARY.slice(0, 1) });
+  const { searches } = await open(page, { games: LIBRARY.slice(0, 1) });
   await expect(
     page.getByText("Ainda não dá para conhecer seu gosto", { exact: false }),
   ).toBeVisible();
@@ -170,4 +186,46 @@ test("sem a Steam, explica o que fazer", async ({ page }) => {
   await open(page, { broken: ["/shop/new", "/shop/deals", "/shop/top"] });
   await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+});
+
+test("a capa se expande com trailer, sinopse e preço em todas as seções", async ({
+  page,
+  isMobile,
+}) => {
+  const { previews } = await open(page);
+  await expect(shelf(page, "Recomendados para você")).toHaveCount(12);
+  // Nenhuma prévia é carregada antes de a pessoa pedir.
+  expect(previews).toEqual([]);
+  test.skip(isMobile, "No toque, a capa é só um link.");
+
+  const showcase = page.locator('[data-slot="showcase"]');
+  for (const name of [
+    "Recomendados para você",
+    "Ofertas que combinam com você",
+    "Em alta na Steam",
+    "Descobertas",
+    "Mais vendidos",
+  ]) {
+    const link = page.getByRole("region", { name, exact: true }).locator("[data-game-link]").last();
+    await link.scrollIntoViewIfNeeded();
+    await link.hover();
+    await expect(showcase).toContainText("Sinopse do jogo");
+    await expect(showcase).toContainText(/R\$\s/);
+    await expect(showcase.getByRole("link", { name: "Ver na Steam" })).toBeVisible();
+    // Um vídeo por vez, sem som.
+    await expect(page.locator("video")).toHaveCount(1);
+    await expect(page.locator("video")).toHaveJSProperty("muted", true);
+    await page.mouse.move(0, 0);
+    await expect(showcase).toHaveCount(0);
+  }
+  expect(previews).toHaveLength(5);
+});
+
+test("com menos movimento, a prévia não toca o trailer", async ({ page, isMobile }) => {
+  test.skip(isMobile, "No toque, a capa é só um link.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await shelf(page, "Recomendados para você").first().getByRole("link").hover();
+  await expect(page.locator('[data-slot="showcase"]')).toContainText("Sinopse do jogo");
+  await expect(page.locator("video")).toHaveCount(0);
 });

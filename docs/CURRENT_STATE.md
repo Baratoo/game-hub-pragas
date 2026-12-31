@@ -10,7 +10,7 @@ Atualizado em 31/12/2026.
 
 **Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Falta uma pessoa da família instalar o coletor 0.4.0, ler o QR Code e conferir o resultado com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
 
-**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais.
+**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais. A prévia com trailer também nos mais vendidos, com o preço (GH-075), está pronta e ainda não foi publicada.
 
 **Coletor 0.4.0 lançado, com atualização automática** (GH-074, D-033) em 31/12/2026, com a migration `0009` aplicada. É a última instalação manual em cada computador. A troca automática só será vista na próxima versão.
 
