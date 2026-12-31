@@ -118,6 +118,6 @@ Fora da primeira etapa. Podem esperar.
 
 ## D-024: Identidade do Pragas em preto, grafite e roxo
 
-Em revisão. O site ganha menu lateral, letra Archivo e o roxo do lenço como único destaque ([DESIGN.md](DESIGN.md)). O dourado fica só no emblema. Os gráficos são próprios, sem biblioteca nova: são colunas simples.
+Aprovada em 31/12/2026. O site ganha menu lateral, letra Archivo e o roxo do lenço como único destaque ([DESIGN.md](DESIGN.md)). O dourado fica só no emblema. Os gráficos são próprios, sem biblioteca nova: são colunas simples.
 
 Os indicadores são calculados no navegador, a partir do histórico completo, buscado em páginas de 50. Isso evita mexer na API enquanto a integração com a Steam é feita. Com alguns milhares de sessões, vale criar um resumo pronto no servidor.
