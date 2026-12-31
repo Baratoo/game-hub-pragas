@@ -253,3 +253,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisão:** D-029.
 - **Não comprovado:** tudo que exige a chave (biblioteca, horas, datas e conquistas da pessoa) com conta real, e o tempo de processamento na Cloudflare.
 - **Próximo passo:** cadastrar a chave, aplicar a migration `0005` e publicar, com autorização.
+
+## 31/12/2026: Publicação da Biblioteca e acertos
+
+- **Feito:** GH-064 publicada, versão `f0bb8e7a`, com a migration `0005`. GH-065 implementada.
+- **Validações:** três contas reais lidas; páginas e `/api/health` com 200; áreas pessoais recusam quem não entrou; testes unitários, da API e e2e.
+- **Não comprovado:** tempo de processamento da tarefa periódica na Cloudflare.
+- **Próximo passo:** publicar a GH-065, com autorização.

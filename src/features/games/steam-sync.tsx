@@ -1,13 +1,14 @@
 "use client";
 
 import { RefreshCwIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError } from "@/lib/api";
 
+import { type Game, summarizeLibrary } from "./catalog";
 import { useLibrary } from "./library";
 import type { SyncState, SyncStatus } from "./types";
 
@@ -32,6 +33,8 @@ export const problemText = (state: SyncState | null, what: string): string | nul
   switch (state) {
     case "private":
       return `A Steam não mostrou ${what} porque o perfil está fechado. ${PRIVACY}`;
+    case "not_owned":
+      return `A Steam não mostra ${what} porque ele não está na sua conta.`;
     case "rejected":
       return `A Steam recusou a chave do site ao ler ${what}. Avise um dos responsáveis.`;
     case "limited":
@@ -78,13 +81,28 @@ function useSteamSync(sync: SyncStatus) {
   return { state, run, now };
 }
 
+/** Discreto, ao lado da última leitura: o que já se sabe das conquistas. */
+function AchievementsNote({ sync, games }: { sync: SyncStatus; games: Game[] }) {
+  const { unlocked, complete, gamesWithProgress } = useMemo(() => summarizeLibrary(games), [games]);
+  if (gamesWithProgress === 0) return null;
+  const waiting = sync.pendingAchievements;
+  return (
+    <p className="text-sm text-muted-foreground tabular-nums sm:ml-auto">
+      {unlocked.toLocaleString("pt-BR")} {unlocked === 1 ? "conquista" : "conquistas"}
+      {complete > 0 && `, ${complete} ${complete === 1 ? "jogo completo" : "jogos completos"}`}
+      {waiting > 0 && ` (${waiting === 1 ? "falta ler 1 jogo" : `faltam ler ${waiting} jogos`})`}
+    </p>
+  );
+}
+
 /** Quando a conta foi lida, o botão de atualizar e o que impediu a leitura. */
-export function SteamSync({ sync }: { sync: SyncStatus }) {
+export function SteamSync({ sync, games }: { sync: SyncStatus; games: Game[] }) {
   const { state, run, now } = useSteamSync(sync);
   const running = state === "running";
   const problem = sync.configured
-    ? (problemText(sync.library, "seus jogos") ?? problemText(sync.achievements, "suas conquistas"))
+    ? problemText(sync.library, "seus jogos")
     : "Falta ligar a leitura da conta Steam neste site. Por enquanto aparecem só os jogos vistos nos seus computadores.";
+  const quiet = !problem && problemText(sync.achievements, "suas conquistas");
   return (
     <div className="flex flex-col gap-4">
       {sync.configured && (
@@ -104,13 +122,11 @@ export function SteamSync({ sync }: { sync: SyncStatus }) {
               (sync.syncedAt
                 ? `Conta Steam lida ${formatAgo(sync.syncedAt, now)}. `
                 : "Conta Steam ainda não lida. ")}
-            {state === "idle" &&
-              sync.pendingAchievements > 0 &&
-              sync.achievements !== "private" &&
-              `Faltam as conquistas de ${sync.pendingAchievements} ${sync.pendingAchievements === 1 ? "jogo" : "jogos"}: elas chegam aos poucos.`}
           </p>
+          <AchievementsNote sync={sync} games={games} />
         </div>
       )}
+      {quiet && <p className="text-sm text-muted-foreground">{quiet}</p>}
       {problem && (
         <Alert>
           <AlertDescription className="text-base">

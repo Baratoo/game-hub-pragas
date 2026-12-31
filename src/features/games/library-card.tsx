@@ -34,12 +34,7 @@ export function LibraryCard({ game, priority }: { game: Game; priority: boolean 
   return (
     <li className="flex min-w-0 flex-col gap-2">
       <div className="group/game relative flex flex-1 flex-col gap-2">
-        <GameCapsule
-          src={game.capsuleUrl}
-          fallback={game.imageUrl}
-          priority={priority}
-          className="w-full"
-        />
+        <GameCapsule game={game} priority={priority} className="w-full" />
         <div className="flex min-w-0 flex-1 flex-col text-sm text-muted-foreground">
           <h3 className="truncate text-base font-semibold text-foreground" title={title}>
             <GameLink game={game} />

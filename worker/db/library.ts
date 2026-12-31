@@ -107,7 +107,8 @@ export async function listDueUsers(db: D1Database, before: number) {
     .prepare(
       `SELECT u.id, u.steam_id AS steamId, u.name,
               EXISTS (SELECT 1 FROM allowed_people a WHERE a.steam_id = u.steam_id) AS invited,
-              COALESCE(s.attempted_at, 0) <= ? AS due, s.achievements_state AS achievementsState
+              COALESCE(s.attempted_at, 0) <= ? AS due, s.library_state AS libraryState,
+              s.achievements_state AS achievementsState
        FROM users u LEFT JOIN steam_sync s ON s.user_id = u.id
        ORDER BY COALESCE(s.attempted_at, 0), u.id`,
     )
@@ -118,6 +119,7 @@ export async function listDueUsers(db: D1Database, before: number) {
       name: string | null;
       invited: number;
       due: number;
+      libraryState: SyncState | null;
       achievementsState: SyncState | null;
     }>();
   return results;
@@ -125,13 +127,15 @@ export async function listDueUsers(db: D1Database, before: number) {
 
 // ---- Conquistas da pessoa
 
-/** Jogos com tempo novo desde a última consulta. ?1 é a pessoa, ?2 quando repetir uma falha. */
+/**
+ * Jogos com tempo novo desde a última consulta. ?1 é a pessoa, ?2 quando repetir uma falha. Não usa
+ * o campo de conquistas da loja: ele diz que não há em jogos que têm.
+ */
 const PENDING = `
   FROM (SELECT app_id, MAX(minutes) AS minutes, MAX(last_played_at) AS last_at
         FROM game_totals WHERE user_id = ?1 GROUP BY app_id) t
   LEFT JOIN player_progress p ON p.user_id = ?1 AND p.app_id = t.app_id
-  LEFT JOIN game_details d ON d.app_id = t.app_id
-  WHERE t.minutes > 0 AND COALESCE(d.has_achievements, 1) = 1
+  WHERE t.minutes > 0
     AND (p.app_id IS NULL OR p.minutes_seen IS NOT t.minutes
          OR (p.total IS NULL AND p.checked_at < ?2))`;
 
@@ -143,11 +147,13 @@ export async function listPendingProgress(
 ) {
   const { results } = await db
     .prepare(
-      `SELECT t.app_id AS appId, t.minutes ${PENDING}
+      `SELECT t.app_id AS appId, t.minutes,
+              EXISTS (SELECT 1 FROM owned_games o
+                      WHERE o.user_id = ?1 AND o.app_id = t.app_id) AS owned ${PENDING}
        ORDER BY p.checked_at IS NOT NULL, t.last_at DESC, t.app_id LIMIT ?3`,
     )
     .bind(userId, retryBefore, limit)
-    .all<{ appId: number; minutes: number | null }>();
+    .all<{ appId: number; minutes: number | null; owned: number }>();
   return results;
 }
 
@@ -234,13 +240,15 @@ export async function readSync(db: D1Database, userId: number, retryBefore: numb
 
 const DAY = 24 * 60 * 60;
 
-/** Jogos sem dados da loja primeiro; depois os que estão velhos. */
+/** Jogos sem dados da loja primeiro, do jogado mais recentemente em diante; depois os velhos. */
 export async function gamesToCheck(db: D1Database, now: number, limit: number) {
   const { results } = await db
     .prepare(
       `SELECT g.app_id AS appId FROM games g LEFT JOIN game_details d ON d.app_id = g.app_id
+       LEFT JOIN (SELECT app_id, MAX(last_played_at) AS last_at FROM game_totals GROUP BY app_id) t
+         ON t.app_id = g.app_id
        WHERE d.app_id IS NULL OR d.checked_at < IIF(d.kind IS NULL, ?1, ?2)
-       ORDER BY d.app_id IS NOT NULL, d.checked_at, g.app_id DESC LIMIT ?3`,
+       ORDER BY d.app_id IS NOT NULL, d.checked_at, t.last_at DESC, g.app_id DESC LIMIT ?3`,
     )
     .bind(now - 7 * DAY, now - 30 * DAY, limit)
     .all<{ appId: number }>();
@@ -345,7 +353,8 @@ export async function readAchievements(db: D1Database, userId: number, appId: nu
       `SELECT d.achievements AS list, d.achievements_checked_at AS listCheckedAt,
               p.unlocked, p.total, p.items, p.checked_at AS checkedAt, p.minutes_seen AS minutesSeen,
               p.stats, p.stats_checked_at AS statsCheckedAt,
-              (SELECT MAX(minutes) FROM game_totals WHERE user_id = ?1 AND app_id = ?2) AS minutes
+              (SELECT MAX(minutes) FROM game_totals WHERE user_id = ?1 AND app_id = ?2) AS minutes,
+              EXISTS (SELECT 1 FROM owned_games WHERE user_id = ?1 AND app_id = ?2) AS owned
        FROM games g LEFT JOIN game_details d ON d.app_id = g.app_id
        LEFT JOIN player_progress p ON p.user_id = ?1 AND p.app_id = g.app_id
        WHERE g.app_id = ?2`,
@@ -362,6 +371,7 @@ export async function readAchievements(db: D1Database, userId: number, appId: nu
       stats: string | null;
       statsCheckedAt: number | null;
       minutes: number | null;
+      owned: number;
     }>();
   return row;
 }

@@ -88,6 +88,7 @@ test("mostra a conta inteira, com indicadores, filtros e links antigos", async (
   // Um jogo fora da conta não é contado como da pessoa.
   await expect(page.getByText("Mais 1 de fora da conta")).toBeVisible();
   await expect(page.getByText(/Conta Steam lida há 2 minutos/)).toBeVisible();
+  await expect(page.getByText("2 conquistas", { exact: true })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   await page.getByRole("button", { name: "Nunca jogados" }).click();
@@ -145,6 +146,28 @@ test("explica o perfil fechado e a falta da chave, sem esconder os jogos", async
   await open(page, "/biblioteca", { configured: false, syncedAt: null, library: null });
   await expect(page.getByText(/Falta ligar a leitura da conta Steam/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Atualizar agora" })).toHaveCount(0);
+});
+
+test("a capa que falha dá lugar a outra, e sem nenhuma aparece o nome", async ({ page }) => {
+  const image = "https://shared.akamai.steamstatic.com/horizontal.jpg";
+  await open(page, "/biblioteca", {}, [
+    game(1, "Só horizontal", { capsuleUrl: `${image}?quebrada`, imageUrl: image }),
+    game(2, "Sem imagem"),
+  ]);
+  await page.route("https://*.steamstatic.com/**", (route) =>
+    route.request().url() === image
+      ? route.fulfill({
+          contentType: "image/svg+xml",
+          body: "<svg xmlns='http://www.w3.org/2000/svg' width='460' height='215'/>",
+        })
+      : route.fulfill({ status: 404 }),
+  );
+  await page.reload();
+  const cards = page.getByRole("list", { name: "Jogos" }).getByRole("listitem");
+  const cover = cards.filter({ hasText: "Só horizontal" }).locator("img").last();
+  await expect(cover).toHaveAttribute("src", image);
+  // O nome aparece também no lugar da capa.
+  await expect(cards.filter({ hasText: "Sem imagem" }).getByText("Sem imagem")).toHaveCount(2);
 });
 
 const icon = `${"a".repeat(40)}.jpg`;

@@ -82,7 +82,7 @@ function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
   const read = sync.syncedAt !== null;
   const outside = total.games - total.owned;
   return (
-    <dl className="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-4 lg:gap-x-8">
+    <dl className="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-3 lg:gap-x-8">
       <Fact
         label={read ? "Jogos na sua conta" : "Jogos conhecidos"}
         value={number(read ? total.owned : total.games)}
@@ -104,13 +104,6 @@ function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
         value={formatHours(total.seconds)}
         note="Somando todos os jogos"
       />
-      {total.gamesWithProgress > 0 && (
-        <Fact
-          label="Conquistas"
-          value={number(total.unlocked)}
-          note={`${number(total.complete)} ${total.complete === 1 ? "jogo completo" : "jogos completos"}`}
-        />
-      )}
     </dl>
   );
 }
@@ -315,7 +308,7 @@ export function LibraryPage() {
       )}
       {!failed && games && sync && (
         <>
-          <SteamSync sync={sync} />
+          <SteamSync sync={sync} games={games} />
           {games.length === 0 ? (
             // Com a conta lida e aberta, a lista vazia é mesmo uma conta sem jogos.
             <NoSessions />

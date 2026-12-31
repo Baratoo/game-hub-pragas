@@ -235,7 +235,10 @@ export function GameAchievements({
     );
   }
   const { player } = data;
-  const problem = problemText(data.problem, "suas conquistas neste jogo");
+  const problem = problemText(
+    data.problem,
+    data.problem === "not_owned" ? "suas conquistas deste jogo" : "suas conquistas neste jogo",
+  );
   const total = player?.total ?? 0;
   return (
     <>

@@ -1,7 +1,11 @@
+"use client";
+
 import { Gamepad2Icon } from "lucide-react";
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
+
+import { useFirstImage } from "./use-first-image";
 
 /** Capa horizontal da Steam (460x215). Fica ao lado do nome do jogo, por isso é decorativa.
  * Dentro de "group/game", ganha um contorno quando o mouse está sobre o link do jogo. */
@@ -14,6 +18,7 @@ export function GameCover({
   priority?: boolean;
   className?: string;
 }) {
+  const [image, next] = useFirstImage([src]);
   return (
     <div
       data-slot="game-cover"
@@ -23,14 +28,15 @@ export function GameCover({
         className,
       )}
     >
-      {src ? (
+      {image ? (
         <Image
-          src={src}
+          src={image}
           alt=""
           width={460}
           height={215}
           priority={priority}
           unoptimized
+          onError={next}
           className="size-full object-cover"
         />
       ) : (

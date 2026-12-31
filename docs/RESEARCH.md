@@ -162,6 +162,10 @@ Testado em 31/12/2026, sem chave, com jogos públicos:
 - **`GetItems`** em lote de 50: 128 KB, com capa vertical (`library_capsule`), marcadores e categorias. De 324 jogos, 308 voltaram. Categoria 22 é "Conquistas Steam". Tipos vistos: 0 jogo, 1 demo, 6 programa, 12 teste, 14 jogo encerrado.
 - **Nomes em português:** `IStoreService/GetTagList` (446 marcadores) e `IStoreBrowseService/GetStoreCategories` (72 categorias). **Em uso.**
 - **DLCs:** só em `appdetails`, um jogo por vez, com `filters=basic`. Com `filters=dlc`, a resposta diz sucesso e **omite a lista**. A API não informa quais DLCs a pessoa tem.
+- **Com chave e contas reais (31/12/2026):** `GetOwnedGames` trouxe a biblioteca, as horas e a data da última vez das três contas liberadas, e `GetPlayerAchievements`, as conquistas.
+- **"Profile is not public" também vale para um jogo só:** com o perfil aberto, a Steam recusa alguns jogos que não estão na conta, e responde outros. Só dá para concluir que o perfil está fechado quando os jogos da própria conta também são recusados.
+- **A categoria 22 da loja não é confiável:** RuneScape: Dragonwilds não a tem, mas a Steam informa 50 conquistas. Não a use para pular jogos.
+- **Jogos fora da loja:** 4 de 6 ainda tinham capa em `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/<jogo>/library_600x900.jpg`. **Em uso.**
 - **D1:** um `UNION` aceita no máximo cinco partes.
 
 ### Histórico e sessões (GH-014)

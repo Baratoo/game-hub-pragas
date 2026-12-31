@@ -103,8 +103,7 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
         )}
         <div className="flex gap-4 p-4 sm:gap-6 sm:p-6 lg:px-8">
           <GameCapsule
-            src={game.capsuleUrl}
-            fallback={game.imageUrl}
+            game={game}
             priority
             // No computador, a capa sobe sobre o banner: as abas cabem na primeira tela.
             className={cn(
