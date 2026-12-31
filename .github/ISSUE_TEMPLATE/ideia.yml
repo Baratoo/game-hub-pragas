@@ -1,0 +1,17 @@
+name: Ideia
+description: Sugestão de funcionalidade ou melhoria
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Ideias aprovadas viram tarefas em docs/BACKLOG.md, que é a fonte principal.
+  - type: textarea
+    id: ideia
+    attributes:
+      label: O que você gostaria de fazer no Game Hub Pragas?
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por que isso é útil para acompanhar sua vida gamer?

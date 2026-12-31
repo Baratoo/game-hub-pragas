@@ -1,0 +1,49 @@
+---
+name: start-session
+description: Inicia uma sessão no Game Hub Pragas. Use quando alguém abrir o projeto, disser "vamos começar", perguntar o que fazer agora ou pedir a próxima tarefa. Lê os notebooks, verifica o Git e o trabalho do outro colaborador e recomenda a próxima tarefa.
+---
+
+# Iniciar sessão
+
+## 1. Ler o contexto
+
+Leia `docs/CURRENT_STATE.md`, `docs/BACKLOG.md` e `docs/WORKFLOW.md`. Leia os demais conforme a tarefa.
+
+## 2. Verificar o Git
+
+```bash
+git status --short --branch
+git fetch origin
+git log --oneline --left-right HEAD...@{upstream}
+git log --oneline HEAD..origin/main
+git branch -a --sort=-committerdate
+gh pr list --state open
+```
+
+- Sem remoto configurado, pule `fetch` e os comandos que dependem dele e avise.
+- Se a branch não tiver upstream, compare com `origin/main`.
+- Se um comando falhar, diga o que não foi possível verificar.
+
+## 3. Procurar trabalho simultâneo
+
+Os dois colaboradores podem mexer na mesma funcionalidade. Compare os arquivos alterados aqui com os das branches recentes e dos PRs abertos:
+
+```bash
+git diff --name-only origin/main...origin/<outra-branch>
+```
+
+Havendo sobreposição, diga quais arquivos, o que cada lado parece querer e sugira como integrar: sincronizar antes, dividir em partes menores ou combinar com a outra pessoa. É um aviso, não um impedimento.
+
+Se os notebooks mudaram em `origin/main`, leia a versão nova com `git show origin/main:docs/CURRENT_STATE.md`.
+
+## 4. Recomendar
+
+Apresente em linguagem simples:
+
+1. Branch atual, alterações locais e diferença para o remoto.
+2. Possíveis conflitos.
+3. Se vale sincronizar. **Peça autorização antes de `pull`, `merge`, `rebase` ou troca de branch.**
+4. A próxima tarefa: maior prioridade sem dependência pendente, com o motivo.
+5. Um plano proporcional ao tamanho da tarefa.
+
+Espere a aprovação antes de alterar arquivos. Se a pessoa já escolheu outra tarefa, siga a escolha dela.

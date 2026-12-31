@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+
+# Grava versões exatas no package.json: os dois computadores usam as mesmas.
+savePrefix: ""

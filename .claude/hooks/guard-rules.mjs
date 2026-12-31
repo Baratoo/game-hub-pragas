@@ -1,0 +1,469 @@
+// Regras do hook de proteção. Sem dependências: só recebe texto e devolve uma decisão.
+// Documentação e limitações: docs/SKILLS.md (seção "Hooks e permissões").
+
+const RANK = { allow: 0, ask: 1, deny: 2 };
+const allow = { decision: "allow", reason: "" };
+const ask = (reason) => ({ decision: "ask", reason });
+const deny = (reason) => ({ decision: "deny", reason });
+const strongest = (results) =>
+  results.reduce((a, b) => (RANK[b.decision] > RANK[a.decision] ? b : a), allow);
+
+const SHELLS = new Set(["bash", "sh", "zsh", "dash", "powershell", "pwsh", "cmd"]);
+const WRAPPERS = new Set([
+  "sudo",
+  "env",
+  "command",
+  "exec",
+  "nohup",
+  "time",
+  "xargs",
+  "winpty",
+  "builtin",
+  "timeout",
+  "nice",
+  "start-process",
+  "start",
+  "saps",
+  "then",
+  "do",
+  "else",
+  "if",
+  "while",
+  "!",
+]);
+const DELETE_COMMANDS = new Set([
+  "rm",
+  "rmdir",
+  "unlink",
+  "shred",
+  "del",
+  "erase",
+  "rd",
+  "ri",
+  "remove-item",
+  "clear-content",
+  "clc",
+]);
+const INSTALLERS = new Set(["corepack", "winget", "choco", "scoop"]);
+const PACKAGE_MANAGERS = new Set(["pnpm", "pn", "npm", "yarn", "bun"]);
+const PACKAGE_RUNNERS = new Set(["npx", "pnpx", "pnx", "bunx"]);
+const PACKAGE_CHANGES = new Set([
+  "install",
+  "i",
+  "ci",
+  "add",
+  "remove",
+  "rm",
+  "uninstall",
+  "un",
+  "update",
+  "up",
+  "upgrade",
+  "dlx",
+  "x",
+  "create",
+  "init",
+  "publish",
+  "link",
+  "ln",
+  "unlink",
+  "import",
+  "patch",
+  "patch-commit",
+  "patch-remove",
+  "rebuild",
+  "approve-builds",
+  "self-update",
+  "env",
+  "runtime",
+  "deploy",
+  "login",
+  "logout",
+  "dedupe",
+  "prune",
+  "store",
+  "cache",
+  "set",
+  "version",
+]);
+const GIT_READ = new Set([
+  "status",
+  "diff",
+  "log",
+  "show",
+  "ls-files",
+  "ls-remote",
+  "ls-tree",
+  "rev-parse",
+  "rev-list",
+  "blame",
+  "describe",
+  "shortlog",
+  "grep",
+  "cat-file",
+  "check-ignore",
+  "check-attr",
+  "merge-base",
+  "merge-tree",
+  "name-rev",
+  "for-each-ref",
+  "show-ref",
+  "help",
+  "version",
+  "count-objects",
+  "range-diff",
+  "cherry",
+  "diff-tree",
+  "diff-index",
+  "diff-files",
+  "add",
+]);
+const GIT_READ_SUBCOMMANDS = {
+  remote: ["", "-v", "--verbose", "show", "get-url"],
+  stash: ["list", "show"],
+  worktree: ["list"],
+  reflog: ["", "show"],
+  config: ["--get", "--get-all", "--list", "-l", "get", "list"],
+  notes: ["", "list", "show"],
+  submodule: ["", "status"],
+};
+const GIT_LIST_FLAGS =
+  /^(-a|-r|-v|-vv|-l|-n\d*|--all|--remotes|--list|--verbose|--show-current|--merged|--no-merged|--contains|--sort=.*|--format=.*)$/;
+const GIT_VALUE_OPTIONS = new Set([
+  "-C",
+  "-c",
+  "--git-dir",
+  "--work-tree",
+  "--namespace",
+  "--exec-path",
+]);
+
+/** Separa um texto em comandos e cada comando em palavras, respeitando aspas. */
+export function parse(source, powershell = false) {
+  const commands = [];
+  const nested = [];
+  let words = [];
+  let word = "";
+  let started = false;
+  let complete = true;
+  const pushWord = () => {
+    if (started) words.push(word);
+    word = "";
+    started = false;
+  };
+  const pushCommand = () => {
+    pushWord();
+    if (words.length) commands.push(words);
+    words = [];
+  };
+  // Lê $( ... ) contando parênteses e guarda o conteúdo como comando próprio.
+  const readSubshell = (start) => {
+    let depth = 1;
+    let end = start;
+    while (end < source.length && depth > 0) {
+      if (source[end] === "(") depth += 1;
+      if (source[end] === ")") depth -= 1;
+      end += 1;
+    }
+    if (depth > 0) complete = false;
+    nested.push(source.slice(start, depth > 0 ? end : end - 1));
+    return end - 1;
+  };
+
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    const next = source[i + 1];
+
+    if (powershell && char === "@" && (next === "'" || next === '"')) {
+      const end = source.indexOf(`\n${next}@`, i);
+      if (end === -1) complete = false;
+      word += source.slice(i + 2, end === -1 ? undefined : end);
+      started = true;
+      i = end === -1 ? source.length : end + 2;
+    } else if (char === "'") {
+      const end = source.indexOf("'", i + 1);
+      if (end === -1) complete = false;
+      word += source.slice(i + 1, end === -1 ? undefined : end);
+      started = true;
+      i = end === -1 ? source.length : end;
+    } else if (char === '"') {
+      started = true;
+      i += 1;
+      while (i < source.length && source[i] !== '"') {
+        if (source[i] === "$" && source[i + 1] === "(") {
+          i = readSubshell(i + 2);
+        } else if (!powershell && source[i] === "`") {
+          const end = source.indexOf("`", i + 1);
+          if (end === -1) complete = false;
+          nested.push(source.slice(i + 1, end === -1 ? undefined : end));
+          i = end === -1 ? source.length : end;
+        } else if (source[i] === (powershell ? "`" : "\\") && i + 1 < source.length) {
+          i += 1;
+          word += source[i];
+        } else {
+          word += source[i];
+        }
+        i += 1;
+      }
+      if (i >= source.length) complete = false;
+    } else if (char === "$" && next === "(") {
+      i = readSubshell(i + 2);
+      started = true;
+    } else if (!powershell && char === "`") {
+      const end = source.indexOf("`", i + 1);
+      if (end === -1) complete = false;
+      nested.push(source.slice(i + 1, end === -1 ? undefined : end));
+      i = end === -1 ? source.length : end;
+      started = true;
+    } else if (char === (powershell ? "`" : "\\")) {
+      i += 1;
+      if (source[i] === "\r") i += 1;
+      if (source[i] !== "\n" && source[i] !== undefined) {
+        word += source[i];
+        started = true;
+      }
+    } else if (char === "#" && !started) {
+      while (i + 1 < source.length && source[i + 1] !== "\n") i += 1;
+    } else if (!powershell && source.startsWith("<<", i) && source[i + 2] !== "<") {
+      const match = /^<<-?\s*(['"]?)([\w.-]+)\1/.exec(source.slice(i));
+      if (!match) continue;
+      const lineEnd = source.indexOf("\n", i);
+      const rest = lineEnd === -1 ? "" : source.slice(lineEnd + 1);
+      const close = new RegExp(`^\\t*${match[2].replace(/[.]/g, "\\.")}\\r?$`, "m").exec(rest);
+      const body = close ? rest.slice(0, close.index) : rest;
+      if (!close) complete = false;
+      const program = programName(unwrap([...words, ...(started ? [word] : [])])[0] ?? "");
+      // O corpo só é analisado quando vai ser executado por um shell.
+      if (SHELLS.has(program)) nested.push(body);
+      const sameLine = source.slice(i + match[0].length, lineEnd === -1 ? undefined : lineEnd);
+      const after = close ? rest.slice(close.index + close[0].length) : "";
+      const tail = parse(`${sameLine}\n${after}`, powershell);
+      pushCommand();
+      commands.push(...tail.commands);
+      nested.push(...tail.nested);
+      return { commands, nested, complete: complete && tail.complete };
+    } else if (char === "&" && (source[i - 1] === ">" || next === ">")) {
+      word += char; // redirecionamentos como 2>&1 e &>
+    } else if (/[;|&\n(){}]/.test(char)) {
+      pushCommand();
+    } else if (/\s/.test(char)) {
+      pushWord();
+    } else {
+      word += char;
+      started = true;
+    }
+  }
+  pushCommand();
+  return { commands, nested, complete };
+}
+
+/** "C:\\Program Files\\Git\\git.exe" vira "git". */
+function programName(value) {
+  return (value.split(/[\\/]/).pop() ?? "").toLowerCase().replace(/\.(exe|cmd|bat|ps1)$/, "");
+}
+
+/** Remove variáveis de ambiente e programas que só repassam o comando. */
+function unwrap(words) {
+  let rest = [...words];
+  for (;;) {
+    if (/^\w+=/.test(rest[0] ?? "")) {
+      rest = rest.slice(1);
+    } else if (rest.length > 1 && WRAPPERS.has(programName(rest[0]))) {
+      rest = rest.slice(1);
+      while (rest.length > 1 && /^(-|\d+[smh]?$)/.test(rest[0])) rest = rest.slice(1);
+    } else {
+      return rest;
+    }
+  }
+}
+
+function hasShortFlag(args, letter) {
+  return args.some((arg) => new RegExp(`^-[a-zA-Z]*${letter}[a-zA-Z]*$`).test(arg));
+}
+
+function checkGit(args) {
+  let index = 0;
+  while (index < args.length && args[index].startsWith("-")) {
+    if (args[index] === "-c" && /^alias\./i.test(args[index + 1] ?? "")) {
+      return ask("Comando Git com apelido temporário: confirme o que será executado.");
+    }
+    index += GIT_VALUE_OPTIONS.has(args[index]) ? 2 : 1;
+  }
+  const sub = (args[index] ?? "").toLowerCase();
+  const rest = args.slice(index + 1);
+
+  if (sub === "push") {
+    const forced =
+      rest.some((arg) => /^--(force|mirror)/.test(arg) || /^\+/.test(arg)) ||
+      hasShortFlag(rest, "f");
+    return forced
+      ? deny("Force push é proibido: pode apagar o trabalho do outro colaborador.")
+      : ask("Push exige autorização explícita (docs/WORKFLOW.md).");
+  }
+  if (sub === "reset" && rest.includes("--hard")) {
+    return deny("git reset --hard é proibido: descarta alterações sem recuperação.");
+  }
+  if (sub === "clean" && (rest.includes("--force") || hasShortFlag(rest, "f"))) {
+    return deny("git clean -f é proibido: apaga arquivos que não estão no Git.");
+  }
+  if (sub === "fetch") {
+    return rest.some((arg) => arg.includes(":") && !arg.includes("//")) || hasShortFlag(rest, "f")
+      ? ask("Este fetch altera branches locais: confirme.")
+      : allow;
+  }
+  if (sub === "" || GIT_READ.has(sub)) return allow;
+  if (sub === "branch" || sub === "tag") {
+    return rest.every((arg) => GIT_LIST_FLAGS.test(arg))
+      ? allow
+      : ask(`Criar, renomear ou excluir ${sub} exige autorização.`);
+  }
+  if (GIT_READ_SUBCOMMANDS[sub]?.includes(rest[0] ?? "")) return allow;
+  return ask(`git ${sub} exige autorização explícita (docs/WORKFLOW.md).`);
+}
+
+function checkGh(args) {
+  const [area = "", action = ""] = args.filter((arg) => !arg.startsWith("-"));
+  if (area === "" || ["search", "status", "help", "version"].includes(area)) return allow;
+  if (area === "api") {
+    const method = args.findIndex((arg) => arg === "-X" || arg === "--method");
+    const writes =
+      args.some((arg) => /^(-f|-F|--field|--raw-field|--input)/.test(arg)) ||
+      args.some((arg) => /^(-X|--method=)(?!GET$).+/i.test(arg)) ||
+      (method !== -1 && !/^get$/i.test(args[method + 1] ?? "")) ||
+      args.includes("graphql");
+    return writes ? ask("Escrita pela API do GitHub exige autorização.") : allow;
+  }
+  if (["view", "list", "status", "diff", "checks", "watch"].includes(action)) return allow;
+  return ask(`gh ${area} ${action} exige autorização explícita.`);
+}
+
+function checkPackages(program, args, powershell) {
+  let index = 0;
+  while (index < args.length && args[index].startsWith("-")) {
+    index += ["-C", "--dir", "--filter", "-F", "--prefix"].includes(args[index]) ? 2 : 1;
+  }
+  const sub = args[index] ?? "";
+  const rest = args.slice(index + 1);
+  if (PACKAGE_CHANGES.has(sub) || (sub === "" && program === "yarn")) {
+    return ask("Instalar, atualizar ou executar pacotes exige autorização.");
+  }
+  if (sub === "exec") {
+    return program === "npm"
+      ? ask("npm exec pode baixar pacotes: exige autorização.")
+      : checkWords(
+          rest.filter((arg, i) => !(i === 0 && arg === "--")),
+          powershell,
+        );
+  }
+  if (sub === "audit" && rest.some((arg) => /fix/.test(arg)))
+    return ask("Corrigir dependências exige autorização.");
+  if (sub === "config" && !["get", "list", "ls"].includes(rest[0]))
+    return ask("Alterar configuração exige autorização.");
+  if (["run", "test", "start", "t"].includes(sub)) return allow;
+  // "pnpm vercel" executa o programa vercel instalado no projeto.
+  return checkWords(args.slice(index), powershell);
+}
+
+function checkEnvFiles(program, args) {
+  const isSecret = (arg) => {
+    const base =
+      arg
+        .replace(/^[\d<>&]+/, "")
+        .split(/[\\/:=]/)
+        .pop() ?? "";
+    return /^\.env($|\*|\.(?!example$))/i.test(base);
+  };
+  if (!args.some(isSecret)) return allow;
+  if (["ls", "dir", "get-childitem", "test", "[", "[[", "test-path"].includes(program))
+    return allow;
+  if (program === "git" && args.includes("check-ignore")) return allow;
+  if (
+    ["cp", "copy", "copy-item"].includes(program) &&
+    args.some((arg) => arg.endsWith(".env.example"))
+  ) {
+    return ask("Criar um arquivo .env local: confirme para não sobrescrever o existente.");
+  }
+  return deny("Arquivos .env guardam segredos e não podem ser lidos nem versionados pelo Claude.");
+}
+
+function checkWords(rawWords, powershell) {
+  const words = unwrap(rawWords);
+  if (!words.length) return allow;
+  const program = programName(words[0]);
+  const args = words.slice(1);
+  const results = [checkEnvFiles(program, args)];
+
+  if (SHELLS.has(program)) {
+    const flag = args.findIndex((arg) => /^(-[a-z]*c|-command|\/c|\/k)$/i.test(arg));
+    if (flag !== -1)
+      results.push(checkText(args.slice(flag + 1).join(" "), powershell || /p.*sh/.test(program)));
+    if (args.some((arg) => /^-(e|ec|enc.*)$/i.test(arg)) && /^p/.test(program)) {
+      results.push(ask("Comando PowerShell codificado: confirme o conteúdo."));
+    }
+  }
+  if (["eval", "iex", "invoke-expression"].includes(program))
+    results.push(checkText(args.join(" "), powershell));
+  if (program === "find") {
+    if (args.includes("-delete")) results.push(ask("Excluir arquivos exige autorização."));
+    const exec = args.findIndex((arg) => /^-(exec|execdir|ok|okdir)$/.test(arg));
+    if (exec !== -1) results.push(checkWords(args.slice(exec + 1), powershell));
+  }
+  if (program === "git") results.push(checkGit(args));
+  if (program === "gh") results.push(checkGh(args));
+  if (PACKAGE_MANAGERS.has(program)) results.push(checkPackages(program, args, powershell));
+  if (PACKAGE_RUNNERS.has(program))
+    results.push(ask("Este comando pode baixar e executar pacotes: exige autorização."));
+  if (DELETE_COMMANDS.has(program)) results.push(ask("Excluir arquivos exige autorização."));
+  if (INSTALLERS.has(program)) results.push(ask("Instalar ferramentas exige autorização."));
+  if (program === "nvm" && ["install", "uninstall", "use", "on", "off"].includes(args[0])) {
+    results.push(ask("Trocar a versão do Node exige autorização."));
+  }
+  if (
+    ["vercel", "vc", "supabase"].includes(program) &&
+    !/^(--version|-v|--help|-h)$/.test(args[0] ?? "")
+  ) {
+    results.push(ask("Operações de infraestrutura e deploy exigem autorização."));
+  }
+  if (program === "claude") {
+    const joined = args.join(" ");
+    if (/dangerously-skip-permissions|bypassPermissions/.test(joined)) {
+      results.push(deny("Modos que ignoram permissões são proibidos neste projeto."));
+    }
+    if (["plugin", "plugins", "mcp"].includes(args[0]) && args[1] !== "list") {
+      results.push(ask("Alterar plugins ou MCP exige autorização."));
+    }
+  }
+  return strongest(results);
+}
+
+function checkText(text, powershell) {
+  const { commands, nested, complete } = parse(text, powershell);
+  const results = [
+    ...commands.map((words) => checkWords(words, powershell)),
+    ...nested.map((inner) => checkText(inner, powershell)),
+  ];
+  if (powershell && /::Delete\(/i.test(text))
+    results.push(ask("Excluir arquivos exige autorização."));
+  if (!complete && /\b(git|gh|npx|vercel|supabase|rm|remove-item)\b/i.test(text)) {
+    results.push(ask("Não foi possível interpretar o comando por completo: confirme."));
+  }
+  return strongest(results);
+}
+
+const MCP_READ =
+  /^(get|list|search|read|view|fetch|find|describe|query|guide|check|whoami|resolve|download|export)(_|$)/i;
+
+/** Decide o que fazer com uma chamada de ferramenta do Claude Code. */
+export function evaluate(toolName, toolInput) {
+  if (toolName?.startsWith("mcp__")) {
+    const action = toolName.split("__").pop() ?? "";
+    return MCP_READ.test(action)
+      ? allow
+      : ask(`A ferramenta externa "${action}" pode alterar dados: exige autorização.`);
+  }
+  const command = toolInput?.command;
+  if (typeof command !== "string") {
+    return toolName === "Monitor" ? allow : deny("O hook de proteção não conseguiu ler o comando.");
+  }
+  return checkText(command, toolName === "PowerShell");
+}

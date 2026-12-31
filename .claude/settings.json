@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "PowerShell(git status *)",
+      "Bash(git diff *)",
+      "PowerShell(git diff *)",
+      "Bash(git log *)",
+      "PowerShell(git log *)",
+      "Bash(git show *)",
+      "PowerShell(git show *)",
+      "Bash(git fetch)",
+      "PowerShell(git fetch)",
+      "Bash(git fetch origin)",
+      "PowerShell(git fetch origin)",
+      "Bash(pnpm lint)",
+      "PowerShell(pnpm lint)",
+      "Bash(pnpm format:check)",
+      "PowerShell(pnpm format:check)",
+      "Bash(pnpm typecheck)",
+      "PowerShell(pnpm typecheck)",
+      "Bash(pnpm test)",
+      "PowerShell(pnpm test)",
+      "Bash(pnpm build)",
+      "PowerShell(pnpm build)",
+      "Bash(pnpm test:e2e)",
+      "PowerShell(pnpm test:e2e)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "PowerShell(git commit *)",
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(git pull *)",
+      "PowerShell(git pull *)",
+      "Bash(git merge *)",
+      "PowerShell(git merge *)",
+      "Bash(git rebase *)",
+      "PowerShell(git rebase *)",
+      "Bash(git switch *)",
+      "PowerShell(git switch *)",
+      "Bash(git checkout *)",
+      "PowerShell(git checkout *)",
+      "Bash(git restore *)",
+      "PowerShell(git restore *)",
+      "Bash(git reset *)",
+      "PowerShell(git reset *)",
+      "Bash(git revert *)",
+      "PowerShell(git revert *)",
+      "Bash(git cherry-pick *)",
+      "PowerShell(git cherry-pick *)",
+      "Bash(git rm *)",
+      "PowerShell(git rm *)",
+      "Bash(git clean *)",
+      "PowerShell(git clean *)",
+      "Bash(git push)",
+      "PowerShell(git push)",
+      "Bash(git pull)",
+      "PowerShell(git pull)",
+      "Bash(gh repo *)",
+      "PowerShell(gh repo *)",
+      "Bash(gh pr create *)",
+      "PowerShell(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)",
+      "Bash(pnpm add *)",
+      "PowerShell(pnpm add *)",
+      "Bash(pnpm install *)",
+      "PowerShell(pnpm install *)",
+      "Bash(pnpm remove *)",
+      "PowerShell(pnpm remove *)",
+      "Bash(pnpm update *)",
+      "PowerShell(pnpm update *)",
+      "Bash(pnpm dlx *)",
+      "PowerShell(pnpm dlx *)",
+      "Bash(npx *)",
+      "PowerShell(npx *)",
+      "Bash(vercel *)",
+      "PowerShell(vercel *)",
+      "Bash(supabase *)",
+      "PowerShell(supabase *)",
+      "Bash(claude plugin *)",
+      "PowerShell(claude plugin *)",
+      "Bash(rm *)",
+      "PowerShell(Remove-Item *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Bash(git push --force *)",
+      "PowerShell(git push --force *)",
+      "Bash(git push -f *)",
+      "PowerShell(git push -f *)",
+      "Bash(git reset --hard *)",
+      "PowerShell(git reset --hard *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Monitor|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-command.mjs"],
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true
+  }
+}
