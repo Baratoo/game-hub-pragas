@@ -26,11 +26,14 @@ O Worker `pragas-telas`, da mesma conta, é de outro projeto: **não altere**.
 
 ## Acesso para publicar
 
-Cada pessoa usa o próprio login da Cloudflare. Ninguém compartilha senha.
+Os dois responsáveis usam o **mesmo login** da conta do projeto. A senha é combinada em particular: nunca no repositório nem em conversas com o Claude.
 
-1. Quem administra a conta convida o e-mail em **Manage Account > Members**, com o papel **Administrator**.
-2. A pessoa aceita o convite e, na pasta do projeto, roda `pnpm exec wrangler login`.
-3. Para conferir: `pnpm exec wrangler whoami` mostra a conta do `account_id`.
+1. Na pasta do projeto, rode `pnpm exec wrangler login` e entre no navegador com a conta do projeto. É uma vez por computador.
+2. Para conferir: `pnpm exec wrangler whoami` mostra a mesma conta do `account_id` em `wrangler.jsonc`.
+
+**Antes de publicar, atualize a `main`.** O deploy envia o que está no computador de quem publica: com a pasta desatualizada, um desfaz no site o que o outro publicou.
+
+Esse login controla a conta inteira. Para separar os acessos no futuro, convide cada um em **Manage Account > Members**.
 
 Quem usa mais de uma conta da Cloudflare no computador pode separar os acessos:
 

@@ -133,7 +133,7 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 
 ## D-026: Conta da Cloudflare só do projeto
 
-31/12/2026 · Pedida por um dos responsáveis. O projeto saiu da conta pessoal de um deles para uma conta própria, gratuita, em que **os dois podem publicar**, cada um com o próprio login. Assim ninguém compartilha senha nem enxerga outros projetos.
+31/12/2026 · Pedida por um dos responsáveis. O projeto saiu da conta pessoal de um deles para uma conta própria, gratuita, em que **os dois podem publicar**, com o mesmo login, por escolha deles. Assim ninguém enxerga os outros projetos da conta pessoal.
 
 - **Endereço:** `game-hub-pragas.pragasdev.workers.dev`. O antigo leva ao novo enquanto o atalho existir.
 - **`account_id` fixo em `wrangler.jsonc`:** publicar com o login errado falha, em vez de criar um site repetido.

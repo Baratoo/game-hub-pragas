@@ -193,6 +193,6 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 
 - **Feito:** GH-059. Site antigo pausado, banco copiado e site publicado na conta nova. O endereço antigo virou atalho, sem banco. Coletor 0.2.2 lançado.
 - **Decisões:** D-026.
-- **Validações:** conteúdo de todas as tabelas idêntico nos dois bancos, nenhuma migration pendente, páginas respondendo, API recusando quem não entrou. No primeiro computador, a 0.2.2 foi instalada por cima e enviou dados sem conectar de novo nem duplicar.
-- **Não comprovado:** entrada com uma conta real da Steam no endereço novo, 0.2.2 no segundo computador e deploy feito pelo segundo responsável.
-- **Próximo passo:** instalar a 0.2.2 no segundo computador e convidar o segundo responsável para a conta. Só depois, com autorização, excluir o Worker e o banco antigos.
+- **Validações:** conteúdo de todas as tabelas idêntico nos dois bancos, nenhuma migration pendente, páginas respondendo, API recusando quem não entrou. No primeiro computador, a 0.2.2 foi instalada por cima e enviou dados sem conectar de novo nem duplicar. Um responsável usou o site no endereço novo.
+- **Não comprovado:** 0.2.2 no segundo computador e deploy feito pelo segundo responsável.
+- **Próximo passo:** instalar a 0.2.2 no segundo computador e fazer nele o login da conta, que os dois compartilham. Só depois, com autorização, excluir o Worker e o banco antigos.
