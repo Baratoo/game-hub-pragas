@@ -379,3 +379,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** a prévia da Loja deixou de flutuar e passou a crescer dentro da fileira (GH-077). A visão geral continua com a prévia dela.
 - **Validações:** 170 capas medidas em seis larguras, de 660 a 2560 px, no começo, meio e fim das fileiras: nenhuma sobreposição, corte ou salto. Teclado, toque e movimento reduzido também.
 - **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
+## 31/12/2026: Publicação da prévia da Loja (GH-075 e GH-077)
+
+- **Feito:** site 0.1.78 publicado, versão `5a77793f` na Cloudflare, com autorização de um dos responsáveis. Sem migration.
+- **Validações:** páginas no ar iguais ao build, API fechada sem entrada e prévia abrindo dentro da fileira no site publicado, com dados inventados só no navegador do teste.
+- **Não comprovado:** a Loja com contas reais e o processamento dela na Cloudflare.
+- **Próximo passo:** abrir a Loja com uma conta real e medir.
