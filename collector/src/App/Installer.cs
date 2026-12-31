@@ -39,7 +39,7 @@ public static class Installer
     {
         var updating = File.Exists(ProgramFile);
         Directory.CreateDirectory(ProgramFolder);
-        File.Copy(Environment.ProcessPath!, ProgramFile, overwrite: true);
+        Replace(Environment.ProcessPath!, ProgramFile, TimeSpan.FromSeconds(20));
         // Ao atualizar, respeita quem desligou o início automático.
         if (!updating) StartsWithWindows = true;
         using (var key = Registry.CurrentUser.CreateSubKey(AppsKey))
@@ -53,6 +53,26 @@ public static class Installer
             key.SetValue("NoRepair", 1);
         }
         Process.Start(new ProcessStartInfo(ProgramFile) { UseShellExecute = true })?.Dispose();
+    }
+
+    /// <summary>
+    /// O Windows só libera o arquivo instantes depois de o coletor antigo fechar; por isso insiste.
+    /// </summary>
+    public static void Replace(string source, string target, TimeSpan limit)
+    {
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                File.Copy(source, target, overwrite: true);
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException && clock.Elapsed < limit)
+            {
+                Thread.Sleep(200);
+            }
+        }
     }
 
     public static void Uninstall()
