@@ -71,3 +71,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** 27 testes do coletor; busca por caminhos, nomes e contas da Steam no arquivo, sem achados; arquivo baixado do GitHub idêntico ao gerado.
 - **Não comprovado:** o teste real (GH-046).
 - **Próximo passo:** GH-046.
+
+## 31/12/2026: Primeiro teste real
+
+- **Feito:** entrada com a Steam, conexão do coletor e um jogo real aberto e fechado neste computador (GH-046).
+- **Validações:** histórico enviado igual ao registro local em sessões, jogos e tempo total; sessão ao vivo no site sem ação manual, sem duplicar nem sobrepor. Processamento de até 6 ms por chamada, dentro do limite gratuito de 10 ms.
+- **Não comprovado:** segundo computador (GH-009).
+- **Próximo passo:** liberar a conta do segundo colaborador e instalar o coletor no computador dele.
