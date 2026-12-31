@@ -1,4 +1,4 @@
-import { type GameStatus, KNOWN_GAMES } from "./games";
+import { type GameStatus, KNOWN_GAMES, NOT_REMOVED, restorePlayed } from "./games";
 
 // SQL dos dados lidos no computador. Toda função recebe o usuário já autenticado.
 
@@ -60,14 +60,15 @@ export async function replaceInstalled(db: D1Database, owner: Owner, items: Inst
     db
       .prepare(
         `INSERT INTO installed_games (device_id, app_id, size_bytes, updated_at, license)
-         SELECT ?, value ->> 0, value ->> 1, value ->> 2, value ->> 3 FROM json_each(?) WHERE true
+         SELECT ?2, value ->> 0, value ->> 1, value ->> 2, value ->> 3 FROM json_each(?3)
+         WHERE ${NOT_REMOVED}
          ON CONFLICT (device_id, app_id) DO UPDATE
          SET size_bytes = excluded.size_bytes, updated_at = excluded.updated_at,
              license = excluded.license
          WHERE size_bytes <> excluded.size_bytes OR updated_at IS NOT excluded.updated_at
             OR license IS NOT excluded.license`,
       )
-      .bind(owner.deviceId, rows),
+      .bind(owner.userId, owner.deviceId, rows),
   ]);
 }
 
@@ -91,12 +92,13 @@ export async function replaceWorkshop(
     db
       .prepare(
         `INSERT INTO workshop_items (device_id, app_id, item_id, updated_at, subscribed)
-         SELECT ?, ?, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?) WHERE true
+         SELECT ?2, ?3, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?4)
+         WHERE ?3 NOT IN (SELECT app_id FROM removed_games WHERE user_id = ?1)
          ON CONFLICT (device_id, app_id, item_id) DO UPDATE
          SET updated_at = excluded.updated_at, subscribed = excluded.subscribed
          WHERE updated_at IS NOT excluded.updated_at OR subscribed <> excluded.subscribed`,
       )
-      .bind(owner.deviceId, appId, rows),
+      .bind(owner.userId, owner.deviceId, appId, rows),
   ]);
 }
 
@@ -113,11 +115,12 @@ export async function saveLocalTotals(
   const rows = JSON.stringify(items.map((item) => [item.appId, item.minutes, item.lastPlayedAt]));
   await db.batch([
     ensureGames(db, names(items)),
+    restorePlayed(db, owner.userId, rows),
     db
       .prepare(
         `INSERT INTO game_totals (user_id, app_id, source, minutes, last_played_at, observed_at)
          SELECT ?1, value ->> 0, 'steam_local', value ->> 1, value ->> 2, ?2
-         FROM json_each(?3) WHERE true
+         FROM json_each(?3) WHERE ${NOT_REMOVED}
          ON CONFLICT (user_id, app_id, source) DO UPDATE
          SET minutes = NULLIF(MAX(COALESCE(minutes, -1), COALESCE(excluded.minutes, -1)), -1),
              last_played_at =
@@ -134,10 +137,12 @@ export async function saveFamilyGames(db: D1Database, owner: Owner, items: Famil
   const rows = JSON.stringify(items.map((item) => [item.appId, item.firstUsedAt, item.lastUsedAt]));
   await db.batch([
     ensureGames(db, names(items)),
+    restorePlayed(db, owner.userId, rows),
     db
       .prepare(
         `INSERT INTO family_games (user_id, app_id, first_used_at, last_used_at)
-         SELECT ?, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?) WHERE true
+         SELECT ?1, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?2)
+         WHERE ${NOT_REMOVED}
          ON CONFLICT (user_id, app_id) DO UPDATE
          SET first_used_at = MIN(first_used_at, excluded.first_used_at),
              last_used_at = MAX(last_used_at, excluded.last_used_at)
@@ -154,7 +159,8 @@ export async function saveInstallEvents(db: D1Database, owner: Owner, items: Ins
     db
       .prepare(
         `INSERT INTO install_events (user_id, app_id, kind, happened_at)
-         SELECT ?, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?) WHERE true
+         SELECT ?1, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?2)
+         WHERE ${NOT_REMOVED}
          ON CONFLICT DO NOTHING`,
       )
       .bind(owner.userId, rows),
@@ -178,7 +184,7 @@ export async function listLocalGames(db: D1Database, userId: number) {
                 p.sessions, p.seconds, p.last_at AS sessionLastAt,
                 a.minutes AS apiMinutes, a.recent_minutes AS apiRecentMinutes,
                 a.last_played_at AS apiLastPlayedAt, a.observed_at AS apiObservedAt,
-                o.app_id IS NOT NULL AS owned, d.kind, d.capsule_url AS capsuleUrl, d.tags,
+                o.app_id IS NOT NULL AS owned, o.first_seen_at AS addedAt, d.kind, d.capsule_url AS capsuleUrl, d.tags,
                 r.unlocked, r.total,
                 f.first_used_at AS familyFirstAt, f.last_used_at AS familyLastAt,
                 COALESCE(u.favorite, 0) AS favorite, u.status
@@ -243,6 +249,7 @@ type LocalGameRow = {
   apiLastPlayedAt: number | null;
   apiObservedAt: number | null;
   owned: number;
+  addedAt: number | null;
   kind: number | null;
   capsuleUrl: string | null;
   tags: string | null;

@@ -295,3 +295,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Resultado:** os arquivos locais encontram 97% dos jogos compartilháveis conferidos, mas misturam contas e não dizem o dono. A API oficial, consultada por membro, resolve isso.
 - **Descartado:** token da sessão e o arquivo de licenças codificado.
 - **Próximo passo:** os responsáveis escolherem a forma de coleta.
+
+## 31/12/2026: Painel de filtros da Biblioteca (GH-068)
+
+- **Feito:** filtros e ordenação em um painel ao lado da busca, com várias opções por categoria; tabela `removed_games` para o que sai da biblioteca não voltar pela sincronização.
+- **Validações:** lint, formatação, tipos, 243 testes, build e 63 testes e2e (3 pulados de propósito); painel visto em 390, 1440 e 2560 px.
+- **Decisão:** D-030.
+- **Não feito:** migration `0007` em produção, remoção dos jogos e publicação. Esperam autorização.
+- **Próximo passo:** aprovar a lista de remoção, aplicar a migration e publicar.

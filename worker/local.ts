@@ -144,6 +144,8 @@ export async function getLocal(env: Env, user: User) {
       capsuleUrl: game.capsuleUrl,
       /** null enquanto a biblioteca da conta nunca foi lida: ainda não dá para dizer. */
       owned: sync.syncedAt === null ? null : game.owned === 1,
+      /** Quando o site viu o jogo na conta pela primeira vez. A Steam não informa a data da compra. */
+      addedAt: game.addedAt,
       program: game.kind === PROGRAM,
       tags: game.tags ? (JSON.parse(game.tags) as number[]) : [],
       achievements: game.total === null ? null : { unlocked: game.unlocked, total: game.total },

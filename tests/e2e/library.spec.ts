@@ -13,6 +13,7 @@ const game = (appId: number, name: string, change = {}) => ({
   imageUrl: null,
   capsuleUrl: "https://shared.akamai.steamstatic.com/capa.jpg",
   owned: true,
+  addedAt: at,
   program: false,
   tags: [],
   achievements: null,
@@ -36,11 +37,11 @@ const synced = {
 };
 const games = [
   game(1, "Aventura fictícia", {
-    tags: [21],
+    tags: [21, 19],
     achievements: { unlocked: 2, total: 4 },
     steamApi: api(6000, 90),
   }),
-  game(2, "Nunca aberto", { steamApi: api(0) }),
+  game(2, "Nunca aberto", { tags: [122], steamApi: api(0) }),
   game(3, "Tempo escondido", { steamApi: api(null) }),
   game(4, "Da família", { owned: false, family: { firstUsedAt: at, lastUsedAt: at } }),
   game(5, "Programa fictício", { program: true }),
@@ -68,10 +69,7 @@ const names = (page: Page) =>
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test("mostra a conta inteira, com indicadores, filtros e links antigos", async ({
-  page,
-  isMobile,
-}) => {
+test("mostra a conta inteira, com indicadores e links antigos", async ({ page }) => {
   await open(page, "/jogos?ordem=nome");
   await expect(page).toHaveURL(/\/biblioteca\?ordem=nome$/);
   await expect(names(page)).toHaveText([
@@ -91,23 +89,61 @@ test("mostra a conta inteira, com indicadores, filtros e links antigos", async (
   await expect(page.getByText("2 conquistas", { exact: true })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
-  await page.getByRole("button", { name: "Nunca jogados" }).click();
-  await expect(names(page)).toHaveText(["Nunca aberto"]);
-  await page.getByRole("button", { name: "Limpar filtros" }).click();
-  const showFilters = async () => {
-    if (isMobile) await page.getByRole("button", { name: /^Filtros/ }).click();
-  };
-  await showFilters();
-  await page.getByLabel("Filtrar por gênero").selectOption("Aventura");
-  await expect(names(page)).toHaveText(["Aventura fictícia"]);
-  await page.reload();
-  await expect(page.getByLabel("Filtrar por gênero")).toHaveValue("21");
-  await showFilters();
-  await page.getByLabel("Filtrar por gênero").selectOption("Qualquer gênero");
-  await page.getByLabel("Filtrar por origem").selectOption("Programas");
-  await expect(names(page)).toHaveText(["Programa fictício"]);
   await page.goto("/biblioteca?filtro=familia");
   await expect(names(page)).toHaveText(["Da família"]);
+});
+
+test("o painel combina filtros, mostra o que está em uso e limpa tudo", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  page.on("pageerror", (error) => errors.push(error.message));
+  await open(page, "/biblioteca?ordem=nome");
+  await expect(names(page)).toHaveCount(4);
+  // Fechado, nenhum filtro ocupa a página.
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+
+  const trigger = page.getByRole("button", { name: /^Filtros/ });
+  const panel = page.getByRole("dialog", { name: "Filtros" });
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  // Só os gêneros que os jogos têm.
+  await expect(panel.getByRole("group", { name: "Gêneros" }).getByRole("checkbox")).toHaveCount(3);
+  await panel.getByRole("checkbox", { name: "Aventura" }).click();
+  await expect(names(page)).toHaveText(["Aventura fictícia"]);
+  await panel.getByRole("checkbox", { name: "RPG" }).click();
+  await expect(names(page)).toHaveText(["Aventura fictícia", "Nunca aberto"]);
+  await panel.getByRole("radio", { name: "Menos jogados" }).click();
+  await expect(names(page)).toHaveText(["Nunca aberto", "Aventura fictícia"]);
+  await panel.getByRole("checkbox", { name: "100 h ou mais" }).click();
+  await expect(names(page)).toHaveText(["Aventura fictícia"]);
+  await expect(page).toHaveURL(/genero=21,122&horas=mais100&ordem=menos$/);
+
+  // Recarregar mantém tudo, e o botão diz quantos filtros há.
+  await page.reload();
+  await expect(names(page)).toHaveText(["Aventura fictícia"]);
+  await expect(trigger).toHaveAccessibleName("Filtros, 3 em uso");
+  await page.getByRole("button", { name: "Tirar o filtro Tempo de jogo: 100 h ou mais" }).click();
+  await expect(names(page)).toHaveCount(2);
+  await page.getByRole("searchbox", { name: "Buscar jogo" }).fill("nunca");
+  await expect(names(page)).toHaveText(["Nunca aberto"]);
+
+  // Limpar tira os filtros, mas mantém a busca e a ordem.
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(page).toHaveURL(/\?busca=nunca&ordem=menos$/);
+  await page.getByRole("searchbox", { name: "Buscar jogo" }).fill("");
+  await expect(names(page)).toHaveCount(4);
+
+  // Pelo teclado: abre, marca com espaço e fecha com Esc, devolvendo o foco.
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await panel.getByRole("checkbox", { name: "Programas" }).focus();
+  await page.keyboard.press("Space");
+  await expect(names(page)).toHaveText(["Programa fictício"]);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(errors).toEqual([]);
 });
 
 test("lê a conta sozinha quando está atrasada e atualiza a lista", async ({ page }) => {

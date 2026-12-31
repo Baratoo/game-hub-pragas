@@ -20,6 +20,7 @@ const local = (appId: number, name: string, change: Partial<LocalGame> = {}): Lo
   imageUrl: null,
   capsuleUrl: null,
   owned: null,
+  addedAt: null,
   program: false,
   tags: [],
   achievements: null,
@@ -76,18 +77,21 @@ it("junta as fontes sem somar o total da Steam com as sessões", () => {
 
 it("busca sem acento, filtra e ordena", () => {
   expect(ids({ search: "EBANO" })).toEqual([1]);
-  expect(ids({ filter: "instalados" })).toEqual([1]);
-  expect(ids({ origin: "familia" })).toEqual([]);
+  expect(ids({ only: ["instalados"] })).toEqual([1]);
+  expect(ids({ origin: ["familia"] })).toEqual([]);
   expect(ids({})).toEqual([2, 1, 3, 4]);
   expect(ids({ order: "recentes" }).slice(0, 2)).toEqual([3, 1]);
   expect(ids({ order: "horas" }).slice(0, 2)).toEqual([3, 1]);
+  // Sem tempo informado, vai para o fim: não é o menos jogado.
+  expect(ids({ order: "menos" })).toEqual([1, 3, 2, 4]);
 });
 
 it("combina favorito e estado, sem oferecer escolha a jogo que o servidor não conhece", () => {
-  expect(ids({ filter: "favoritos" })).toEqual([2]);
-  expect(ids({ status: "paused" })).toEqual([2]);
-  expect(ids({ filter: "instalados", status: "paused" })).toEqual([]);
-  expect(ids({ status: "nenhum" })).toEqual([1, 3, 4]);
+  expect(ids({ only: ["favoritos"] })).toEqual([2]);
+  expect(ids({ only: ["favoritos", "instalados"] })).toEqual([]);
+  expect(ids({ status: ["paused"] })).toEqual([2]);
+  expect(ids({ only: ["instalados"], status: ["paused"] })).toEqual([]);
+  expect(ids({ status: ["nenhum"] })).toEqual([1, 3, 4]);
   expect(games.find((game) => game.appId === 2)?.canChoose).toBe(true);
   expect(games.find((game) => game.appId === 4)?.canChoose).toBe(false);
 });
@@ -101,11 +105,18 @@ const account = buildCatalog(
   [
     local(1, "Muito jogado", {
       owned: true,
-      tags: [19],
+      tags: [19, 21],
+      addedAt: 10,
       steamApi: steamApi(6000, 30),
       achievements: { unlocked: 10, total: 10 },
     }),
-    local(2, "Nunca aberto", { owned: true, steamApi: steamApi(0), steamLocal: null }),
+    local(2, "Nunca aberto", {
+      owned: true,
+      tags: [122],
+      addedAt: 20,
+      steamApi: steamApi(0),
+      steamLocal: null,
+    }),
     local(3, "Tempo escondido", { owned: true, steamApi: steamApi(null), steamLocal: null }),
     local(4, "Só no computador", { owned: false, achievements: { unlocked: 1, total: 4 } }),
     local(5, "Programa", { owned: true, program: true, steamApi: steamApi(9000) }),
@@ -124,22 +135,32 @@ it("usa o maior tempo entre a conta e o computador, sem somar", () => {
 
 it("só chama de nunca jogado quando a Steam informa zero", () => {
   expect(account.filter(isNeverPlayed).map((game) => game.appId)).toEqual([2]);
-  expect(pick({ filter: "nunca" })).toEqual([2]);
-  expect(pick({ filter: "jogados" })).toEqual([1, 4, 6]);
+  expect(pick({ status: ["nunca"] })).toEqual([2]);
+  expect(pick({ status: ["jogados"] })).toEqual([1, 4, 6]);
   // Tempo desconhecido não entra na faixa de menos horas.
-  expect(pick({ hours: "ate2" })).toEqual([2, 4, 6]);
-  expect(pick({ hours: "mais50" })).toEqual([1]);
+  expect(pick({ hours: ["ate10"] })).toEqual([2, 4, 6]);
+  expect(pick({ hours: ["mais100"] })).toEqual([1]);
+  expect(pick({ hours: ["ate10", "mais100"] })).toEqual([1, 2, 4, 6]);
 });
 
 it("filtra por conquistas, gênero e origem, e deixa programas à parte", () => {
-  expect(pick({ progress: "completas" })).toEqual([1]);
-  expect(pick({ progress: "comecadas" })).toEqual([4]);
-  expect(pick({ progress: "zeradas" })).toEqual([]);
-  expect(pick({ progress: "sem" })).toEqual([6]);
-  expect(pick({ genre: 19 })).toEqual([1]);
-  expect(pick({ origin: "conta" })).toEqual([1, 2, 3, 6]);
-  expect(pick({ origin: "fora" })).toEqual([4]);
-  expect(pick({ origin: "programas" })).toEqual([5]);
+  expect(pick({ progress: ["completas"] })).toEqual([1]);
+  expect(pick({ progress: ["comecadas"] })).toEqual([4]);
+  expect(pick({ progress: ["zeradas"] })).toEqual([]);
+  expect(pick({ progress: ["sem"] })).toEqual([6]);
+  // Na mesma categoria basta um; entre categorias, todas valem. A busca continua junto.
+  expect(pick({ genre: ["19"] })).toEqual([1]);
+  expect(pick({ genre: ["19", "122"] })).toEqual([1, 2]);
+  expect(pick({ genre: ["19", "122"], status: ["nunca"] })).toEqual([2]);
+  expect(pick({ genre: ["19", "122"], search: "muito" })).toEqual([1]);
+  expect(pick({ genre: ["19"], status: ["nunca"] })).toEqual([]);
+  expect(
+    selectGames(account, { ...INITIAL_VIEW, order: "adicionados" }).map((game) => game.appId),
+  ).toEqual([2, 1, 6, 4, 3]);
+  expect(pick({ origin: ["conta"] })).toEqual([1, 2, 3, 6]);
+  expect(pick({ origin: ["fora"] })).toEqual([4]);
+  expect(pick({ origin: ["programas"] })).toEqual([5]);
+  expect(pick({ origin: ["fora", "programas"] })).toEqual([4, 5]);
   expect(pick({ search: "programa" })).toEqual([5]);
   expect(summarizeLibrary(account)).toMatchObject({
     games: 5,
@@ -152,12 +173,24 @@ it("filtra por conquistas, gênero e origem, e deixa programas à parte", () => 
 });
 
 it("guarda os filtros no endereço, entende links antigos e ignora valores inválidos", () => {
-  const view: View = { ...INITIAL_VIEW, search: "a b", genre: 19, hours: "ate10", order: "horas" };
+  const view: View = {
+    ...INITIAL_VIEW,
+    search: "a b",
+    genre: ["19", "122"],
+    hours: ["ate10"],
+    order: "horas",
+  };
   expect(readView(new URLSearchParams(writeView(view)))).toEqual(view);
+  expect(writeView(view)).toContain("genero=19,122");
   expect(writeView(INITIAL_VIEW)).toBe("");
+  expect(readView(new URLSearchParams("filtro=nunca&horas=mais50"))).toEqual({
+    ...INITIAL_VIEW,
+    status: ["nunca"],
+    hours: ["ate100", "mais100"],
+  });
   expect(readView(new URLSearchParams("filtro=familia&ordem=nome"))).toEqual({
     ...INITIAL_VIEW,
-    origin: "familia",
+    origin: ["familia"],
     order: "nome",
   });
   expect(readView(new URLSearchParams("filtro=toString&genero=7&horas=x"))).toEqual(INITIAL_VIEW);
