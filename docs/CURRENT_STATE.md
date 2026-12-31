@@ -8,7 +8,7 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída neste computador; falta o segundo (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
-**Coletor 0.1.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), ainda sem o teste real (GH-046).
+**Coletor 0.1.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), validado neste computador com uma conta e um jogo reais (GH-046).
 
 ## Validado neste computador
 
@@ -22,7 +22,7 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Bloqueios
 
-- Falta o teste real da primeira etapa (GH-046): entrar com a Steam, conectar o coletor e abrir um jogo.
+- Para concluir a GH-046, falta o coletor no segundo computador. Depende do SteamID do segundo colaborador, para liberar a entrada.
 - O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
@@ -34,6 +34,6 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 ## Pontos de atenção
 
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
-- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medido até 1 ms; falta medir o envio de sessões.
-- Ainda não testado: detectar uma sessão ao vivo com um jogo real. A Steam já respondeu às conferências feitas pela Cloudflare.
+- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medido até 6 ms no envio do histórico completo.
+- Nomes e capas dos jogos novos chegam aos poucos: 3 a cada envio e 15 por dia.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).

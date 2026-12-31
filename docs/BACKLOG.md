@@ -37,12 +37,12 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-040 | Criar o banco D1 e a base da API               | P0         | Concluída  | GH-039                 |
 | GH-022 | Entrar com a Steam                             | P0         | Concluída  | GH-040                 |
 | GH-026 | Publicar na Cloudflare                         | P0         | Concluída  | GH-022                 |
-| GH-041 | Parear o coletor com a conta                   | P0         | Em revisão | GH-022                 |
+| GH-041 | Parear o coletor com a conta                   | P0         | Concluída  | GH-022                 |
 | GH-042 | Recuperar o histórico local da Steam           | P0         | Concluída  | GH-039                 |
-| GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Em revisão | GH-042                 |
-| GH-044 | Sincronizar sem duplicar                       | P0         | Em revisão | GH-041, GH-043         |
+| GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Concluída  | GH-042                 |
+| GH-044 | Sincronizar sem duplicar                       | P0         | Concluída  | GH-041, GH-043         |
 | GH-045 | Mostrar o histórico de sessões no site         | P0         | Concluída  | GH-040, GH-022         |
-| GH-046 | Validar a primeira versão de ponta a ponta     | P0         | Pendente   | GH-026, GH-044, GH-045 |
+| GH-046 | Validar a primeira versão de ponta a ponta     | P0         | Em revisão | GH-026, GH-044, GH-045 |
 | GH-047 | Aplicar a identidade do Pragas Club            | P1         | Concluída  | GH-045                 |
 | GH-024 | Mostrar a biblioteca pessoal                   | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos           | P1         | Pendente   | GH-024                 |
@@ -295,7 +295,7 @@ Prioridade: P0 · Status: Concluída · Depende de: GH-022
 
 O coletor abre o navegador e a pessoa confirma.
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-022
+Prioridade: P0 · Status: Concluída · Depende de: GH-022
 
 - [x] Código expira e só serve uma vez
 - [x] Token guardado cifrado no Windows e só como hash no servidor
@@ -316,9 +316,9 @@ Prioridade: P0 · Status: Concluída · Depende de: GH-039
 
 Ícone na bandeja, início com o Windows e SQLite local.
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-042
+Prioridade: P0 · Status: Concluída · Depende de: GH-042
 
-- [ ] Nova sessão registrada após fechar um jogo real
+- [x] Nova sessão registrada após fechar um jogo real
 - [x] Continua de onde parou depois de reiniciar
 - [x] Não exige administrador; consumo medido e registrado
 
@@ -326,7 +326,7 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-042
 
 Envio em lotes, com fila local e novas tentativas.
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-041, GH-043
+Prioridade: P0 · Status: Concluída · Depende de: GH-041, GH-043
 
 - [x] Sem internet, nada se perde e o envio retoma sozinho
 - [x] Reenviar o mesmo lote não duplica
@@ -355,10 +355,10 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-045
 
 Uso real pelos dois.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-026, GH-044, GH-045
+Prioridade: P0 · Status: Em revisão · Depende de: GH-026, GH-044, GH-045
 
-- [ ] Histórico real aparece no site e confere com o registro local
-- [ ] Sessão nova aparece sem ação manual
+- [x] Histórico real aparece no site e confere com o registro local
+- [x] Sessão nova aparece sem ação manual
 - [ ] Coletor instalado no segundo computador pelo README
 
 ## Fase 3: Biblioteca pessoal
