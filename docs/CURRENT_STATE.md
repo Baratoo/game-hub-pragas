@@ -10,7 +10,7 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
-**Coletor 0.2.1** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 ainda não foi instalada em nenhum dos dois.
+**Coletor 0.2.1** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
 
 ## Validado nos dois computadores
 
@@ -24,7 +24,7 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Bloqueios
 
-- Para concluir a GH-046, falta o coletor no segundo computador. Depende do SteamID do segundo colaborador, para liberar a entrada.
+- Para concluir a GH-046, falta o segundo colaborador confirmar que o README bastou. O coletor já está instalado e enviando no segundo computador.
 
 ## Próximos passos
 
