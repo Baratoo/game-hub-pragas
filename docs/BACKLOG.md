@@ -497,7 +497,7 @@ Jogos comprados e nunca abertos ainda não aparecem: dependem da API da Steam (G
 
 ### GH-059: Mudar para a conta da Cloudflare do projeto
 
-Os dois responsáveis passam a poder publicar, cada um com o próprio login (D-026).
+Os dois responsáveis passam a poder publicar, com o mesmo login (D-026).
 
 Prioridade: P1 · Status: Em revisão · Depende de: GH-058
 
@@ -505,7 +505,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-058
 - [x] Site publicado no endereço novo e o antigo levando a ele
 - [x] Coletor 0.2.2 lançado e enviando para a conta nova, no primeiro computador
 - [ ] Coletor 0.2.2 no segundo computador
-- [ ] Segundo responsável convidado e com um deploy feito por ele
+- [ ] Segundo responsável com o login feito e um deploy publicado por ele
 - [ ] Worker e banco antigos excluídos, com autorização
 
 ## Fase 3: Biblioteca pessoal
