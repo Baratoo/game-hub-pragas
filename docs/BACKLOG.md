@@ -50,7 +50,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Concluída  | GH-044                 |
 | GH-052 | Mostrar os dados do computador no site          | P1         | Concluída  | GH-048                 |
 | GH-053 | Registrar sessões a partir de 10 segundos       | P1         | Em revisão | GH-043                 |
-| GH-054 | Buscar as capas que faltam em lote              | P1         | Em revisão | GH-013                 |
+| GH-054 | Buscar as capas que faltam em lote              | P1         | Concluída  | GH-013                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -434,11 +434,11 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-043
 
 Antes, cada jogo era uma consulta à loja da Steam, com no máximo 3 por envio e 15 por dia. Agora uma só consulta traz até 50. As imagens continuam vindo do endereço da Steam, sem cópia.
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-013
+Prioridade: P1 · Status: Concluída · Depende de: GH-013
 
 - [x] Uma consulta completa nome e capa de todos os jogos pendentes de um envio
 - [x] Jogo sem página na loja continua com o ícone e não impede os outros
-- [ ] Capas aparecem no site publicado
+- [x] Capas aparecem no site publicado
 
 ## Fase 3: Biblioteca pessoal
 
