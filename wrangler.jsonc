@@ -29,6 +29,7 @@
     "STEAM_PROFILE_URL": "https://steamcommunity.com/profiles/",
     "STEAM_STORE_URL": "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/",
     "STEAM_QUERY_URL": "https://api.steampowered.com/IStoreQueryService/Query/v1/",
+    "STEAM_TAGS_URL": "https://api.steampowered.com/IStoreService/GetTagList/v1/",
   },
   // SteamIDs que podem entrar, separados por vírgula. Fica só na Cloudflare.
   "secrets": { "required": ["ALLOWED_STEAM_IDS"] },

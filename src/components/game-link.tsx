@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,12 +14,13 @@ export const gameTitle = (game: { appId: number; name: string | null }) =>
 export function GameLink({
   game,
   className,
+  ...props
 }: {
   game: { appId: number; name: string | null };
-  className?: string;
-}) {
+} & Omit<ComponentProps<typeof Link>, "href">) {
   return (
     <Link
+      {...props}
       href={gamePath(game.appId)}
       prefetch={false}
       data-game-link

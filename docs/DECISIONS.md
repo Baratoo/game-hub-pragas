@@ -145,3 +145,12 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 
 - **Menu horizontal** no topo: as capas ganham a largura inteira da tela. Saem `sidebar`, `tooltip` e `use-mobile`, que só ele usava.
 - **Setas** no lugar da barra de rolagem. A lista continua sendo uma rolagem comum do navegador, então dedo, teclado e leitor de tela funcionam sem código extra nem biblioteca nova.
+
+## D-028: Capa que se expande com dados da loja
+
+31/12/2026 · Pedida por um dos responsáveis. Muda a regra de que a capa nunca aumenta: ela continua do mesmo tamanho na fileira, e uma peça maior abre **por cima** dela.
+
+- **Só com o mouse**, parado por 350 ms, para não abrir ao atravessar a página. No toque, a capa continua sendo um link; a página inicial mostra gêneros e sinopse do destaque.
+- **Trailer curto da própria loja**, de 2 a 3 MB, sem som e direto do endereço da Steam. Não toca para quem prefere menos animação ou economiza dados, nem em jogo com aviso de conteúdo sexual explícito.
+- **Uma consulta por jogo**, só quando a capa abre, e uma vez por visita (`GET /api/store/:id`). Nada vai para o banco. Só o número do jogo sai para a Steam.
+- **Sem biblioteca nova:** usa o `PreviewCard` do Base UI, já instalado.

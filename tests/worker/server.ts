@@ -41,6 +41,10 @@ export async function startFakeSteam() {
       ids?: { appid: number }[];
       query?: { filters: { tagids_must_match?: { tagids: number[] }[] } };
     };
+    if (url.pathname === "/tags") {
+      const tags = [{ tagid: 5, name: "Ação" }, { tagid: 6, name: "Aventura" }]; // prettier-ignore
+      return void response.end(JSON.stringify({ response: { tags } }));
+    }
     if (url.pathname === "/query") {
       // Sem gênero, a lista geral; com gênero, números que contam qual gênero foi pedido.
       const tag = query?.filters.tagids_must_match?.[0]?.tagids[0] ?? 900;
@@ -70,6 +74,20 @@ export async function startFakeSteam() {
       type: appid === 72 ? 6 : 0,
       tagids: [appid * 10, 5, 6],
       name: `Jogo ${appid}`,
+      basic_info: { short_description: " Uma sinopse. ", developers: [{ name: "Estúdio" }] },
+      release: { steam_release_date: 1506693600 },
+      reviews: { summary_filtered: { percent_positive: 96, review_count: 2000 } },
+      content_descriptorids: appid === 73 ? [3] : [],
+      trailers: {
+        highlights: [
+          {
+            microtrailer: [
+              { filename: `${appid}/1/abc/2/microtrailer.webm`, type: "video/webm" },
+              { filename: "../fora.exe?x=.mp4", type: "video/mp4" },
+            ],
+          },
+        ],
+      },
       assets: {
         asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`,
         header: "a1/header.jpg",
@@ -96,6 +114,7 @@ export async function startApi() {
           STEAM_PROFILE_URL: `${steam.base}/profiles/`,
           STEAM_STORE_URL: `${steam.base}/items`,
           STEAM_QUERY_URL: `${steam.base}/query`,
+          STEAM_TAGS_URL: `${steam.base}/tags`,
         },
         secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}` },
       },
