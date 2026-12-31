@@ -94,3 +94,20 @@ Fora da primeira etapa. Podem esperar.
 ## D-021: Só atribuir sessões com a conta comprovada
 
 31/12/2026 · Aceita, pedida pelo responsável do projeto. O registro de sessões da Steam não diz a conta. Uma sessão só é atribuída quando todos os sinais daquele uso da Steam, entre uma abertura e outra, apontam para uma única conta e há sinal antes do início do jogo. As demais ficam no computador, sem conta, e nunca são enviadas. Na medição, 523 de 527 sessões foram identificadas.
+
+## D-022: Dados locais e dados da API lado a lado
+
+31/12/2026 · Aceita com a segunda etapa. O AppID da Steam liga tudo, e cada informação guarda a origem:
+
+| Informação                                   | Onde fica                                   | Quem grava              |
+| -------------------------------------------- | ------------------------------------------- | ----------------------- |
+| Sessões medidas, com início e fim            | `play_sessions`                             | Coletor                 |
+| Total acumulado, lido no computador          | `game_totals`, com `source = 'steam_local'` | Coletor                 |
+| Total acumulado, informado pela API          | `game_totals`, com `source = 'steam_api'`   | Integração com a API    |
+| Instalados e itens da Oficina                | `installed_games`, `workshop_items`         | Coletor, por computador |
+| Uso da família, instalações e desinstalações | `family_games`, `install_events`            | Coletor                 |
+
+- **Nunca somar origens:** os dois totais são o mesmo número da Steam visto de lugares diferentes, e as sessões já estão dentro dele. A tela escolhe uma origem ou mostra as duas identificadas.
+- **Instalado é fato do computador**, não da conta. A licença só aparece quando comprovada.
+- **Desconhecido é NULL**, nunca zero.
+- O que sai do computador passa a incluir: jogos instalados e tamanho, tempo total e última vez jogado da conta conectada, códigos dos itens da Oficina, datas de uso da família e de instalação. O dono da licença, caminhos e outras contas não saem.
