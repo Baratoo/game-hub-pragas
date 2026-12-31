@@ -404,7 +404,7 @@ Pesquisa completa em GH-030. Já confirmado no [portal](https://developer.riotga
 
 Não confirmado: se a chave pessoal dá acesso ao Valorant, até onde vai o histórico e se um site publicado, mas usado só por nós dois, se enquadra na chave pessoal.
 
-## Desempenho das imagens (GH-068)
+## Desempenho das imagens (GH-069)
 
 31/12/2026 · Medido no Chromium, com 285 jogos de uma conta real, imagens do servidor da Steam e uma conexão simulada de 10 Mb/s com 60 ms de atraso e API respondendo em 150 ms. Mediana de três aberturas sem cache.
 

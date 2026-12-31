@@ -64,7 +64,8 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-065 | Acertos da Biblioteca com contas reais          | P1         | Concluída    | GH-064                 |
 | GH-066 | Leitura automática e aplicativos sem nome       | P1         | Em revisão   | GH-065                 |
 | GH-067 | Mostrar os jogos da Família Steam               | P1         | Em andamento | GH-064                 |
-| GH-068 | Acelerar as imagens                             | P1         | Em revisão   | GH-064                 |
+| GH-068 | Painel de filtros e jogos fora da conta         | P1         | Concluída    | GH-064                 |
+| GH-069 | Acelerar as imagens                             | P1         | Em revisão   | GH-064                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída    | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente     | GH-046                 |
@@ -618,11 +619,24 @@ Prioridade: P1 · Status: Em andamento · Depende de: GH-064
 - [ ] Biblioteca separa próprio, compartilhado e histórico, com filtro
 - [ ] Estrutura pronta para uma futura aba Família Steam
 
-### GH-068: Acelerar as imagens
+### GH-068: Painel de filtros e jogos fora da conta
+
+Pedido de um dos responsáveis: filtros da Biblioteca em um painel, como na Steam, e retirada dos jogos que não estão mais na conta dele (D-030).
+
+Prioridade: P1 · Status: Concluída · Depende de: GH-064
+
+- [x] Botão ao lado da busca abre o painel; fora dele aparece só o que está em uso
+- [x] Várias opções por categoria, combinadas entre si e com a busca; limpar tudo; links antigos funcionam
+- [x] Jogo removido não volta pelo coletor nem pela leitura da conta, com teste
+- [x] Lista do que será removido aprovada pela pessoa
+- [x] Migration `0007_removed_games.sql` aplicada, remoção feita com cópia de segurança e site publicado em 31/12/2026
+- [x] Conferido com a conta real que nada volta depois de o coletor e a conta sincronizarem
+
+### GH-069: Acelerar as imagens
 
 Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 
-- [x] Desempenho medido antes e depois ([resultados](RESEARCH.md#desempenho-das-imagens-gh-068))
+- [x] Desempenho medido antes e depois ([resultados](RESEARCH.md#desempenho-das-imagens-gh-069))
 - [x] Conta, jogos e conexão com as imagens pedidos junto com a página, e não um depois do outro
 - [x] Banner da visão geral sem esperar a loja; no celular, uma imagem menor
 - [x] Miniaturas pequenas baixam a versão de 292 px

@@ -88,6 +88,14 @@ const library = {
   ],
 };
 
+/** Marca uma opção no painel de filtros e o fecha. */
+async function mark(page: Page, option: string) {
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await page.getByRole("checkbox", { name: option, exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Filtros" })).toBeHidden();
+}
+
 test("lista os jogos, busca, filtra e mantém a escolha ao voltar", async ({ page }) => {
   await signedIn(page, [session(0, 1), session(1, 4)]);
   await reply(page, library);
@@ -102,7 +110,7 @@ test("lista os jogos, busca, filtra e mantém a escolha ao voltar", async ({ pag
   await expect(list.getByText("Sem tempo registrado")).toHaveCount(2);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
-  await page.getByRole("button", { name: "Instalados" }).click();
+  await mark(page, "Instalados");
   await expect(list.getByRole("listitem")).toHaveCount(2);
   await page.getByLabel("Buscar jogo").fill("acucar");
   await expect(list.getByRole("listitem")).toHaveCount(1);
@@ -115,10 +123,7 @@ test("lista os jogos, busca, filtra e mantém a escolha ao voltar", async ({ pag
   await expect(page.getByText("Nenhum jogo encontrado")).toBeVisible();
 });
 
-test("filtra pelo estado e guarda as escolhas também na página do jogo", async ({
-  page,
-  isMobile,
-}) => {
+test("filtra pelo estado e guarda as escolhas também na página do jogo", async ({ page }) => {
   await signedIn(page);
   await reply(page, {
     games: [
@@ -138,11 +143,10 @@ test("filtra pelo estado e guarda as escolhas também na página do jogo", async
   await expect(list.getByRole("listitem")).toHaveCount(60);
   await page.getByRole("button", { name: "Mostrar mais jogos" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(71);
-  await page.getByRole("button", { name: "Favoritos", exact: true }).click();
+  await mark(page, "Favoritos");
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await page.getByRole("button", { name: "Todos", exact: true }).click();
-  if (isMobile) await page.getByRole("button", { name: "Filtros" }).click();
-  await page.getByLabel("Filtrar por estado").selectOption("Finalizado");
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await mark(page, "Finalizado");
   await expect(list.getByRole("listitem")).toHaveCount(1);
 
   await list.getByRole("link", { name: "Pokémon fictício", exact: true }).click();
@@ -152,7 +156,9 @@ test("filtra pelo estado e guarda as escolhas também na página do jogo", async
   await page.getByRole("button", { name: "Favoritar Pokémon fictício" }).click();
   await page.goBack();
   // A escolha vale em todas as telas, e o filtro continua.
-  await expect(page.getByLabel("Filtrar por estado")).toHaveValue("finished");
+  await expect(
+    page.getByRole("button", { name: "Tirar o filtro Estado do jogo: Finalizado" }),
+  ).toBeVisible();
   await expect(list.getByRole("button", { name: "Favoritar Pokémon fictício" })).toHaveAttribute(
     "aria-pressed",
     "true",

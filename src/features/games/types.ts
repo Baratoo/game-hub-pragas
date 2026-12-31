@@ -32,6 +32,8 @@ export type LocalGame = {
   capsuleUrl: string | null;
   /** A Steam lista o jogo na conta da pessoa. null enquanto a conta nunca foi lida. */
   owned: boolean | null;
+  /** Quando o site viu o jogo na conta pela primeira vez. Não é a data da compra. */
+  addedAt: number | null;
   /** Programa, e não jogo, segundo a loja. */
   program: boolean;
   /** Marcadores da loja. */
