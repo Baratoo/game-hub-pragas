@@ -8,11 +8,11 @@ Atualizado em 31/12/2026.
 
 **Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Falta conferir horas, datas e conquistas com a Steam (GH-037).
 
-**Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Falta uma pessoa da família instalar o coletor, ler o QR Code e conferir o resultado com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
+**Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Falta uma pessoa da família instalar o coletor 0.4.0, ler o QR Code e conferir o resultado com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
 
-**Aba Loja pronta na `main`, ainda não publicada** (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Não precisa de migration. Depois de publicar, falta medir o processamento na Cloudflare e conferir com contas reais.
+**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais.
 
-**Coletor que se atualiza sozinho pronto, falta publicar** (GH-074, D-033). Ordem, com autorização: migration `0009`, site e coletor 0.4.0. É a última instalação manual em cada computador.
+**Coletor 0.4.0 lançado, com atualização automática** (GH-074, D-033) em 31/12/2026, com a migration `0009` aplicada. É a última instalação manual em cada computador. A troca automática só será vista na próxima versão.
 
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
@@ -28,7 +28,7 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragasdev.workers.dev>.
 
-**Coletor 0.3.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
+**Coletor 0.4.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
 
 ## Validado nos dois computadores
 
