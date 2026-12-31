@@ -71,6 +71,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-072 | Loja: página                                    | P1         | Em revisão | GH-071                 |
 | GH-073 | Loja: banners e descobertas                     | P1         | Em revisão | GH-072                 |
 | GH-074 | Coletor que se atualiza sozinho                 | P1         | Em revisão | GH-067                 |
+| GH-076 | Aviso de versão nova do site e do coletor       | P1         | Em revisão | GH-074                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -622,7 +623,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 - [x] Biblioteca junta próprio e compartilhado pelo número do jogo, sem somar horas nem perder favorito e estado
 - [x] Aba Família: membros, números, busca, filtros e ordenação; donos e cópias também na página do jogo
 - [x] Migration `0008` aplicada, site publicado e coletor 0.3.0 lançado em 31/12/2026
-- [ ] Conferido de ponta a ponta com a conta real, com o processamento medido na Cloudflare
+- [x] Conferido de ponta a ponta com a conta real em 31/12/2026: 6 membros, 303 jogos, até 5 ms por envio e 4 ms na aba
 - [ ] Comparação com a tela da Steam
 
 ### GH-068: Painel de filtros e jogos fora da conta
@@ -699,6 +700,19 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-067
 - [x] Versão de cada computador na página Computadores; tela que depende do coletor diz a versão mínima
 - [x] Migration `0009` aplicada, site publicado e coletor 0.4.0 lançado em 31/12/2026
 - [ ] Troca automática vista de ponta a ponta, na primeira versão depois da 0.4.0
+
+### GH-076: Aviso de versão nova do site e do coletor
+
+Pedido de um dos responsáveis (D-034).
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-074
+
+- [x] Aviso discreto e botão próprio para o site e para o coletor
+- [x] Confere ao abrir, de tempos em tempos e ao voltar para a aba
+- [x] Versões em uso no rodapé
+- [x] Botão do site pede a atualização ao coletor 0.5.0
+- [ ] Site publicado e coletor 0.5.0 lançado, com autorização
+- [ ] Troca da 0.4.0 para a 0.5.0 vista em um computador real
 
 ## Fase 3: Biblioteca pessoal
 

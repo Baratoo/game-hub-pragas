@@ -221,3 +221,14 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Reaproveita o instalador:** o arquivo baixado fecha o antigo e ocupa o lugar dele, com o mesmo código de quem abre à mão. Se a troca falhar, o antigo volta a rodar.
 - **Versão mínima por tela**, em `src/lib/collector.ts`. O coletor informa a versão no cabeçalho de cada envio; sem essa informação, é tratado como antigo.
 - **Sem biblioteca nova.**
+
+## D-034: Versões visíveis e aviso de atualização
+
+31/12/2026 · Pedida por um dos responsáveis.
+
+- **Dois avisos separados**, pequenos, embaixo à direita: um para o site, outro para o coletor. Fechar vale para aquela versão. As versões em uso ficam no rodapé.
+- **Quando confere:** ao abrir a página, a cada dez minutos e ao voltar para a aba.
+- **Versão do site:** os dois primeiros números vêm do `package.json`; o último é a quantidade de commits da `main`, calculada no build. Sobe sozinho e não cria conflito entre nós dois. A aba aberta compara com o arquivo `/version.json`, que não gasta processamento.
+- **Versão do coletor:** a página pergunta direto ao GitHub, para nunca anunciar uma versão que ainda não foi lançada. A política de segurança do site libera só esse endereço. O GitHub vê o endereço de internet de quem abre o site, como a Steam já vê nas imagens. Se ele não responder, não há aviso.
+- **Botão do coletor:** abre `gamehub-pragas://atualizar`, que o coletor 0.5.0 registra no Windows. Qualquer página poderia usar esse endereço, por isso ele só manda procurar a versão publicada, o que já acontece de hora em hora, e não aceita mais nada. Antes da 0.5.0, o botão leva ao download.
+- **Só no Windows e só para computador usado nos últimos 30 dias.** No celular, o aviso do coletor não aparece.

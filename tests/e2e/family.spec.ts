@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./test";
 
 const now = Math.floor(Date.now() / 1000);
 const member = (steamId: string, name: string, me = false) => ({

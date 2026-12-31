@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./test";
 
 const now = Math.floor(Date.now() / 1000);
 const [RPG, FANTASY, RACING, CARS] = [122, 1684, 699, 1644];

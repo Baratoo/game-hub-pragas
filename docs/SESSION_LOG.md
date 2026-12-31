@@ -360,3 +360,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** páginas respondendo e iguais ao build, API fechada sem entrada, e a 0.4.0 encontrada, baixada e conferida pelo atualizador, sem instalar.
 - **Não comprovado:** a troca automática, a primeira leitura da família e a Loja com contas reais.
 - **Próximo passo:** instalar a 0.4.0 nos dois computadores e ler o QR Code da família em um deles.
+
+## 31/12/2026: Aviso de versão nova (GH-076)
+
+- **Feito:** avisos separados do site e do coletor, versões no rodapé e botão que pede a atualização ao coletor 0.5.0. Testes de navegador deixaram de poder falar com o GitHub (`tests/e2e/test.ts`).
+- **Comprovado:** a Família Steam de ponta a ponta com a conta real, e a tarefa periódica com a Loja em 4 ms.
+- **Decisão:** D-034.
+- **Próximo passo:** com autorização, publicar o site e lançar o coletor 0.5.0, que também prova a troca automática.

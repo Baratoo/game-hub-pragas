@@ -2,9 +2,13 @@
 
 import { createContext, use } from "react";
 
-import type { Me } from "@/lib/api";
+import type { Device, Me } from "@/lib/api";
 
-type Account = { me: Me; removeDevice: (id: number) => void };
+type Account = {
+  me: Me;
+  removeDevice: (id: number) => void;
+  setDevices: (devices: Device[]) => void;
+};
 
 export const AccountContext = createContext<Account | null>(null);
 
