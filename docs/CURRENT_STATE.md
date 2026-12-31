@@ -6,9 +6,7 @@ Atualizado em 31/12/2026.
 
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
-**Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. O código está no repositório público [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o CI passou no primeiro push. Ainda não existe banco de dados ou site publicado.
-
-Nenhuma funcionalidade de negócio foi implementada.
+**Fase 0 (Fundação).** Concluída neste computador; falta o segundo (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
 ## Validado neste computador
 
@@ -22,7 +20,7 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Bloqueios
 
-- A conta da Cloudflare e o login precisam ser feitos por uma pessoa (GH-026).
+- Falta o teste real da primeira etapa (GH-046): entrar com a Steam, conectar o coletor e abrir um jogo.
 - O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
@@ -34,6 +32,6 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 ## Pontos de atenção
 
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
-- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medir no primeiro deploy (GH-026).
-- Ainda não testado: entrar com a Steam a partir da Cloudflare e detectar uma sessão ao vivo.
+- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medido até 1 ms; falta medir o envio de sessões.
+- Ainda não testado: detectar uma sessão ao vivo com um jogo real. A Steam já respondeu às conferências feitas pela Cloudflare.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).

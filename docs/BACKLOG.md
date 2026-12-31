@@ -35,8 +35,8 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-038 | Investigar arquitetura desktop ou híbrida      | P1         | Concluída  | GH-014, GH-016         |
 | GH-039 | Preparar o repositório para web, API e coletor | P0         | Concluída  | nenhuma                |
 | GH-040 | Criar o banco D1 e a base da API               | P0         | Concluída  | GH-039                 |
-| GH-022 | Entrar com a Steam                             | P0         | Em revisão | GH-040                 |
-| GH-026 | Publicar na Cloudflare                         | P0         | Pendente   | GH-022                 |
+| GH-022 | Entrar com a Steam                             | P0         | Concluída  | GH-040                 |
+| GH-026 | Publicar na Cloudflare                         | P0         | Concluída  | GH-022                 |
 | GH-041 | Parear o coletor com a conta                   | P0         | Em revisão | GH-022                 |
 | GH-042 | Recuperar o histórico local da Steam           | P0         | Concluída  | GH-039                 |
 | GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Em revisão | GH-042                 |
@@ -273,7 +273,7 @@ Prioridade: P0 · Status: Concluída · Depende de: GH-039
 
 OpenID da Steam, lista de pessoas permitidas e sessão por cookie seguro.
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-040
+Prioridade: P0 · Status: Concluída · Depende de: GH-040
 
 - [x] Resposta forjada, repetida ou de outro endereço é recusada, com teste
 - [x] Quem está fora da lista não entra
@@ -283,12 +283,12 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-040
 
 Primeiro deploy, com um banco de produção.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-022
+Prioridade: P0 · Status: Concluída · Depende de: GH-022
 
-- [ ] Site abre no endereço workers.dev
-- [ ] Entrar com a Steam funciona a partir da Cloudflare
-- [ ] Processamento medido dentro dos 10 ms
-- [ ] Push não dispara deploy
+- [x] Site abre no endereço workers.dev
+- [x] Entrar com a Steam funciona a partir da Cloudflare
+- [x] Processamento medido dentro dos 10 ms
+- [x] Push não dispara deploy
 
 ### GH-041: Parear o coletor com a conta
 

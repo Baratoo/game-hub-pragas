@@ -2,9 +2,9 @@
 
 **Minha vida gamer.** Um diário pessoal do que jogamos, quando, por quanto tempo, o que terminamos e com quem.
 
-> Em fase de fundação: existe uma página inicial, e as funcionalidades ainda serão construídas. Veja a [situação atual](docs/CURRENT_STATE.md).
+> Primeira versão publicada em <https://game-hub-pragas.pragas-telas.workers.dev>, só para pessoas convidadas. Veja a [situação atual](docs/CURRENT_STATE.md).
 
-Next.js, React, TypeScript, Tailwind CSS e shadcn/ui. Um coletor para Windows em C# e a Cloudflare (site, API e banco) entrarão na primeira etapa.
+Next.js, React, TypeScript, Tailwind CSS e shadcn/ui. Um coletor para Windows em C# registra as sessões da Steam, e a Cloudflare hospeda o site, a API e o banco.
 
 ## Começar no Windows
 

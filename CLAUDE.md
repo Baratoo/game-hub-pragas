@@ -68,15 +68,16 @@ O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Nã
 
 ## Mapa da documentação
 
-| Preciso saber                          | Arquivo                 |
-| -------------------------------------- | ----------------------- |
-| Situação atual e próximos passos       | `docs/CURRENT_STATE.md` |
-| Tarefas e critérios                    | `docs/BACKLOG.md`       |
-| Regras de Git, testes e segurança      | `docs/WORKFLOW.md`      |
-| O que o produto deve fazer             | `docs/SCOPE.md`         |
-| Fases                                  | `docs/ROADMAP.md`       |
-| Estrutura, stack e infraestrutura      | `docs/ARCHITECTURE.md`  |
-| Por que decidimos algo                 | `docs/DECISIONS.md`     |
-| APIs, limites e pesquisas              | `docs/RESEARCH.md`      |
-| Skills, plugins, hooks, subagents, MCP | `docs/SKILLS.md`        |
-| Histórico das sessões                  | `docs/SESSION_LOG.md`   |
+| Preciso saber                          | Arquivo                  |
+| -------------------------------------- | ------------------------ |
+| Situação atual e próximos passos       | `docs/CURRENT_STATE.md`  |
+| Tarefas e critérios                    | `docs/BACKLOG.md`        |
+| Regras de Git, testes e segurança      | `docs/WORKFLOW.md`       |
+| O que o produto deve fazer             | `docs/SCOPE.md`          |
+| Fases                                  | `docs/ROADMAP.md`        |
+| Estrutura, stack e infraestrutura      | `docs/ARCHITECTURE.md`   |
+| Cloudflare: publicar e mudar de conta  | `docs/INFRASTRUCTURE.md` |
+| Por que decidimos algo                 | `docs/DECISIONS.md`      |
+| APIs, limites e pesquisas              | `docs/RESEARCH.md`       |
+| Skills, plugins, hooks, subagents, MCP | `docs/SKILLS.md`         |
+| Histórico das sessões                  | `docs/SESSION_LOG.md`    |

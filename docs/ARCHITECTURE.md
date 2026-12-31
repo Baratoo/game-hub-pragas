@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Arquitetura híbrida (D-016 a D-018), em um único repositório: um site para consultar e um **coletor**, programa leve no Windows que lê os registros da Steam. Tudo já roda localmente; a publicação é a GH-026.
+Arquitetura híbrida (D-016 a D-018), em um único repositório: um site para consultar e um **coletor**, programa leve no Windows que lê os registros da Steam. O site está publicado (veja [INFRASTRUCTURE.md](INFRASTRUCTURE.md)).
 
 ```text
 Steam no PC → Coletor (C#, SQLite local) ─┐
@@ -112,7 +112,7 @@ Tema escuro único, roxo profundo com âmbar, definido por variáveis em `src/ap
 
 ## Infraestrutura gratuita
 
-Nada foi provisionado. Não exige serviço pago.
+Publicada em 31/12/2026, sem serviço pago. Recursos, publicação e mudança de conta em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Serviço               | Uso           | Limite gratuito                                                                                                                                          |
 | --------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
