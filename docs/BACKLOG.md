@@ -688,7 +688,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-072
 
 - [x] Banners escolhidos sozinhos, cada um com o motivo real
 - [x] Espaço para jogos fora dos gêneros principais
-- [ ] Site publicado e conferido com conta real
+- [x] Site publicado em 31/12/2026
+- [ ] Conferido com conta real
 
 ### GH-075: Loja, prévia com trailer em todas as seções
 
@@ -699,7 +700,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-072
 - [x] Prévia em recomendados, ofertas, em alta, descobertas e mais vendidos, com o preço
 - [x] Trailer carregado só quando a prévia abre, um por vez, e parado para quem prefere menos movimento
 - [x] No toque, a capa continua sendo um link para a Steam
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ### GH-074: Coletor que se atualiza sozinho
 
@@ -740,7 +741,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-075
 - [x] Fileira e página não mudam de altura, também nas bordas e na última página
 - [x] Mesma prévia em todas as seções; os mais vendidos viraram uma fileira numerada
 - [x] Teclado, toque e movimento reduzido conferidos; visão geral sem mudança
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ## Fase 3: Biblioteca pessoal
 

@@ -386,3 +386,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Comprovado:** troca da 0.4.0 para a 0.5.0 em um computador real. O endereço `gamehub-pragas://` é aceito pelo Windows, sem abrir um segundo coletor.
 - **Medido em produção:** Loja e tarefa periódica até 4 ms, Família 6 ms, Biblioteca e visão geral 7 ms, envio de sessões 9 ms. O limite é 10 ms: o envio é o primeiro a vigiar.
 - **Não comprovado:** troca pelo botão do site e pela busca de hora em hora.
+
+## 31/12/2026: Publicação da prévia da Loja (GH-075 e GH-077)
+
+- **Feito:** site 0.1.78 publicado, versão `5a77793f` na Cloudflare, com autorização de um dos responsáveis. Sem migration.
+- **Validações:** páginas no ar iguais ao build, API fechada sem entrada e prévia abrindo dentro da fileira no site publicado, com dados inventados só no navegador do teste.
+- **Medido em produção:** com uma conta real, as rotas da Loja gastaram até 3 ms.
+- **Não comprovado:** se as sugestões fazem sentido para cada pessoa.
+- **Próximo passo:** cada um abrir a Loja e dizer o que achou das sugestões.
