@@ -247,17 +247,25 @@ export async function gamesToCheck(db: D1Database, retryBefore: number, limit: n
   return results.map((row) => row.appId);
 }
 
-export async function saveGame(
+/** Guarda o que a loja respondeu. Jogo sem resposta só fica marcado como consultado. */
+export async function saveGames(
   db: D1Database,
-  appId: number,
-  details: { name: string; imageUrl: string } | null,
+  appIds: number[],
+  found: Map<number, { name: string; imageUrl: string }>,
   now: number,
 ) {
+  const rows = appIds.map((id) => [
+    id,
+    found.get(id)?.name ?? null,
+    found.get(id)?.imageUrl ?? null,
+  ]);
   await db
     .prepare(
-      `UPDATE games SET name = COALESCE(?, name), image_url = ?, checked_at = ? WHERE app_id = ?`,
+      `UPDATE games SET name = COALESCE(j.value ->> 1, name), image_url = j.value ->> 2,
+              checked_at = ?1
+       FROM json_each(?2) j WHERE app_id = j.value ->> 0`,
     )
-    .bind(details?.name ?? null, details?.imageUrl ?? null, now, appId)
+    .bind(now, JSON.stringify(rows))
     .run();
 }
 

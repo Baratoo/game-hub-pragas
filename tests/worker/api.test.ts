@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ANA, type Api, BIA, INTRUSO, startApi } from "./server";
 
@@ -253,6 +253,29 @@ describe("sincronização", () => {
     expect(seen.length).toBe(me.summary.sessions);
   });
 
+  it("busca de uma vez as capas de todos os jogos de um envio", async () => {
+    const { session } = await api.login(ANA);
+    const { token } = await pairedToken(session);
+    const ids = [201, 202, 203, 204, 205, 206, 999];
+    const sessions = ids.map((appId, i) => {
+      const startedAt = START + 8e5 + i * 200;
+      return jogo({ appId, name: null, startedAt, endedAt: startedAt + 90 });
+    });
+    const calls = api.steam.state.storeCalls;
+    await api.post("/api/sync/sessions", { steamId: ANA, sessions }, token);
+
+    const covers = async () => {
+      const mine: { appId: number; imageUrl: string | null }[] = await items(session);
+      return new Map(mine.map((item) => [item.appId, item.imageUrl]));
+    };
+    await vi.waitFor(async () => {
+      const found = await covers();
+      expect(ids.filter((id) => found.get(id))).toEqual([201, 202, 203, 204, 205, 206]);
+    });
+    expect((await covers()).get(999)).toBeNull();
+    expect(api.steam.state.storeCalls).toBe(calls + 1);
+  });
+
   it("a tarefa diária completa jogos e apaga acessos vencidos", async () => {
     const { session } = await api.login(ANA);
     const { token } = await pairedToken(session);
@@ -266,7 +289,9 @@ describe("sincronização", () => {
     expect(await api.worker.scheduled({ cron: "17 9 * * *" })).toMatchObject({ outcome: "ok" });
     const [game] = (await items(session)).filter((item: { appId: number }) => item.appId === 50);
     expect(game).toMatchObject({ name: "Jogo 50" });
-    expect(game.imageUrl).toMatch(/steamstatic\.com\/50\.jpg$/);
+    expect(game.imageUrl).toBe(
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/50/a1/header.jpg?t=1",
+    );
     expect((await DB.prepare("SELECT * FROM login_nonces").all()).results).toEqual([]);
   });
 });
