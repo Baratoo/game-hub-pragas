@@ -598,8 +598,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-065
 - [x] Aplicativos internos da Steam com nome e só no filtro Programas
 - [x] Jogos encerrados e uma demo com nome
 - [x] Biblioteca, conquistas e loja em pedidos separados e menores, para caber em 10 ms
-- [ ] Processamento medido de novo depois de publicar
-- [ ] Migration `0006_internal_apps.sql` aplicada e site publicado
+- [x] Processamento medido em produção: até 8 ms, dos 10 ms permitidos
+- [x] Migration `0006_internal_apps.sql` aplicada e site publicado em 31/12/2026
 - [ ] Descobrir o nome dos jogos 704580, 2757800, 3424520 e 4747510, vistos em outra conta
 
 ## Fase 3: Biblioteca pessoal
