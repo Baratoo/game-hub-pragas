@@ -130,3 +130,11 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Recomendações** partem dos três jogos com mais tempo recente (o peso cai à metade em 90 dias) e buscam na loja os mais procurados com os mesmos dois gêneros principais, com pelo menos 75% de avaliações positivas e 200 avaliações. Conteúdo sexual explícito fica de fora.
 - **Nada é guardado:** a loja é consultada a cada abertura da página. Só números de jogos e gêneros vão para a Steam, nunca quem perguntou.
 - **Limite conhecido:** um jogo comprado e nunca aberto pode ser sugerido, até a biblioteca completa chegar (GH-024).
+
+## D-026: Conta da Cloudflare só do projeto
+
+31/12/2026 · Pedida por um dos responsáveis. O projeto saiu da conta pessoal de um deles para uma conta própria, gratuita, em que **os dois podem publicar**, cada um com o próprio login. Assim ninguém compartilha senha nem enxerga outros projetos.
+
+- **Endereço:** `game-hub-pragas.pragasdev.workers.dev`. O antigo leva ao novo enquanto o atalho existir.
+- **`account_id` fixo em `wrangler.jsonc`:** publicar com o login errado falha, em vez de criar um site repetido.
+- **Deploy continua manual e com autorização** (D-012). Ter acesso não muda isso.

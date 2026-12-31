@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "game-hub-pragas",
+  // Fixa a conta do projeto: publicar com outra conta falha em vez de criar um site repetido.
+  "account_id": "b5196e324a91a5c7c4dc60e0909b18d4",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-15",
   "workers_dev": true,
@@ -16,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "game-hub-pragas",
-      "database_id": "08326227-804d-4010-9600-f199565689e2",
+      "database_id": "ab7cfaa0-6c80-462e-aaa2-6a5ca8c885df",
       "migrations_dir": "migrations",
     },
   ],

@@ -19,7 +19,7 @@
     <!-- Sem dados de depuração: eles levariam caminhos deste computador para o arquivo público. -->
     <DebugType>none</DebugType>
     <!-- Endereço do site gravado no programa. Para outro: -p:Site=https://... -->
-    <Site Condition="'$(Site)' == ''">https://game-hub-pragas.pragas-telas.workers.dev</Site>
+    <Site Condition="'$(Site)' == ''">https://game-hub-pragas.pragasdev.workers.dev</Site>
   </PropertyGroup>
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
