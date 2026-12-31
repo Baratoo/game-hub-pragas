@@ -85,7 +85,7 @@ public static class Pairing
     {
         var body = Encoding.UTF8.GetBytes(
             "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Game Hub Pragas</title>"
-            + "<style>body{background:#20183e;color:#f5f3ff;font:1.5rem system-ui;padding:3rem}</style>"
+            + "<style>body{background:#120c0d;color:#faf8f8;font:1.5rem system-ui;padding:3rem}</style>"
             + $"<p>{message}</p></html>");
         var head = Encoding.ASCII.GetBytes(
             $"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\n"

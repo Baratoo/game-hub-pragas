@@ -108,7 +108,7 @@ Criar cada pasta só quando houver código para ela:
 
 ## Visual
 
-Tema escuro único, roxo profundo com âmbar, definido por variáveis em `src/app/globals.css`. Use as cores pelos nomes (`bg-background`, `text-primary`). O besouro em pixel art é desenho próprio.
+Tema escuro único com as cores do emblema do Pragas Club: preto, roxo do lenço, cinza do pelo e dourado dos anéis, definidas em `src/app/globals.css`. Use as cores pelos nomes (`bg-background`, `bg-primary`, `text-gold`). O emblema e o rato ficam em `public/` e aparecem por `src/components/logo.tsx`; o mesmo rato é o ícone do site e do coletor.
 
 ## Infraestrutura gratuita
 

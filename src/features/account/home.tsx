@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-import { PixelBug } from "@/components/pixel-bug";
+import { Badge, Mascot } from "@/components/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDuration } from "@/features/history/format";
 import { History } from "@/features/history/history";
@@ -30,32 +30,34 @@ function LoginError() {
 
 function Welcome({ state }: { state: "loading" | "error" | "out" }) {
   return (
-    <main className="flex flex-1 flex-col justify-center gap-10 px-6 py-16 sm:px-12 lg:px-24">
-      <PixelBug className="h-auto w-28 text-primary sm:w-40" />
-      <div className="flex flex-col gap-4">
-        <h1 className="max-w-3xl text-5xl leading-none font-extrabold tracking-tight text-balance sm:text-7xl lg:text-8xl">
-          Game Hub Pragas
-        </h1>
-        <p className="text-xl text-muted-foreground sm:text-2xl">Minha vida gamer</p>
-      </div>
-      <div className="flex min-h-24 flex-col items-start gap-4">
-        <Suspense>
-          <LoginError />
-        </Suspense>
-        {state === "loading" && <p role="status">Carregando…</p>}
-        {state === "error" && (
-          <>
-            <p role="alert">Não foi possível falar com o servidor. Confira a internet.</p>
-            <Button size="lg" onClick={() => location.reload()}>
-              Tentar de novo
-            </Button>
-          </>
-        )}
-        {state === "out" && (
-          <a className={buttonVariants({ size: "lg" })} href={loginPath()}>
-            Entrar com a Steam
-          </a>
-        )}
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 px-6 py-12 sm:px-12 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-16">
+      <Badge className="h-auto w-56 sm:w-72 lg:w-md" />
+      <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-4">
+          <h1 className="max-w-xl text-5xl leading-none font-extrabold tracking-tight text-balance sm:text-7xl">
+            Game Hub Pragas
+          </h1>
+          <p className="text-xl text-muted-foreground sm:text-2xl">Minha vida gamer</p>
+        </div>
+        <div className="flex min-h-24 flex-col items-start gap-4">
+          <Suspense>
+            <LoginError />
+          </Suspense>
+          {state === "loading" && <p role="status">Carregando…</p>}
+          {state === "error" && (
+            <>
+              <p role="alert">Não foi possível falar com o servidor. Confira a internet.</p>
+              <Button size="lg" onClick={() => location.reload()}>
+                Tentar de novo
+              </Button>
+            </>
+          )}
+          {state === "out" && (
+            <a className={buttonVariants({ size: "lg" })} href={loginPath()}>
+              Entrar com a Steam
+            </a>
+          )}
+        </div>
       </div>
     </main>
   );
@@ -73,7 +75,7 @@ function Diary({ me }: { me: Me }) {
       <header className="flex flex-col gap-10">
         <div className="flex items-center justify-between gap-4">
           <h1 className="flex items-center gap-3 font-extrabold tracking-tight">
-            <PixelBug className="h-auto w-9 text-primary" />
+            <Mascot className="size-12" />
             Game Hub Pragas
           </h1>
           <Button variant="ghost" onClick={leave}>
