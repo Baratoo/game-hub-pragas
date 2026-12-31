@@ -288,3 +288,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Medido na Cloudflare:** leitura da conta 4 ms; conquistas de 2 a 6 ms; tarefa periódica 8 ms. Antes, 12 ms. O limite é 10 ms.
 - **Validações:** três contas lidas sem falha, com conquistas de 112, 203 e 194 jogos consultadas.
 - **Próximo passo:** cada pessoa comparar alguns jogos com a Steam (GH-037) e descobrir o nome de quatro jogos vistos em outras contas.
+
+## 31/12/2026: Pesquisa da Família Steam
+
+- **Feito:** pesquisa da GH-067, sem código.
+- **Resultado:** os arquivos locais encontram 97% dos jogos compartilháveis conferidos, mas misturam contas e não dizem o dono. A API oficial, consultada por membro, resolve isso.
+- **Descartado:** token da sessão e o arquivo de licenças codificado.
+- **Próximo passo:** os responsáveis escolherem a forma de coleta.

@@ -169,6 +169,34 @@ Testado em 31/12/2026, sem chave, com jogos públicos:
 - **Aplicativos internos:** a loja não informa nome nem tipo de 218, 480, 241100 e 1182480. O registro local da Steam (`appcache/appinfo/`, 31/12/2026) diz: Source SDK Base 2007 (ferramenta), Spacewar, Steam Input Configs e EALink (configuração). O 480 é o [aplicativo de exemplo da Valve](https://partner.steamgames.com/doc/sdk/api/example); jogos de fora da loja podem usar esse número, e o tempo fica registrado nele. Nomes gravados na migration `0006`.
 - **D1:** um `UNION` aceita no máximo cinco partes.
 
+### Jogos da Família Steam (GH-067)
+
+Pergunta: dá para listar o que a família compartilha, inclusive o que nunca foi instalado nem jogado? Testado em 31/12/2026, só leitura, em um computador com duas contas, uma delas em uma família. A conferência usou as bibliotecas que a API oficial informa de três membros.
+
+**Conclusão:** os arquivos locais encontram quase tudo, mas não provam sozinhos de quem é o jogo nem se ele ainda está disponível. Juntos com a API oficial, provam.
+
+| Fonte                                                          | O que traz                                                             | Problema                                                                                                        |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `userdata/<conta>/config/localconfig.vdf`, bloco `FamilyGroup` | Família e membros, por conta                                           | Não lista jogos. O bloco `SharedAuth` do mesmo arquivo é de autenticação: **nunca ler**                         |
+| `appcache/packageinfo.vdf`                                     | Pacotes de licença e seus jogos, inclusive os da família nunca abertos | Mistura todas as contas que já entraram no computador, não diz o dono e guarda pacotes vencidos                 |
+| `appcache/appinfo/`                                            | Nome e tipo de cada aplicativo                                         | Formato novo, dividido em 256 arquivos; não indica posse                                                        |
+| `appcache/librarycache`                                        | Pastas de capas                                                        | Não prova posse: é o critério do [steam-game-list-exporter](https://github.com/aesxsc/steam-game-list-exporter) |
+| `userdata/<conta>/config/librarycache`                         | Conquistas e detalhes vistos por aquela conta                          | Só uma parte dos jogos                                                                                          |
+| `userdata/<conta>/config/licensecache`                         | Provavelmente as licenças da conta                                     | Codificado pela Steam. **Não foi decodificado** e não deve ser                                                  |
+| `logs/librarysharing_log.txt`                                  | Jogos emprestados abertos e o dono                                     | Só o que foi aberto                                                                                             |
+| Loja, categoria 62, "Compartilhamento em família"              | Se o jogo pode ser compartilhado                                       | Não diz quem tem. Alguns gratuitos também têm a marca                                                           |
+
+**Conferência** com dois outros membros, sem contar jogos gratuitos:
+
+- Dos jogos deles com a categoria 62, 218 de 224 (97%) estavam no `packageinfo.vdf`. Parte dos que faltaram já foi gratuita.
+- Dos jogos sem a categoria 62, quase todos estavam fora. As exceções (como Hunt: Showdown e Call of Duty) mostram que a categoria também é necessária.
+- Jogos exclusivos da outra conta do computador, fora da família, também aparecem no `packageinfo.vdf`.
+- O arquivo tinha 54 pacotes de promoções vencidas e 13 inativos.
+
+**APIs internas:** `IFamilyGroupsService` tem [`GetFamilyGroupForUser`, `GetFamilyGroup` e `GetSharedLibraryApps`](https://github.com/SteamDatabase/Protobufs/blob/master/steam/steammessages_familygroups.steamclient.proto); a última devolve donos, motivo de exclusão e data de aquisição. Sem credencial, respondem 401, e não estão na lista pública de APIs. O [Playnite](https://github.com/JosefNemec/PlayniteExtensions/blob/master/source/Libraries/SteamLibrary/Services/FamilyGroupsService.cs) as usa com o token da sessão da pessoa. **Descartadas** aqui: esse token dá acesso à conta.
+
+**Falta comprovar:** se os membros que não usam o site têm os detalhes do jogo públicos, e a comparação com a tela da Steam.
+
 ### Histórico e sessões (GH-014)
 
 **Fato central:** nenhum método documentado informa sessões ou tempo por dia. A API oferece o total e as duas últimas semanas. Outros projetos chegam ao mesmo ponto e [guardam fotografias diárias](https://github.com/manuelgrabowski/steam-playtime-to-sqlite) (Comunidade).
