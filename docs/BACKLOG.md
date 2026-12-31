@@ -55,6 +55,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-056 | Criar a identidade visual e refazer as telas    | P1         | Concluída  | GH-052                 |
 | GH-057 | Transformar a visão geral em uma home gamer     | P1         | Concluída  | GH-056                 |
 | GH-058 | Listar os jogos e abrir a página de cada um     | P1         | Concluída  | GH-057                 |
+| GH-059 | Mudar para a conta da Cloudflare do projeto     | P1         | Em revisão | GH-058                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -493,6 +494,19 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-057
 - [x] Publicado
 
 Jogos comprados e nunca abertos ainda não aparecem: dependem da API da Steam (GH-024).
+
+### GH-059: Mudar para a conta da Cloudflare do projeto
+
+Os dois responsáveis passam a poder publicar, cada um com o próprio login (D-026).
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-058
+
+- [x] Dados idênticos nas duas contas, sem gravação simultânea
+- [x] Site publicado no endereço novo e o antigo levando a ele
+- [ ] Coletor 0.2.2 lançado e enviando para a conta nova
+- [ ] Coletor 0.2.2 no segundo computador
+- [ ] Segundo responsável convidado e com um deploy feito por ele
+- [ ] Worker e banco antigos excluídos, com autorização
 
 ## Fase 3: Biblioteca pessoal
 

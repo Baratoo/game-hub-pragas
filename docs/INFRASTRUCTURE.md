@@ -7,15 +7,37 @@ Tudo o que existe na Cloudflare, como publicar e como mudar de conta. Os motivos
 | Recurso       | Nome                                                | Onde está definido                   |
 | ------------- | --------------------------------------------------- | ------------------------------------ |
 | Worker        | `game-hub-pragas`                                   | `wrangler.jsonc`                     |
-| Endereço      | <https://game-hub-pragas.pragas-telas.workers.dev>  | subdomínio da conta e nome do Worker |
+| Endereço      | <https://game-hub-pragas.pragasdev.workers.dev>     | subdomínio da conta e nome do Worker |
 | Banco D1      | `game-hub-pragas`, região leste da América do Norte | `wrangler.jsonc` e `migrations/`     |
 | Tarefa diária | 09:17 UTC (06:17 em Brasília)                       | `triggers` em `wrangler.jsonc`       |
 | Segredo       | `ALLOWED_STEAM_IDS`                                 | só na Cloudflare                     |
-| Conta         | Plano gratuito, sem assinatura                      | acesso salvo por `wrangler login`    |
+| Conta         | Plano gratuito, só deste projeto, sem assinatura    | `account_id` em `wrangler.jsonc`     |
 
-O subdomínio `pragas-telas` já existia na conta e é compartilhado com outro Worker, também chamado `pragas-telas`. **Não faz parte deste projeto: não altere.**
+Os identificadores da conta e do banco em `wrangler.jsonc` não são segredo: sem acesso à conta, não abrem nada.
 
-O identificador do banco em `wrangler.jsonc` não é segredo: sem acesso à conta, ele não abre nada.
+### Conta antiga
+
+Até 31/12/2026 o projeto ficava em outra conta (D-026). Lá restam, até o responsável autorizar a exclusão:
+
+- **Worker `game-hub-pragas`:** só um atalho, sem banco. Leva as páginas ao endereço novo e responde 503 em `/api`, para o coletor antigo guardar a fila sem perder a conexão.
+- **Banco `game-hub-pragas`:** cópia parada no momento da troca. Nada grava nele.
+
+O Worker `pragas-telas`, da mesma conta, é de outro projeto: **não altere**.
+
+## Acesso para publicar
+
+Cada pessoa usa o próprio login da Cloudflare. Ninguém compartilha senha.
+
+1. Quem administra a conta convida o e-mail em **Manage Account > Members**, com o papel **Administrator**.
+2. A pessoa aceita o convite e, na pasta do projeto, roda `pnpm exec wrangler login`.
+3. Para conferir: `pnpm exec wrangler whoami` mostra a conta do `account_id`.
+
+Quem usa mais de uma conta da Cloudflare no computador pode separar os acessos:
+
+```powershell
+pnpm exec wrangler auth create gamehub       # entra com a conta do projeto
+pnpm exec wrangler auth activate gamehub .   # vale só para esta pasta
+```
 
 ## Publicar
 
@@ -51,21 +73,19 @@ O endereço do site fica gravado no programa (`Site`, em `collector/src/GameHub.
 
 ## Mudar de conta da Cloudflare
 
-1. **Copiar os dados**, ainda na conta atual. O arquivo tem dados pessoais: guarde fora do repositório e apague no fim.
+Feito em 31/12/2026, com menos de um minuto entre a pausa e a conferência dos dados. A cópia tem dados pessoais: guarde fora do repositório.
 
-   ```powershell
-   pnpm exec wrangler d1 export DB --remote --output "$HOME\gamehub-backup.sql"
-   ```
+1. **Entrar na conta nova** em um perfil separado, sem sair da atual: `pnpm exec wrangler auth create nova`. Confira qual é a conta antes de criar qualquer coisa. Use `--profile` em todo comando até o fim.
+2. **Preparar:** escolher o subdomínio, criar o banco com `wrangler d1 create game-hub-pragas --location enam`, trocar `account_id` e `database_id` em `wrangler.jsonc` e o endereço em `collector/src/GameHub.Collector.csproj`. Guarde uma cópia do `wrangler.jsonc` antigo. Compile e teste tudo antes de pausar.
+3. **Pausar o site antigo:** publicar no lugar dele um Worker sem banco e sem tarefa diária que responde **503** em `/api`. Nunca 401: com 401 o coletor apaga a conexão.
+4. **Copiar:** `wrangler d1 export DB --remote --output` na conta antiga e `wrangler d1 execute DB --remote --file` na nova. A cópia já traz as tabelas e o controle de migrations: não aplique as migrations antes.
+5. **Conferir:** comparar o conteúdo de todas as tabelas nos dois bancos, `PRAGMA foreign_key_check` e `wrangler d1 migrations list DB --remote`.
+6. **Publicar** com `ALLOWED_STEAM_IDS` já gravado: `wrangler deploy --secrets-file <arquivo fora do repositório>`. Apague o arquivo depois.
+7. **Trocar a pausa por um atalho** (302) para o endereço novo, mantendo o 503 em `/api`.
+8. **Lançar o coletor novo** e instalar em cada computador, por cima do atual. Não precisa conectar de novo, porque a conexão vai junto com o banco. No site, cada pessoa entra com a Steam mais uma vez.
+9. Só quando todos os computadores estiverem no coletor novo, e com autorização, excluir o Worker e o banco antigos.
 
-2. **Entrar na conta nova:** `pnpm exec wrangler logout` e `pnpm exec wrangler login`. Confira com `pnpm exec wrangler whoami`.
-3. **Criar o banco:** `pnpm exec wrangler d1 create game-hub-pragas --location enam`. Troque o `database_id` em `wrangler.jsonc` pelo novo.
-4. **Trazer os dados:** `pnpm exec wrangler d1 execute DB --remote --file "$HOME\gamehub-backup.sql"`. A cópia já traz as tabelas e o controle de migrations: não aplique as migrations antes.
-5. **Publicar** com `pnpm build` e `pnpm exec wrangler deploy`, e gravar `ALLOWED_STEAM_IDS`.
-6. **Atualizar o endereço**, que muda com a conta: em `collector/src/GameHub.Collector.csproj` e nesta página. Gere o coletor e publique uma versão nova.
-7. **Em cada computador:** instalar o coletor novo e escolher "Conectar". O histórico local é reenviado sem duplicar.
-8. Depois de conferir, desligar o antigo com `wrangler delete` e `wrangler d1 delete` na conta anterior.
-
-Um domínio próprio evitaria os passos 6 e 7, mas costuma ser pago.
+Um domínio próprio evitaria trocar o coletor, mas costuma ser pago.
 
 ## Limites gratuitos
 
