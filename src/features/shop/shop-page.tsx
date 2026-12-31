@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { type ReactNode, useMemo, useState } from "react";
 
-import { GameCover } from "@/components/game-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFamily } from "@/features/family/data";
@@ -11,9 +10,7 @@ import { isShared, readGames } from "@/features/family/family";
 import { useLibrary } from "@/features/games/library";
 import { toDate } from "@/features/history/format";
 import { LoadError, SignedOut } from "@/features/history/messages";
-import { Shelf, StoreCard, StoreShowcase } from "@/features/home/shelf";
 import { Page, Section } from "@/features/shell/page";
-import { storeUrl } from "@/lib/links";
 
 import {
   DealsProvider,
@@ -27,6 +24,7 @@ import {
 } from "./data";
 import { Highlights } from "./highlights";
 import { PriceTag } from "./price";
+import { type ShelfItem, ShopShelf } from "./shop-shelf";
 import { chooseGames, type Pick, readTaste, reasonText, searchesFor } from "./taste";
 
 const TRENDING = 12;
@@ -86,18 +84,18 @@ function usePersonal(now: number) {
 }
 
 /** Jogo escolhido para a pessoa, com o motivo. */
-const PickCard = ({ pick, now }: { pick: Pick; now: number }) => {
-  const reason = pick.because && reasonText(pick.because, now);
-  return (
-    <StoreCard game={pick.game} price={<PriceTag game={pick.game} now={now} />}>
-      {reason && (
-        <span className="line-clamp-2 text-muted-foreground" title={reason}>
-          {reason}
-        </span>
-      )}
-    </StoreCard>
-  );
-};
+function pickItem({ game, because }: Pick, now: number): ShelfItem {
+  const reason = because && reasonText(because, now);
+  return {
+    game,
+    price: <PriceTag game={game} now={now} />,
+    note: reason && (
+      <span className="line-clamp-2 text-muted-foreground" title={reason}>
+        {reason}
+      </span>
+    ),
+  };
+}
 
 function Shop() {
   const [now] = useState(() => Math.floor(Date.now() / 1000));
@@ -122,6 +120,12 @@ function Shop() {
     ) : (
       <PriceTag game={game} now={now} />
     );
+
+  const publicItem = (game: ShopGame): ShelfItem => ({
+    game,
+    price: status(game),
+    note: <Rating game={game} />,
+  });
 
   const lists = [fresh, deals, top];
   const retry = () => lists.filter((list) => list.status === "error").forEach((l) => l.retry());
@@ -194,11 +198,10 @@ function Shop() {
               </Link>
             </div>
           ) : choice.recommended.length > 0 ? (
-            <Shelf label="Recomendados para você">
-              {choice.recommended.map((pick) => (
-                <PickCard key={pick.game.appId} pick={pick} now={now} />
-              ))}
-            </Shelf>
+            <ShopShelf
+              label="Recomendados para você"
+              items={choice.recommended.map((pick) => pickItem(pick, now))}
+            />
           ) : (
             <p>Nenhum jogo novo combina com você agora. Tente de novo mais tarde.</p>
           )}
@@ -211,11 +214,10 @@ function Shop() {
           title="Ofertas que combinam com você"
           about="Descontos de agora na Steam, em jogos que você ainda não tem."
         >
-          <Shelf label="Ofertas que combinam com você">
-            {choice.deals.map((pick) => (
-              <PickCard key={pick.game.appId} pick={pick} now={now} />
-            ))}
-          </Shelf>
+          <ShopShelf
+            label="Ofertas que combinam com você"
+            items={choice.deals.map((pick) => pickItem(pick, now))}
+          />
         </Section>
       )}
       {choice && choice.deals.length === 0 && deals.data && deals.data.games.length > 0 && (
@@ -224,15 +226,10 @@ function Shop() {
           title="Ofertas da Steam"
           about="As mais procuradas por todos, sem relação com o seu gosto."
         >
-          <Shelf label="Ofertas da Steam">
-            {unique(deals.data.games)
-              .slice(0, TRENDING)
-              .map((game) => (
-                <StoreCard key={game.appId} game={game} price={status(game)}>
-                  <Rating game={game} />
-                </StoreCard>
-              ))}
-          </Shelf>
+          <ShopShelf
+            label="Ofertas da Steam"
+            items={unique(deals.data.games).slice(0, TRENDING).map(publicItem)}
+          />
         </Section>
       )}
 
@@ -246,15 +243,10 @@ function Shop() {
           <LoadError title="A lista não carregou" onRetry={fresh.retry} />
         )}
         {fresh.data && (
-          <Shelf label="Em alta na Steam">
-            {unique(fresh.data.games)
-              .slice(0, TRENDING)
-              .map((game) => (
-                <StoreCard key={game.appId} game={game} price={status(game)}>
-                  <Rating game={game} />
-                </StoreCard>
-              ))}
-          </Shelf>
+          <ShopShelf
+            label="Em alta na Steam"
+            items={unique(fresh.data.games).slice(0, TRENDING).map(publicItem)}
+          />
         )}
       </Section>
 
@@ -264,13 +256,7 @@ function Shop() {
           title="Descobertas"
           about="Fora dos gêneros que você costuma jogar, com pelo menos 85% de avaliações positivas."
         >
-          <Shelf label="Descobertas">
-            {choice.discoveries.map((game) => (
-              <StoreCard key={game.appId} game={game} price={<PriceTag game={game} now={now} />}>
-                <Rating game={game} />
-              </StoreCard>
-            ))}
-          </Shelf>
+          <ShopShelf label="Descobertas" items={choice.discoveries.map(publicItem)} />
         </Section>
       )}
 
@@ -282,38 +268,12 @@ function Shop() {
         {top.status === "loading" && <ShelfLoading />}
         {top.status === "error" && <LoadError title="A lista não carregou" onRetry={top.retry} />}
         {top.data && (
-          <ol className="grid grid-flow-row gap-x-10 gap-y-1 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-5">
-            {unique(top.data.games)
+          <ShopShelf
+            label="Mais vendidos"
+            items={unique(top.data.games)
               .slice(0, TOP)
-              .map((game, index) => (
-                <li
-                  key={game.appId}
-                  className="group/game relative flex min-w-0 items-center gap-3 py-2 sm:gap-5"
-                >
-                  <span className="w-8 shrink-0 text-right text-2xl type-title text-muted-foreground tabular-nums">
-                    {index + 1}
-                  </span>
-                  <GameCover src={game.imageUrl} small className="w-28 sm:w-36" />
-                  <span className="flex min-w-0 flex-col gap-0.5 text-sm">
-                    <StoreShowcase game={game} price={status(game)}>
-                      <a
-                        data-game-link
-                        href={storeUrl(game.appId)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-base font-semibold outline-none after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring"
-                      >
-                        <span className="block truncate" title={game.name}>
-                          {game.name}
-                        </span>
-                        <span className="sr-only">, abre a loja da Steam em outra aba</span>
-                      </a>
-                    </StoreShowcase>
-                    {status(game)}
-                  </span>
-                </li>
-              ))}
-          </ol>
+              .map((game, index) => ({ game, price: status(game), rank: index + 1 }))}
+          />
         )}
       </Section>
 

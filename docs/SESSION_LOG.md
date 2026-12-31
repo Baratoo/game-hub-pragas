@@ -373,3 +373,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Comprovado:** a Família Steam de ponta a ponta com a conta real, e a tarefa periódica com a Loja em 4 ms.
 - **Decisão:** D-034.
 - **Próximo passo:** com autorização, publicar o site e lançar o coletor 0.5.0, que também prova a troca automática.
+
+## 31/12/2026: Prévia da Loja sem cobrir os vizinhos
+
+- **Feito:** a prévia da Loja deixou de flutuar e passou a crescer dentro da fileira (GH-077). A visão geral continua com a prévia dela.
+- **Validações:** 170 capas medidas em seis larguras, de 660 a 2560 px, no começo, meio e fim das fileiras: nenhuma sobreposição, corte ou salto. Teclado, toque e movimento reduzido também.
+- **Próximo passo:** publicar, com o ok de um dos responsáveis.

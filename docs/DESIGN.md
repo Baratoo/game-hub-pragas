@@ -43,6 +43,7 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `ActivityChart`                   | `src/features/history/`                     | Colunas com dica, teclado e tabela para leitor de tela                         |
 | `Shelf`, `StoreCard`              | `src/features/home/shelf.tsx`               | Fileira de capas em páginas, com setas, e jogo da loja                         |
 | `Highlights`                      | `src/features/shop/highlights.tsx`          | Destaques da Loja: um banner por vez, trocado pelas setas ou capas             |
+| `ShopShelf`                       | `src/features/shop/shop-shelf.tsx`          | Fileira da Loja: a capa cresce com trailer e detalhes, sem cobrir as outras    |
 | `PriceTag`                        | `src/features/shop/price.tsx`               | Preço, com desconto em destaque. Some quando a Steam não informa               |
 | `Showcase`, `Tags`                | `src/features/home/showcase.tsx`            | Capa que se expande com o mouse, e gêneros                                     |
 | `GameCard`, `GameChoices`         | `src/features/games/game-card.tsx`          | Jogo da pessoa, com jogar, estado e favorito                                   |
@@ -77,7 +78,8 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
 - **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta na fileira, para não ser cortada.
-- **Vitrine** só na visão geral e na Loja (`StoreShowcase`, que leva o preço junto): com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre.
+- **Prévia da Loja** (`ShopShelf`): a capa cresce para o lado, dentro da fileira, e ocupa duas vagas; as vizinhas à vista encolhem e continuam inteiras. A altura da fileira não muda.
+- **Vitrine** só na visão geral: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre.
 - **Largura:** `max-w-page` em toda página e no menu. Até o Full HD, 104rem; acima, cresce com a tela e mantém as margens. Telas grandes usam `3xl` (Quad HD), `4xl` (ultralarga) e `5xl` (4K): ganham mais capas por linha, não capas enormes. Texto corrido continua com até 70 letras por linha.
 - Confira em 390, 820, 1440, 1920 e 2560 px de largura, só com o teclado, e com nomes de jogo compridos.
 - Contraste mínimo: 4,5 em textos e 3 em barras e contornos.
