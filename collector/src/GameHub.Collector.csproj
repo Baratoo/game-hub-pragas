@@ -16,9 +16,10 @@
     <PublishSelfContained>true</PublishSelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <DebugType>embedded</DebugType>
-    <!-- Endereço do site gravado no programa. Publicar com -p:Site=https://... -->
-    <Site Condition="'$(Site)' == ''">http://127.0.0.1:8787</Site>
+    <!-- Sem dados de depuração: eles levariam caminhos deste computador para o arquivo público. -->
+    <DebugType>none</DebugType>
+    <!-- Endereço do site gravado no programa. Para outro: -p:Site=https://... -->
+    <Site Condition="'$(Site)' == ''">https://game-hub-pragas.pragas-telas.workers.dev</Site>
   </PropertyGroup>
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

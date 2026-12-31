@@ -56,3 +56,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** build estático do Next.js em uma cópia do projeto; atribuição das sessões à conta certa. Nenhum código do projeto mudou.
 - **Decisões:** D-016 a D-018 aceitas; D-019 e D-020 propostas.
 - **Próximo passo:** aprovar o plano e iniciar a GH-039.
+
+## 31/12/2026: Primeira etapa, do jogo ao site
+
+- **Feito:** site estático, API e banco publicados na Cloudflare gratuita; coletor em C# instalado neste computador; CI do coletor obrigatório na `main`.
+- **Validações:** 197 testes do site e da API, 25 do coletor e 8 no navegador. Em produção: a Steam responde à Cloudflare, uma entrada falsa é recusada e cada chamada gasta até 1 ms. Nos registros reais, 525 sessões encontradas e 4 sem conta comprovada, que não são enviadas.
+- **Decisões:** D-019 a D-021. Coletor sem compactação: arquivo maior, mas 13 MB de memória em vez de 121 MB.
+- **Não comprovado:** entrada real, conexão do coletor e sessão ao vivo (GH-046); segundo computador (GH-009).
+- **Próximo passo:** GH-046.
