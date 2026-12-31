@@ -196,6 +196,19 @@ describe("proteção de comandos", () => {
     expect(evaluate("mcp__supabase__execute_sql", {}).decision).toBe("ask");
     expect(evaluate("mcp__supabase__apply_migration", {}).decision).toBe("ask");
   });
+
+  it("libera só a ferramenta interna de planejamento, pelo nome completo", () => {
+    expect(evaluate("mcp__ccd_turn__update_plan", {}).decision).toBe("allow");
+    for (const other of [
+      "mcp__claude-in-chrome__update_plan",
+      "mcp__outro__update_plan",
+      "mcp__ccd_turn__update_plan_all",
+      "mcp__ccd_turn__delete_plan",
+      "MCP__ccd_turn__update_plan",
+    ]) {
+      expect(evaluate(other, {}).decision, other).not.toBe("allow");
+    }
+  });
 });
 
 describe("processo do hook", () => {

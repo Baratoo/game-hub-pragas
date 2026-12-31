@@ -560,8 +560,13 @@ function checkText(text, powershell) {
 const MCP_READ =
   /^(get|list|search|read|view|fetch|find|describe|query|guide|check|whoami|resolve|download|export)(_|$)/i;
 
+// Ferramentas internas do Claude Code liberadas pelo nome completo. Só a lista de tarefas da conversa:
+// não altera arquivos nem serviços. Outras com o mesmo final, como a do navegador, continuam perguntando.
+const MCP_INTERNAL = new Set(["mcp__ccd_turn__update_plan"]);
+
 /** Decide o que fazer com uma chamada de ferramenta do Claude Code. */
 export function evaluate(toolName, toolInput) {
+  if (MCP_INTERNAL.has(toolName)) return allow;
   if (toolName?.startsWith("mcp__")) {
     const action = toolName.split("__").pop() ?? "";
     return MCP_READ.test(action)
