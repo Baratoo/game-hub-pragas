@@ -181,3 +181,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** testes do site e da API, e2e em desktop e celular e capturas com dados reais.
 - **Não comprovado:** uso no site publicado.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Publicação da home gamer e da aba Jogos
+
+- **Feito:** migration `0004_user_games.sql` aplicada e site publicado (GH-057, GH-058, GH-025).
+- **Validações:** páginas respondem, a API recusa quem não entrou, `/coleta` leva a `/jogos`, a entrada abre em desktop e celular, e os dados existentes foram preservados.
+- **Não comprovado:** navegação com conta real, recomendações e botão Jogar no site publicado.
+- **Próximo passo:** os dois colaboradores usarem as telas e apontarem ajustes.
