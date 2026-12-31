@@ -430,12 +430,16 @@ function priceOf(option: StoreItem["best_purchase_option"]): ShopGame["price"] {
   return { now: amount, before, percent, endsAt: typeof endsAt === "number" ? endsAt : null };
 }
 
+/** Marcador Hentai: alguns jogos o têm sem declarar conteúdo explícito. */
+const HENTAI = 9130;
+
 /** Só jogos, com capa e sem conteúdo sexual explícito. */
 function shopGameOf(item: StoreItem): ShopGame[] {
   const { assets, reviews, release, content_descriptorids: warnings } = item;
   const imageUrl = imageOf(assets, "header");
   if (!isListed(item) || item.type !== 0 || !imageUrl) return [];
   if (numbers(warnings).some((id) => ADULT.includes(id))) return [];
+  if (numbers(item.tagids).includes(HENTAI)) return [];
   const { percent_positive: positive, review_count: count } = reviews?.summary_filtered ?? {};
   const releasedAt = release?.steam_release_date;
   return [

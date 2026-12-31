@@ -199,3 +199,14 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Renovação:** cada pedaço vence em uma hora. A tarefa periódica renova um por passagem, depois de biblioteca e conquistas; quem abre a página recebe o que há e dispara a renovação de mais um. O preço pode atrasar: o que vale é o da Steam.
 - **"Em alta" é nossa busca, e não a lista "Novos e populares" da Steam**, que só existe como página pronta. Os termos da Steam proíbem robôs navegando no site.
 - **`/api/local` informa os jogos removidos** pela própria pessoa, para não sugeri-los de novo.
+
+### Como o gosto é calculado (GH-071)
+
+Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
+
+- **Dois retratos:** o do momento usa as duas últimas semanas e os jogos abertos há até 90 dias, que perdem metade do peso a cada mês; o do histórico usa as horas totais amortecidas, favoritos, finalizados e "Quero jogar". Jogo abandonado e programa não contam.
+- **Equilíbrio:** o momento fica com 30% a 60% das vagas, conforme as horas das últimas duas semanas (60% a partir de 15 horas). As vagas são divididas, e não só as notas: na avaliação, três dias de um gênero novo tomavam a página inteira de quem tinha anos de outro.
+- **Marcadores comuns valem pouco.** "Um jogador" aparece em quase tudo e não diz nada do gosto.
+- **Sem dados suficientes** (menos de três jogos com uma hora, favoritos ou "Quero jogar"), só há destaques gerais, com esse nome.
+- **Ficam de fora** os jogos da biblioteca, os removidos, os que a família já compartilha e outras edições do mesmo jogo, comparadas pelo nome.
+- **Todo motivo mostrado é verificável:** cita um jogo da própria pessoa e o que se sabe dele.

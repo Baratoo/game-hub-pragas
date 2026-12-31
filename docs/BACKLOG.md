@@ -67,7 +67,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-068 | Painel de filtros e jogos fora da conta         | P1         | Concluída  | GH-064                 |
 | GH-069 | Acelerar as imagens                             | P1         | Concluída  | GH-064                 |
 | GH-070 | Loja: dados públicos da Steam                   | P1         | Em revisão | GH-064                 |
-| GH-071 | Loja: cálculo da recomendação pessoal           | P1         | Pendente   | GH-070                 |
+| GH-071 | Loja: cálculo da recomendação pessoal           | P1         | Em revisão | GH-070                 |
 | GH-072 | Loja: página                                    | P1         | Pendente   | GH-071                 |
 | GH-073 | Loja: banners e descobertas                     | P1         | Pendente   | GH-072                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
@@ -663,11 +663,12 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 
 ### GH-071: Loja, cálculo da recomendação pessoal
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-070
+Prioridade: P1 · Status: Em revisão · Depende de: GH-070
 
-- [ ] Equilíbrio entre o momento atual e o histórico, com testes de perfis fictícios
-- [ ] Sem jogos que a pessoa já conhece, abandonou ou removeu
-- [ ] Com poucos dados, nada é apresentado como pessoal
+- [x] Equilíbrio entre o momento atual e o histórico, com testes de perfis fictícios
+- [x] Sem jogos que a pessoa já conhece, abandonou, removeu ou que a família já compartilha
+- [x] Com poucos dados, nada é apresentado como pessoal
+- [ ] Conferido com a conta real de cada um
 
 ### GH-072: Loja, página
 
