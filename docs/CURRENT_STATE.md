@@ -16,6 +16,8 @@ Atualizado em 31/12/2026.
 
 **Coletor com atualização automática** (GH-074, D-033) desde a 0.4.0, em 31/12/2026, com a migration `0009` aplicada. A troca para a 0.5.0 funcionou em um computador real, pelo menu do ícone. Os dois responsáveis já estão na 0.5.0.
 
+**Escolha do trailer corrigida, falta publicar** (GH-078): a prévia da visão geral e da Loja avalia todos os vídeos do jogo, e não só o primeiro destaque.
+
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
 **Painel de filtros da Biblioteca** (GH-068, D-030) publicado em 31/12/2026, com a migration `0007` aplicada. Os jogos fora da conta de um dos responsáveis foram removidos, com a lista aprovada por ele. Conferido com a conta real: não voltam pela leitura da conta nem pelo coletor.
