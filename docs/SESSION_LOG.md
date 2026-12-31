@@ -330,3 +330,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisão:** D-031, com o novo direcionamento das fontes.
 - **Não comprovado:** o caminho inteiro em produção e a comparação com a tela da Steam.
 - **Próximo passo:** com autorização, aplicar a migration `0008`, publicar o site e lançar o coletor 0.3.0, nesta ordem.
+
+## 31/12/2026: Publicação da Família Steam e das imagens (GH-067, GH-069)
+
+- **Feito:** migration `0008` aplicada, site publicado (versão `cbc54162`) e coletor 0.3.0 lançado, com autorização. Cópia do banco guardada fora do repositório.
+- **Validações:** páginas respondendo e iguais ao build, API fechada sem entrada, contas e sessões presentes no banco, e arquivo da versão com o mesmo SHA-256 do gerado.
+- **Não comprovado:** a primeira leitura real da família pelo coletor e o processamento dela na Cloudflare.
+- **Próximo passo:** instalar o coletor 0.3.0 e ler o QR Code.
