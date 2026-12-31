@@ -1,5 +1,7 @@
 // Resposta de GET /api/local. Espelha worker/local.ts.
 
+export type GameStatus = "want" | "playing" | "finished" | "paused" | "dropped";
+
 export type LocalGame = {
   appId: number;
   name: string | null;
@@ -11,6 +13,9 @@ export type LocalGame = {
   family: { firstUsedAt: number; lastUsedAt: number } | null;
   installed: { computer: string; sizeBytes: number; license: "own" | "family" | null }[];
   workshop: { items: number; subscribed: number } | null;
+  /** Escolhas da própria pessoa no site. */
+  favorite: boolean;
+  status: GameStatus | null;
 };
 
 export type LocalEvent = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, PlayIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -10,17 +10,19 @@ import { gameTitle } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatDuration, formatHours } from "@/features/history/format";
-import { LoadError } from "@/features/history/messages";
+import { LoadError, SignedOut } from "@/features/history/messages";
 import { SessionMonths } from "@/features/history/session-months";
-import { PeriodActivity, PeriodToggle } from "@/features/overview/period-activity";
-import { inPeriod, type Period, summarize } from "@/features/overview/stats";
+import { PeriodActivity, PeriodToggle } from "@/features/history/period-activity";
+import { inPeriod, type Period, summarize } from "@/features/history/stats";
 import { Page, Section } from "@/features/shell/page";
 import type { PlaySession } from "@/lib/api";
+import { playUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import type { Game } from "./catalog";
 import { eventKey, EventText } from "./events";
 import { formatSize } from "./format-size";
+import { GameChoices } from "./game-card";
 import type { LocalEvent } from "./types";
 import { useCatalog } from "./use-catalog";
 
@@ -69,6 +71,13 @@ function Hero({ game }: { game: Game }) {
               ? `Última vez em ${formatDate(game.lastPlayedAt)}`
               : "Sem data da última vez"}
           </p>
+          <div className="flex flex-wrap items-start gap-3 pt-2">
+            <a href={playUrl(game.appId)} className={buttonVariants({ size: "lg" })}>
+              <PlayIcon aria-hidden />
+              Jogar<span className="sr-only"> {gameTitle(game)} pela Steam</span>
+            </a>
+            {game.canChoose && <GameChoices game={game} className="w-56" />}
+          </div>
         </div>
       </div>
     </div>
@@ -257,13 +266,20 @@ function Loaded({
 
 export function GameDetails() {
   const appId = Number(useSearchParams().get("id"));
-  const { games, events, sessions, failed, retry } = useCatalog();
+  const { games, events, sessions, signedOut, failed, retry } = useCatalog();
   const game = games?.find((item) => item.appId === appId);
   const own = useMemo(
     () => sessions.filter((session) => session.appId === appId),
     [sessions, appId],
   );
 
+  if (signedOut) {
+    return (
+      <Page title="Jogo">
+        <SignedOut />
+      </Page>
+    );
+  }
   if (failed) {
     return (
       <Page title="Jogo">

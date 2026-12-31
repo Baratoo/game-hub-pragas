@@ -24,7 +24,7 @@ export function PeriodToggle({
       onValueChange={([value]) => value && onChange(value as Period)}
     >
       {Object.entries(PERIODS).map(([value, text]) => (
-        <ToggleGroupItem key={value} value={value} className="h-9 px-4!">
+        <ToggleGroupItem key={value} value={value} className="h-9 px-3! sm:px-4!">
           {text}
         </ToggleGroupItem>
       ))}

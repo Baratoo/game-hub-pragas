@@ -9,23 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { formatHours } from "@/features/history/format";
-import { LoadError, NoSessions } from "@/features/history/messages";
+import { LoadError, NoSessions, SignedOut } from "@/features/history/messages";
 import { Page, Section } from "@/features/shell/page";
+import { cn } from "@/lib/utils";
 
-import { type Filter, FILTERS, type Game, type Order, ORDERS, selectGames } from "./catalog";
+import { FILTERS, type Game, ORDERS, selectGames, STATUS_FILTERS, type View } from "./catalog";
 import { eventKey, EventText } from "./events";
+import { GameCard, SELECT_CLASS } from "./game-card";
 import type { LocalEvent } from "./types";
 import { useCatalog } from "./use-catalog";
 
+const GAMES_PER_STEP = 60;
 const FIRST_EVENTS = 6;
 const MAX_EVENTS = 30;
-
-function timeOf(game: Game): string {
-  if (game.steamSeconds !== null) return `${formatHours(game.steamSeconds)} na Steam`;
-  if (game.sessions > 0) return `${formatHours(game.sessionSeconds)} em sessões`;
-  return "Tempo não informado";
-}
 
 function Choice<T extends string>({
   label,
@@ -60,29 +56,31 @@ const read = <T extends string>(options: Record<T, string>, value: string | null
 
 function GameGrid({ games }: { games: Game[] }) {
   const params = useSearchParams();
-  const [view, setView] = useState({
+  const [view, setView] = useState<View>({
     search: params.get("busca") ?? "",
-    filter: read<Filter>(FILTERS, params.get("filtro"), "todos"),
-    order: read<Order>(ORDERS, params.get("ordem"), "recentes"),
+    filter: read(FILTERS, params.get("filtro"), "todos"),
+    status: read(STATUS_FILTERS, params.get("estado"), "qualquer"),
+    order: read(ORDERS, params.get("ordem"), "recentes"),
   });
-  const shown = useMemo(
-    () => selectGames(games, view.search, view.filter, view.order),
-    [games, view],
-  );
+  const [limit, setLimit] = useState(GAMES_PER_STEP);
+  const found = useMemo(() => selectGames(games, view), [games, view]);
 
   /** Guarda a escolha no endereço: voltar da página de um jogo mostra a mesma lista. */
-  function change(part: Partial<typeof view>) {
+  function change(part: Partial<View>) {
     const next = { ...view, ...part };
     setView(next);
+    setLimit(GAMES_PER_STEP);
     const query = new URLSearchParams();
     if (next.search) query.set("busca", next.search);
     if (next.filter !== "todos") query.set("filtro", next.filter);
+    if (next.status !== "qualquer") query.set("estado", next.status);
     if (next.order !== "recentes") query.set("ordem", next.order);
     window.history.replaceState(null, "", query.size ? `?${query}` : window.location.pathname);
   }
 
   return (
     <div className="flex flex-col gap-6">
+      <h2 className="sr-only">Todos os jogos</h2>
       <div className="flex flex-wrap items-center gap-3">
         <Input
           type="search"
@@ -101,6 +99,18 @@ function GameGrid({ games }: { games: Game[] }) {
           value={view.filter}
           onChange={(filter) => change({ filter })}
         />
+        <select
+          aria-label="Filtrar por estado"
+          value={view.status}
+          onChange={(event) => change({ status: event.target.value as View["status"] })}
+          className={cn(SELECT_CLASS, "h-10")}
+        >
+          {Object.entries(STATUS_FILTERS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
         <Choice
           label="Ordenar por"
           options={ORDERS}
@@ -108,30 +118,30 @@ function GameGrid({ games }: { games: Game[] }) {
           onChange={(order) => change({ order })}
         />
         <p role="status" className="text-sm text-muted-foreground sm:ml-auto">
-          {shown.length} {shown.length === 1 ? "jogo" : "jogos"}
+          {found.length.toLocaleString("pt-BR")} {found.length === 1 ? "jogo" : "jogos"}
         </p>
       </div>
-      {shown.length === 0 ? (
-        <p className="text-muted-foreground">
-          Nenhum jogo encontrado. Mude a busca ou escolha Todos.
-        </p>
+      {found.length === 0 ? (
+        <p className="text-muted-foreground">Nenhum jogo encontrado. Mude a busca ou os filtros.</p>
       ) : (
         <ul
           aria-label="Jogos"
-          className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6"
+          className="grid grid-cols-1 gap-x-5 gap-y-8 min-[30rem]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
         >
-          {shown.map((game) => (
-            <li key={game.appId} className="relative flex min-w-0 flex-col gap-2">
-              <GameCover src={game.imageUrl} className="w-full" />
-              <div className="text-sm">
-                <h2 className="truncate font-semibold">
-                  <GameLink game={game} />
-                </h2>
-                <p className="text-muted-foreground">{timeOf(game)}</p>
-              </div>
-            </li>
+          {found.slice(0, limit).map((game) => (
+            <GameCard key={game.appId} game={game} canChoose={game.canChoose} />
           ))}
         </ul>
+      )}
+      {found.length > limit && (
+        <Button
+          variant="secondary"
+          size="lg"
+          className="self-start"
+          onClick={() => setLimit((current) => current + GAMES_PER_STEP)}
+        >
+          Mostrar mais jogos
+        </Button>
       )}
     </div>
   );
@@ -166,11 +176,15 @@ function RecentEvents({ events }: { events: LocalEvent[] }) {
 }
 
 export function Games() {
-  const { games, events, failed, retry } = useCatalog();
+  const { games, events, signedOut, failed, retry } = useCatalog();
   return (
-    <Page title="Jogos" about="Todos os jogos que a Steam registrou no seu computador.">
+    <Page
+      title="Jogos"
+      about="Todos os jogos que a Steam registrou no seu computador. O estado e a estrela são escolhas suas."
+    >
+      {signedOut && <SignedOut />}
       {failed && <LoadError title="Não foi possível carregar os jogos" onRetry={retry} />}
-      {!failed && !games && (
+      {!failed && !signedOut && !games && (
         <div role="status" className="flex flex-col gap-6">
           <span className="sr-only">Carregando jogos…</span>
           <Skeleton className="h-10 max-w-xl" />

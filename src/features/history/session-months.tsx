@@ -55,9 +55,9 @@ export function SessionMonths({
         <section key={month.key} aria-labelledby={`mes-${month.key}`}>
           <div className="sticky top-0 z-10 flex flex-col gap-2 bg-background pt-4 pb-2">
             <div className="flex flex-wrap items-baseline gap-x-4">
-              <h2 id={`mes-${month.key}`} className="text-xl type-title first-letter:uppercase">
+              <h3 id={`mes-${month.key}`} className="text-xl type-title first-letter:uppercase">
                 {month.label}
-              </h2>
+              </h3>
               {/* Só mostra o total quando o mês já chegou inteiro. */}
               {(complete || month.key !== days.at(-1)?.key.slice(0, 7)) && (
                 <p className="text-sm text-muted-foreground">

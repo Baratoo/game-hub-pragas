@@ -37,17 +37,44 @@ export async function startFakeSteam() {
     if (url.pathname.startsWith("/id/")) {
       return void response.end("<response><error>x</error></response>");
     }
-    state.storeCalls += 1;
-    const { ids } = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
-      ids: { appid: number }[];
+    const { ids = [], query } = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
+      ids?: { appid: number }[];
+      query?: { filters: { tagids_must_match?: { tagids: number[] }[] } };
     };
+    if (url.pathname === "/query") {
+      // Sem gênero, a lista geral; com gênero, números que contam qual gênero foi pedido.
+      const tag = query?.filters.tagids_must_match?.[0]?.tagids[0] ?? 900;
+      const result = (appid: number, positive = 90, review_count = 1000, warnings?: number[]) => ({
+        appid,
+        name: `Sugestão ${appid}`,
+        assets: { asset_url_format: `steam/apps/${appid}/${"$"}{FILENAME}`, header: "header.jpg" },
+        reviews: { summary_filtered: { percent_positive: positive, review_count } },
+        content_descriptorids: warnings,
+      });
+      const store_items = [
+        result(70), // A Ana já tem.
+        result(7000),
+        result(tag * 10 + 1),
+        result(tag * 10 + 2, 40),
+        result(tag * 10 + 3, 100, 3),
+        result(tag * 10 + 4, 90, 1000, [1, 3]),
+      ];
+      return void response.end(JSON.stringify({ response: { store_items } }));
+    }
+    state.storeCalls += 1;
     // O jogo 999 não tem página na loja: a Steam simplesmente não o devolve.
     const found = ids.filter(({ appid }) => appid !== 999);
     const store_items = found.map(({ appid }) => ({
       appid,
       success: 1,
+      type: appid === 72 ? 6 : 0,
+      tagids: [appid * 10, 5, 6],
       name: `Jogo ${appid}`,
-      assets: { asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`, header: "a1/header.jpg" },
+      assets: {
+        asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`,
+        header: "a1/header.jpg",
+        library_hero: "b2/hero.jpg",
+      },
     }));
     response.end(JSON.stringify({ response: { store_items } }));
   });
@@ -68,6 +95,7 @@ export async function startApi() {
           STEAM_OPENID_URL: `${steam.base}/openid/login`,
           STEAM_PROFILE_URL: `${steam.base}/profiles/`,
           STEAM_STORE_URL: `${steam.base}/items`,
+          STEAM_QUERY_URL: `${steam.base}/query`,
         },
         secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}` },
       },

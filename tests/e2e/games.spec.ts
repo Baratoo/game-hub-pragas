@@ -10,6 +10,8 @@ const game = (appId: number, change = {}) => ({
   family: null,
   installed: [],
   workshop: null,
+  favorite: false,
+  status: null,
   ...change,
 });
 const place = { computer: "PC da sala", sizeBytes: 5 * 1024 ** 3, license: "own" };
@@ -32,6 +34,9 @@ const session = (id: number, appId: number, change = {}) => ({
   ...change,
 });
 async function signedIn(page: Page, items: unknown[] = []) {
+  await page.route("**/api/discover", (route) =>
+    route.fulfill({ json: { banners: [], notGames: [], recommended: [], popular: [] } }),
+  );
   await page.route("**/api/me", (route) => route.fulfill({ json: me }));
   await page.route("**/api/sessions*", (route) => route.fulfill({ json: { items, next: null } }));
 }
@@ -65,22 +70,62 @@ test("lista os jogos, busca, filtra e mantém a escolha ao voltar", async ({ pag
   const list = page.getByRole("list", { name: "Jogos" });
   // Três do computador, um que só tem sessão e um que só foi instalado.
   await expect(list.getByRole("listitem")).toHaveCount(5);
-  await expect(list.getByText("10 h na Steam").first()).toBeVisible();
-  await expect(list.getByText("2 h em sessões")).toBeVisible();
-  await expect(list.getByText("Tempo não informado")).toHaveCount(2);
+  await expect(list.getByText("10 h jogadas").first()).toBeVisible();
+  await expect(list.getByText("2 h jogadas")).toBeVisible();
+  await expect(list.getByText("Sem tempo registrado")).toHaveCount(2);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   await page.getByRole("button", { name: "Instalados" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(2);
   await page.getByLabel("Buscar jogo").fill("acucar");
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await list.getByRole("link", { name: "Pão de Açúcar" }).click();
+  await list.getByRole("link", { name: "Pão de Açúcar", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Pão de Açúcar" })).toBeVisible();
   await page.goBack();
   await expect(page.getByLabel("Buscar jogo")).toHaveValue("acucar");
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await page.getByLabel("Buscar jogo").fill("nada disso");
   await expect(page.getByText("Nenhum jogo encontrado")).toBeVisible();
+});
+
+test("filtra pelo estado e guarda as escolhas também na página do jogo", async ({ page }) => {
+  await signedIn(page);
+  await reply(page, {
+    games: [
+      game(1, { name: "Pokémon fictício", status: "finished" }),
+      ...Array.from({ length: 70 }, (_, i) => game(10 + i, { favorite: i === 0 })),
+    ],
+    events: [],
+  });
+  const saved: unknown[] = [];
+  await page.route("**/api/games/1", (route) => {
+    saved.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/jogos");
+  const list = page.getByRole("list", { name: "Jogos" });
+  await expect(list.getByRole("listitem")).toHaveCount(60);
+  await page.getByRole("button", { name: "Mostrar mais jogos" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(71);
+  await page.getByRole("button", { name: "Favoritos", exact: true }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await page.getByRole("button", { name: "Todos", exact: true }).click();
+  await page.getByLabel("Filtrar por estado").selectOption("Finalizado");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+
+  await list.getByRole("link", { name: "Pokémon fictício", exact: true }).click();
+  // A lista também tem jogar e estrela: espera a página do jogo antes de usá-los.
+  await expect(page.getByRole("heading", { level: 1, name: "Pokémon fictício" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Jogar/ })).toHaveAttribute("href", "steam://run/1");
+  await page.getByRole("button", { name: "Favoritar Pokémon fictício" }).click();
+  await page.goBack();
+  // A escolha vale em todas as telas, e o filtro continua.
+  await expect(page.getByLabel("Filtrar por estado")).toHaveValue("finished");
+  await expect(list.getByRole("button", { name: "Favoritar Pokémon fictício" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(saved).toEqual([{ favorite: true, status: "finished" }]);
 });
 
 test("a página do jogo traz só o que é dele", async ({ page }) => {
@@ -115,15 +160,16 @@ test("abre o jogo a partir da visão geral e do histórico", async ({ page }) =>
   await signedIn(page, [session(0, 1)]);
   await reply(page, library);
   for (const [path, region] of [
-    ["/", "Última sessão"],
-    ["/", "Mais jogados"],
+    ["/", "Continuar jogando"],
+    ["/historico", "Mais jogados"],
+    ["/historico", "Jogados recentemente"],
     ["/historico", "maio de 2026"],
   ] as const) {
     await page.goto(path);
     // Clica na capa, no canto do bloco: a área toda leva ao jogo.
     const link = page
       .getByRole("region", { name: region })
-      .getByRole("link", { name: "Jogo fictício 1" });
+      .getByRole("link", { name: "Jogo fictício 1", exact: true });
     await expect(link).toHaveAttribute("href", "/jogo?id=1");
     await link.click();
     await expect(page.getByRole("heading", { level: 1, name: "Pão de Açúcar" })).toBeVisible();
@@ -151,14 +197,14 @@ test("vai da visão geral aos jogos e ao histórico, sem erros", async ({ page, 
   await reply(page, { games: [game(1, { installed: [place] })], events: [] });
   const open = async (name: string) => {
     if (isMobile) await page.getByRole("button", { name: "Abrir ou recolher o menu" }).click();
-    await page.getByRole("link", { name }).click();
+    await page.getByRole("link", { name, exact: true }).click();
   };
   await page.goto("/");
   await expect(page.getByText("Nenhuma sessão ainda")).toBeVisible();
   await open("Jogos");
   await expect(page.getByRole("heading", { level: 1, name: "Jogos" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Jogo fictício 1" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Jogo fictício 1", exact: true })).toBeVisible();
   await open("Histórico");
-  await expect(page.getByRole("heading", { level: 1, name: "Histórico de sessões" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Histórico" })).toBeVisible();
   expect(missing).toEqual([]);
 });

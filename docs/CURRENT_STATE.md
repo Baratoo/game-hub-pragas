@@ -8,7 +8,9 @@ Atualizado em 31/12/2026.
 
 **Identidade visual nova no ar** desde 31/12/2026 (GH-056). Antes de criar ou mudar uma tela, leia [DESIGN.md](DESIGN.md).
 
-**Aba Jogos e página de cada jogo** prontas na `main`, ainda não publicadas (GH-057). Para citar um jogo numa tela, use `GameLink`.
+**Home gamer pronta, falta publicar** (GH-057 e GH-025). **Aplique a migration `0004_user_games.sql` antes do deploy:** sem a tabela, os jogos e a visão geral dão erro.
+
+**Aba Jogos e página de cada jogo** prontas na `main`, ainda não publicadas (GH-058). Vão no mesmo deploy da home gamer. Para citar um jogo numa tela, use `GameLink`.
 
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 

@@ -1,5 +1,5 @@
-import { Overview } from "@/features/overview/overview";
+import { Home } from "@/features/home/home";
 
 export default function HomePage() {
-  return <Overview />;
+  return <Home />;
 }

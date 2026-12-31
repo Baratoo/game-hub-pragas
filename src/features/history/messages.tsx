@@ -9,6 +9,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { loginPath } from "@/lib/api";
 import { DOWNLOAD } from "@/lib/links";
 
 export function NoSessions() {
@@ -27,6 +28,17 @@ export function NoSessions() {
         </a>
       </EmptyContent>
     </Empty>
+  );
+}
+
+export function SignedOut() {
+  return (
+    <div role="status" className="flex flex-col items-start gap-4">
+      <p>Sua entrada venceu. Entre com a Steam para ver seus dados.</p>
+      <a className={buttonVariants({ size: "lg" })} href={loginPath()}>
+        Entrar com a Steam
+      </a>
+    </div>
   );
 }
 

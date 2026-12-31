@@ -5,14 +5,13 @@ import { useMemo } from "react";
 import { useSessions } from "@/features/history/sessions";
 
 import { buildCatalog } from "./catalog";
-import { useLocal } from "./local-data";
+import { useLibrary } from "./library";
 
 /** Todos os jogos conhecidos. Só fica pronto com as duas fontes completas. */
 export function useCatalog() {
   const { items, status, retry } = useSessions();
-  const local = useLocal();
-  const { state } = local;
-  const data = state.status === "ready" ? state.data : null;
+  const library = useLibrary();
+  const { data } = library;
   const games = useMemo(
     () => (data && status === "ready" ? buildCatalog(data.games, items, data.events) : null),
     [data, items, status],
@@ -21,10 +20,11 @@ export function useCatalog() {
     games,
     events: data?.events ?? [],
     sessions: items,
-    failed: status === "error" || state.status === "error",
+    signedOut: library.status === "out",
+    failed: status === "error" || library.status === "error",
     retry: () => {
       if (status === "error") retry();
-      if (state.status === "error") local.retry();
+      if (library.status === "error") library.retry();
     },
   };
 }

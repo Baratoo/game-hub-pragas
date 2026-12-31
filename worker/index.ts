@@ -1,6 +1,7 @@
 import { finishLogin, isAdmin, logout, requireUser, startLogin } from "./auth";
 import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
+import { getDiscover, updateGame } from "./games";
 import { HttpError, json, now, requireSameOrigin } from "./http";
 import { getLocal, syncLocal } from "./local";
 import { handlePeople } from "./people";
@@ -78,6 +79,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     });
   }
   if (key === "GET /api/local") return getLocal(env, user);
+  if (key === "GET /api/discover") return getDiscover(env, user);
+  const game = /^PUT \/api\/games\/([1-9]\d{0,9})$/.exec(key);
+  if (game) return updateGame(request, env, user, Number(game[1]));
   if (key === "POST /api/pairing") return approvePairing(request, env, user);
 
   if (key === "GET /api/people" || key === "POST /api/people") {

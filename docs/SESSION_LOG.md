@@ -135,7 +135,7 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** cadastro de pessoas pelo site, com SteamID ou link do perfil (GH-055).
 - **Validações:** testes da API, incluindo convidado tentando administrar e corte imediato do acesso; testes no navegador; formato da resposta conferido com a Steam real.
 - **Não comprovado:** falta aplicar a migration `0003_allowed_people.sql` e publicar. **A migration vem antes do deploy:** sem a tabela, ninguém consegue entrar.
-- **Próximo passo:** publicar, com autorização.
+- **Próximo passo:** aplicar a migration `0004_user_games.sql` e publicar, com autorização.
 
 ## 31/12/2026: Coletor 0.2.1 no segundo computador
 
@@ -166,10 +166,18 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** navegação no site publicado com uma conta real.
 - **Próximo passo:** os dois colaboradores usarem as telas novas e apontarem ajustes.
 
+## 31/12/2026: Home gamer, histórico e biblioteca reorganizados
+
+- **Feito:** visão geral com continuar, retomar, recomendações, favoritos e descobrir; números e gráfico no histórico; todos os jogos, com busca, favorito e estado, na biblioteca (GH-057, GH-025).
+- **Decisões:** D-025.
+- **Validações:** testes do site, da API e e2e em desktop e celular; capturas em quatro larguras com 332 jogos reais em um banco local descartável e a loja real da Steam.
+- **Não comprovado:** nada foi publicado; o tempo de processamento de `/api/discover` na Cloudflare não foi medido. O botão "Jogar" não foi clicado com a Steam aberta.
+- **Próximo passo:** aplicar a migration `0004_user_games.sql` e só depois publicar, com autorização.
+
 ## 31/12/2026: Aba Jogos e página de cada jogo
 
-- **Feito:** GH-057. A aba Jogos substitui a Biblioteca; o endereço antigo leva ao novo. `GET /api/local` passa a devolver até 1000 instalações, com a capa.
-- **Decisões:** a página usa `/jogo?id=`, porque o site é estático e não conhece os jogos ao ser gerado.
+- **Feito:** GH-058, juntada à home gamer (GH-057). A aba Jogos substitui a Biblioteca e mantém favorito, estado e jogar; o endereço antigo leva ao novo. `GET /api/local` passa a devolver até 1000 instalações, com a capa.
+- **Decisões:** a página usa `/jogo?id=`, porque o site é estático e não conhece os jogos ao ser gerado. Instalados, tempo e família viraram filtros e dados na página do jogo, com aprovação.
 - **Validações:** testes do site e da API, e2e em desktop e celular e capturas com dados reais.
 - **Não comprovado:** uso no site publicado.
 - **Próximo passo:** publicar, com autorização.
