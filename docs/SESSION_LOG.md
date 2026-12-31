@@ -373,3 +373,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Comprovado:** a Família Steam de ponta a ponta com a conta real, e a tarefa periódica com a Loja em 4 ms.
 - **Decisão:** D-034.
 - **Próximo passo:** com autorização, publicar o site e lançar o coletor 0.5.0, que também prova a troca automática.
+
+## 31/12/2026: Publicação dos avisos de versão e correção (GH-076)
+
+- **Feito:** site e coletor 0.5.0 publicados, com autorização. Depois, correção: o site perguntava a versão ao GitHub a cada página, e gastou metade da cota de uma hora em poucos minutos.
+- **Comprovado:** troca da 0.4.0 para a 0.5.0 em um computador real. O endereço `gamehub-pragas://` é aceito pelo Windows, sem abrir um segundo coletor.
+- **Medido em produção:** Loja e tarefa periódica até 4 ms, Família 6 ms, Biblioteca e visão geral 7 ms, envio de sessões 9 ms. O limite é 10 ms: o envio é o primeiro a vigiar.
+- **Não comprovado:** troca pelo botão do site e pela busca de hora em hora.

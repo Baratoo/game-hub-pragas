@@ -10,11 +10,11 @@ Atualizado em 31/12/2026.
 
 **Família Steam publicada** (GH-067, D-031) em 31/12/2026, com a migration `0008` aplicada e o coletor 0.3.0 lançado. Lida de verdade pelo coletor 0.4.0, com até 5 ms de processamento. Falta comparar com a tela da Steam. As imagens mais rápidas (GH-069) também estão no ar.
 
-**Avisos de versão nova e versões no rodapé prontos, falta publicar** (GH-076, D-034): site e coletor 0.5.0, sem migration.
+**Avisos de versão nova e versões no rodapé publicados** (GH-076, D-034) em 31/12/2026, com o coletor 0.5.0. O botão do site que atualiza o coletor só poderá ser visto por completo na próxima versão.
 
-**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Falta medir o processamento na Cloudflare e conferir com contas reais. A prévia com trailer também nos mais vendidos, com o preço (GH-075), está pronta e ainda não foi publicada.
+**Aba Loja publicada** em 31/12/2026 (GH-070 a GH-073, D-032): destaques e sugestões escolhidos pelo gosto de cada um, ofertas, em alta, descobertas e mais vendidos. Até 4 ms de processamento. Falta conferir as sugestões com contas reais. A prévia com trailer também nos mais vendidos, com o preço (GH-075), está pronta e ainda não foi publicada.
 
-**Coletor 0.4.0 lançado, com atualização automática** (GH-074, D-033) em 31/12/2026, com a migration `0009` aplicada. É a última instalação manual em cada computador. A troca automática só será vista na próxima versão.
+**Coletor com atualização automática** (GH-074, D-033) desde a 0.4.0, em 31/12/2026, com a migration `0009` aplicada. A troca para a 0.5.0 funcionou em um computador real, pelo menu do ícone. Os dois responsáveis já estão na 0.5.0.
 
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
@@ -30,7 +30,7 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragasdev.workers.dev>.
 
-**Coletor 0.4.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
+**Coletor 0.5.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 foi instalada no segundo, por cima da 0.1.0, sem conectar de novo.
 
 ## Validado nos dois computadores
 
