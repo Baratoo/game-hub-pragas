@@ -175,3 +175,13 @@ Os indicadores são calculados no navegador, a partir do histórico completo, bu
 - **Filtros:** na mesma categoria basta atender a uma opção; entre categorias, a todas. "Mostrar só" é a exceção: favoritos e instalados valem juntos.
 - **"Adicionados recentemente"** usa a data em que o site viu o jogo na conta pela primeira vez (`owned_games.first_seen_at`). A Steam não informa a data da compra, então tudo o que já estava na conta na primeira leitura tem a mesma data.
 - **Sem biblioteca nova:** painel, caixas de seleção e opções vêm do Base UI, já instalado.
+
+## D-031: Loja com listas públicas no servidor e gosto calculado no navegador
+
+31/12/2026 · Pedida por um dos responsáveis.
+
+- **O servidor só entrega dados públicos**, iguais para todos: ofertas, em alta, mais vendidos e buscas por gênero. Quem escolhe o que combina com a pessoa é o navegador dela, com a biblioteca que `/api/local` já lhe entrega. Assim nenhuma recomendação passa pelo servidor nem é guardada (D-025 continua valendo), uma pessoa não tem como consultar a de outra, e a conta não gasta os 10 ms do plano gratuito.
+- **As listas públicas ficam no banco**, em `store_labels`, um pedaço de até 50 jogos por linha, sem tabela nova. O cache da Cloudflare não funciona em endereços `workers.dev`. A resposta junta os textos sem abrir o JSON.
+- **Renovação:** cada pedaço vence em uma hora. A tarefa periódica renova um por passagem, depois de biblioteca e conquistas; quem abre a página recebe o que há e dispara a renovação de mais um. O preço pode atrasar: o que vale é o da Steam.
+- **"Em alta" é nossa busca, e não a lista "Novos e populares" da Steam**, que só existe como página pronta. Os termos da Steam proíbem robôs navegando no site.
+- **`/api/local` informa os jogos removidos** pela própria pessoa, para não sugeri-los de novo.

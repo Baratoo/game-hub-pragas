@@ -3,6 +3,7 @@ import { isKnownGame } from "./db/games";
 import * as db from "./db/library";
 import type { User } from "./db/queries";
 import { HttpError, json, now } from "./http";
+import { refreshShop } from "./shop";
 import { fetchDlcIds, fetchGames, fetchStorePage } from "./steam";
 import * as steam from "./steam-web";
 
@@ -98,26 +99,31 @@ export async function requestProgress(env: Env, user: User) {
 
 /**
  * Uma passagem da tarefa periódica faz um só tipo de trabalho: jogos sem dados da loja, a biblioteca
- * de uma pessoa ou algumas conquistas.
+ * de uma pessoa, algumas conquistas ou, sem nada disso na fila, um pedaço das listas da aba Loja.
  */
 export async function syncPeriodically(env: Env) {
   if (await completeGames(env)) return;
-  if (steam.isConfigured(env)) {
-    const time = now();
-    const people = (await db.listDueUsers(env.DB, time - PERIODIC_WAIT)).filter(
-      (user) => user.invited || isAdmin(env, user.steamId),
-    );
-    const due = people.find((user) => user.due);
-    if (due && (await db.claimSync(env.DB, due.id, time, PERIODIC_WAIT))) {
-      await syncLibrary(env, due);
-    } else {
-      for (const user of people) {
-        // Conta fechada ou chave recusada: só tenta de novo junto da biblioteca.
-        if (user.libraryState !== "ok" || user.achievementsState === "rejected") continue;
-        if ((await syncProgress(env, user)) > 0) break;
-      }
-    }
+  if (steam.isConfigured(env) && (await syncSomeone(env))) return;
+  await refreshShop(env);
+}
+
+/** Biblioteca de uma pessoa ou algumas conquistas. Devolve se havia o que fazer. */
+async function syncSomeone(env: Env) {
+  const time = now();
+  const people = (await db.listDueUsers(env.DB, time - PERIODIC_WAIT)).filter(
+    (user) => user.invited || isAdmin(env, user.steamId),
+  );
+  const due = people.find((user) => user.due);
+  if (due && (await db.claimSync(env.DB, due.id, time, PERIODIC_WAIT))) {
+    await syncLibrary(env, due);
+    return true;
   }
+  for (const user of people) {
+    // Conta fechada ou chave recusada: só tenta de novo junto da biblioteca.
+    if (user.libraryState !== "ok" || user.achievementsState === "rejected") continue;
+    if ((await syncProgress(env, user)) > 0) return true;
+  }
+  return false;
 }
 
 // ---- Dados públicos da loja

@@ -421,3 +421,24 @@ Não confirmado: se a chave pessoal dá acesso ao Valorant, até onde vai o hist
 - **Já estava bom:** as imagens fora da tela só carregam perto de aparecer, a Biblioteca mostra 60 jogos por vez, e o navegador baixa várias em paralelo. A Steam guarda as imagens em cache por dez anos e troca o endereço quando elas mudam.
 - **Descartado por falta de ganho:** virtualização da lista, limite próprio de pedidos simultâneos, processamento em paralelo e servidor de imagens no meio do caminho, que gastaria o plano gratuito.
 - **Limite conhecido:** seis capas antigas de 285 só existem em PNG de cerca de 500 KB.
+
+## Aba Loja (GH-070)
+
+31/12/2026 · Testado sem chave, com `country_code: "BR"` e `language: "brazilian"`. **Nenhum destes endereços tem documentação oficial**: podem mudar sem aviso. Não confundir com a Steam Web API oficial, que exige chave e não traz preços.
+
+| Dado                      | Fonte                                                            | Resultado                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Ofertas                   | `IStoreQueryService/Query`, `price_filters.min_discount_percent` | Todos os jogos vieram com desconto. Funciona junto com `tagids_must_match`                                         |
+| Em alta                   | `IStoreQueryService/Query`, `sort: 20`                           | 200 jogos, 44 lançados nos últimos 90 dias. Só o nosso filtro de data separa os lançamentos                        |
+| Mais vendidos             | `IStoreTopSellersService/GetWeeklyTopSellers`                    | Ranking semanal por país, com os dados do jogo em `ranks[].item`                                                   |
+| Preço                     | `best_purchase_option`, em qualquer consulta acima               | Centavos em texto, preço anterior, desconto e `active_discounts[].discount_end_date`. Grátis: `is_free`, sem preço |
+| Novos e populares oficial | `store.steampowered.com/search/results`, `filter=popularnew`     | Só HTML. **Não usado:** seria ler a página com um robô                                                             |
+| Destaques                 | `store.steampowered.com/api/featuredcategories`                  | 10 ofertas e 10 mais vendidos; os lançamentos vêm sem filtro de qualidade. **Não usado**                           |
+
+- **O significado de `sort: 20` (em alta) é observação nossa.** Dos 44 lançamentos, 15 também estavam entre os 50 mais novos da lista oficial.
+- **Tamanho:** 50 jogos com 20 marcadores ocupam cerca de 142 KB na resposta da Steam e de 23 a 25 KB na nossa.
+- **Tempo:** oito buscas ao mesmo tempo responderam em cerca de 1 segundo, em servidor local.
+- **Desconto que não pode ser anunciado:** a loja marca com `hide_discount_pct_for_compliance`. Nesse caso mostramos só o preço.
+- **Edições:** a Steam trata "Enhanced" e o jogo original como números diferentes. Quem tem um pode ver o outro como novidade.
+- **Cache da Cloudflare:** a [documentação](https://developers.cloudflare.com/r2/examples/cache-api/) diz que ele não tem efeito em `workers.dev`. Por isso as listas ficam no D1.
+- **Não verificado:** limite de consultas da Steam nestes endereços e o processamento na Cloudflare.

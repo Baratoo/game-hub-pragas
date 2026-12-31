@@ -77,6 +77,14 @@ export async function listKnownIds(db: D1Database, userId: number) {
   return new Set(answers.flatMap(({ results }) => results.map((row) => row.app_id)));
 }
 
+export async function listRemovedIds(db: D1Database, userId: number) {
+  const { results } = await db
+    .prepare("SELECT app_id AS appId FROM removed_games WHERE user_id = ?")
+    .bind(userId)
+    .all<{ appId: number }>();
+  return results.map(({ appId }) => appId);
+}
+
 /** Condição para gravar um item de json_each: o jogo não foi removido. ?1 é a pessoa. */
 export const NOT_REMOVED =
   "value ->> 0 NOT IN (SELECT app_id FROM removed_games WHERE user_id = ?1)";

@@ -13,6 +13,7 @@ import {
   syncPeriodically,
 } from "./library";
 import { handlePeople } from "./people";
+import { getShopList, searchShop } from "./shop";
 
 const PAGE_SIZE = 50;
 
@@ -79,6 +80,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (page) return (page[2] ? getGameAchievements : getGamePage)(env, user, Number(page[1]));
   const store = /^GET \/api\/store\/([1-9]\d{0,9})$/.exec(key);
   if (store) return getShowcase(env, Number(store[1]));
+  if (key === "GET /api/shop/search") return searchShop(env, url.searchParams);
+  const shop = /^GET \/api\/shop\/([a-z]{1,10})$/.exec(key);
+  if (shop?.[1]) return getShopList(env, ctx, shop[1]);
   const game = /^PUT \/api\/games\/([1-9]\d{0,9})$/.exec(key);
   if (game) return updateGame(request, env, user, Number(game[1]));
   if (key === "POST /api/pairing") return approvePairing(request, env, user);
