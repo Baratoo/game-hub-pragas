@@ -12,53 +12,53 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 
 ## Visão geral
 
-| ID     | Tarefa                                          | Prioridade | Status       | Depende de             |
-| ------ | ----------------------------------------------- | ---------- | ------------ | ---------------------- |
-| GH-001 | Criar a aplicação base                          | P0         | Concluída    | nenhuma                |
-| GH-002 | Criar testes automatizados básicos              | P0         | Concluída    | GH-001                 |
-| GH-003 | Criar CLAUDE.md e notebooks                     | P0         | Em revisão   | nenhuma                |
-| GH-004 | Instalar skills, plugin e subagents             | P0         | Em revisão   | GH-001                 |
-| GH-005 | Configurar permissões e hook de proteção        | P0         | Em revisão   | GH-001                 |
-| GH-006 | Publicar o repositório no GitHub                | P0         | Concluída    | GH-001, GH-002, GH-003 |
-| GH-007 | Validar o CI no GitHub                          | P0         | Concluída    | GH-006                 |
-| GH-008 | Proteger a branch main                          | P0         | Em revisão   | GH-007                 |
-| GH-009 | Validar no segundo computador                   | P0         | Em revisão   | GH-006                 |
-| GH-036 | Automatizar o versionamento                     | P0         | Em revisão   | GH-008                 |
-| GH-010 | Investigar autenticação Steam                   | P0         | Concluída    | GH-006                 |
-| GH-011 | Investigar biblioteca e horas jogadas           | P0         | Concluída    | GH-006                 |
-| GH-012 | Investigar conquistas                           | P1         | Em revisão   | GH-011                 |
-| GH-013 | Investigar informações e capas dos jogos        | P1         | Concluída    | GH-011                 |
-| GH-014 | Investigar histórico e sessões                  | P1         | Concluída    | GH-011                 |
-| GH-015 | Investigar amigos e família Steam               | P2         | Concluída    | GH-010                 |
-| GH-016 | Investigar serviço local de sessões             | P3         | Concluída    | GH-014                 |
-| GH-037 | Confirmar a API da Steam com uma chave real     | P1         | Pendente     | GH-011, GH-012         |
-| GH-038 | Investigar arquitetura desktop ou híbrida       | P1         | Concluída    | GH-014, GH-016         |
-| GH-039 | Preparar o repositório para web, API e coletor  | P0         | Concluída    | nenhuma                |
-| GH-040 | Criar o banco D1 e a base da API                | P0         | Concluída    | GH-039                 |
-| GH-022 | Entrar com a Steam                              | P0         | Concluída    | GH-040                 |
-| GH-026 | Publicar na Cloudflare                          | P0         | Concluída    | GH-022                 |
-| GH-041 | Parear o coletor com a conta                    | P0         | Concluída    | GH-022                 |
-| GH-042 | Recuperar o histórico local da Steam            | P0         | Concluída    | GH-039                 |
-| GH-043 | Acompanhar novas sessões em segundo plano       | P0         | Concluída    | GH-042                 |
-| GH-044 | Sincronizar sem duplicar                        | P0         | Concluída    | GH-041, GH-043         |
-| GH-045 | Mostrar o histórico de sessões no site          | P0         | Concluída    | GH-040, GH-022         |
-| GH-046 | Validar a primeira versão de ponta a ponta      | P0         | Em revisão   | GH-026, GH-044, GH-045 |
-| GH-047 | Aplicar a identidade do Pragas Club             | P1         | Concluída    | GH-045                 |
-| GH-048 | Criar o banco e a API dos dados locais          | P0         | Em revisão   | GH-044                 |
-| GH-049 | Coletar jogos instalados, horas e movimentações | P0         | Em andamento | GH-048                 |
-| GH-050 | Coletar uso da família e itens da Oficina       | P1         | Em andamento | GH-048                 |
-| GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Em andamento | GH-044                 |
-| GH-052 | Mostrar os dados do computador no site          | P1         | Em andamento | GH-048                 |
-| GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente     | GH-037, GH-046         |
-| GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente     | GH-024                 |
-| GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente     | GH-046                 |
-| GH-028 | Registrar anotações, avaliações e conquistas    | P1         | Pendente     | GH-012, GH-025         |
-| GH-029 | Criar estatísticas pessoais                     | P2         | Pendente     | GH-027                 |
-| GH-030 | Investigar as APIs da Riot                      | P2         | Pendente     | GH-046                 |
-| GH-031 | Integrar League of Legends                      | P2         | Pendente     | GH-022, GH-030         |
-| GH-032 | Integrar Valorant                               | P3         | Pendente     | GH-022, GH-030         |
-| GH-033 | Criar experiências compartilhadas               | P3         | Pendente     | GH-015, GH-027         |
-| GH-034 | Criar retrospectivas                            | P3         | Pendente     | GH-029                 |
+| ID     | Tarefa                                          | Prioridade | Status     | Depende de             |
+| ------ | ----------------------------------------------- | ---------- | ---------- | ---------------------- |
+| GH-001 | Criar a aplicação base                          | P0         | Concluída  | nenhuma                |
+| GH-002 | Criar testes automatizados básicos              | P0         | Concluída  | GH-001                 |
+| GH-003 | Criar CLAUDE.md e notebooks                     | P0         | Em revisão | nenhuma                |
+| GH-004 | Instalar skills, plugin e subagents             | P0         | Em revisão | GH-001                 |
+| GH-005 | Configurar permissões e hook de proteção        | P0         | Em revisão | GH-001                 |
+| GH-006 | Publicar o repositório no GitHub                | P0         | Concluída  | GH-001, GH-002, GH-003 |
+| GH-007 | Validar o CI no GitHub                          | P0         | Concluída  | GH-006                 |
+| GH-008 | Proteger a branch main                          | P0         | Em revisão | GH-007                 |
+| GH-009 | Validar no segundo computador                   | P0         | Em revisão | GH-006                 |
+| GH-036 | Automatizar o versionamento                     | P0         | Em revisão | GH-008                 |
+| GH-010 | Investigar autenticação Steam                   | P0         | Concluída  | GH-006                 |
+| GH-011 | Investigar biblioteca e horas jogadas           | P0         | Concluída  | GH-006                 |
+| GH-012 | Investigar conquistas                           | P1         | Em revisão | GH-011                 |
+| GH-013 | Investigar informações e capas dos jogos        | P1         | Concluída  | GH-011                 |
+| GH-014 | Investigar histórico e sessões                  | P1         | Concluída  | GH-011                 |
+| GH-015 | Investigar amigos e família Steam               | P2         | Concluída  | GH-010                 |
+| GH-016 | Investigar serviço local de sessões             | P3         | Concluída  | GH-014                 |
+| GH-037 | Confirmar a API da Steam com uma chave real     | P1         | Pendente   | GH-011, GH-012         |
+| GH-038 | Investigar arquitetura desktop ou híbrida       | P1         | Concluída  | GH-014, GH-016         |
+| GH-039 | Preparar o repositório para web, API e coletor  | P0         | Concluída  | nenhuma                |
+| GH-040 | Criar o banco D1 e a base da API                | P0         | Concluída  | GH-039                 |
+| GH-022 | Entrar com a Steam                              | P0         | Concluída  | GH-040                 |
+| GH-026 | Publicar na Cloudflare                          | P0         | Concluída  | GH-022                 |
+| GH-041 | Parear o coletor com a conta                    | P0         | Concluída  | GH-022                 |
+| GH-042 | Recuperar o histórico local da Steam            | P0         | Concluída  | GH-039                 |
+| GH-043 | Acompanhar novas sessões em segundo plano       | P0         | Concluída  | GH-042                 |
+| GH-044 | Sincronizar sem duplicar                        | P0         | Concluída  | GH-041, GH-043         |
+| GH-045 | Mostrar o histórico de sessões no site          | P0         | Concluída  | GH-040, GH-022         |
+| GH-046 | Validar a primeira versão de ponta a ponta      | P0         | Em revisão | GH-026, GH-044, GH-045 |
+| GH-047 | Aplicar a identidade do Pragas Club             | P1         | Concluída  | GH-045                 |
+| GH-048 | Criar o banco e a API dos dados locais          | P0         | Em revisão | GH-044                 |
+| GH-049 | Coletar jogos instalados, horas e movimentações | P0         | Em revisão | GH-048                 |
+| GH-050 | Coletar uso da família e itens da Oficina       | P1         | Em revisão | GH-048                 |
+| GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Em revisão | GH-044                 |
+| GH-052 | Mostrar os dados do computador no site          | P1         | Em revisão | GH-048                 |
+| GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
+| GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
+| GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
+| GH-028 | Registrar anotações, avaliações e conquistas    | P1         | Pendente   | GH-012, GH-025         |
+| GH-029 | Criar estatísticas pessoais                     | P2         | Pendente   | GH-027                 |
+| GH-030 | Investigar as APIs da Riot                      | P2         | Pendente   | GH-046                 |
+| GH-031 | Integrar League of Legends                      | P2         | Pendente   | GH-022, GH-030         |
+| GH-032 | Integrar Valorant                               | P3         | Pendente   | GH-022, GH-030         |
+| GH-033 | Criar experiências compartilhadas               | P3         | Pendente   | GH-015, GH-027         |
+| GH-034 | Criar retrospectivas                            | P3         | Pendente   | GH-029                 |
 
 ## Fase 0: Fundação
 
@@ -383,37 +383,41 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-044
 
 ### GH-049: Coletar jogos instalados, horas e movimentações
 
-Prioridade: P0 · Status: Em andamento · Depende de: GH-048
+Prioridade: P0 · Status: Em revisão · Depende de: GH-048
 
-- [ ] Jogos de todas as bibliotecas; disco desconectado não vira desinstalação
-- [ ] Instalações e desinstalações com data, sem contar download cancelado
-- [ ] Horas e última vez jogado só da conta conectada
+- [x] Jogos de todas as bibliotecas; disco desconectado não vira desinstalação
+- [x] Instalações e desinstalações com data, sem contar download cancelado
+- [x] Horas e última vez jogado só da conta conectada
+- [ ] Conferido no site publicado, com os dados reais
 
 ### GH-050: Coletar uso da família e itens da Oficina
 
-Prioridade: P1 · Status: Em andamento · Depende de: GH-048
+Prioridade: P1 · Status: Em revisão · Depende de: GH-048
 
-- [ ] Só conta como da família quando a licença usada é de outra pessoa
-- [ ] Item instalado nunca é apresentado como usado
-- [ ] Itens assinados por outra conta do computador não são enviados
+- [x] Só conta como da família quando a licença usada é de outra pessoa
+- [x] Item instalado nunca é apresentado como usado
+- [x] Itens assinados por outra conta do computador não são enviados
+- [ ] Conferido no site publicado, com os dados reais
 
 ### GH-051: Tornar o coletor mais resistente a falhas
 
-Prioridade: P0 · Status: Em andamento · Depende de: GH-044
+Prioridade: P0 · Status: Em revisão · Depende de: GH-044
 
-- [ ] Menu mostra problema, último envio, pendências e versão
-- [ ] Um registro recusado não trava os outros
-- [ ] Banco local danificado é recuperado da cópia diária
-- [ ] Atualização interrompida não deixa o coletor sem funcionar
+- [x] Menu mostra problema, último envio, pendências e versão
+- [x] Um registro recusado não trava os outros
+- [x] Banco local danificado é recuperado da cópia diária
+- [x] Atualização interrompida não deixa o coletor sem funcionar
+- [ ] Atualização da versão 0.1.0 conferida em um computador real
 
 ### GH-052: Mostrar os dados do computador no site
 
 Página simples, com a origem de cada dado. A biblioteca completa é a GH-024.
 
-Prioridade: P1 · Status: Em andamento · Depende de: GH-048
+Prioridade: P1 · Status: Em revisão · Depende de: GH-048
 
-- [ ] Tempo da Steam e tempo medido pelo coletor aparecem separados
-- [ ] Funciona em celular e desktop, com carregando, vazio e erro
+- [x] Tempo da Steam e tempo medido pelo coletor aparecem separados
+- [x] Funciona em celular e desktop, com carregando, vazio e erro
+- [ ] Conferido no site publicado, com os dados reais
 
 ## Fase 3: Biblioteca pessoal
 

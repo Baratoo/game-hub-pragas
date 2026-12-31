@@ -24,6 +24,28 @@ public sealed class SteamFolder : IDisposable
     public SteamFolder LoggedIn(string time, uint account) => Append("connection_log.txt",
         [$"{time} [Logged On, 0, 0] [U:1:{account}] RecvMsgClientLogOnResponse() : processing complete"]);
 
+    public SteamFolder Content(params string[] lines) => Append("content_log.txt", lines);
+    public SteamFolder Family(params string[] lines) => Append("librarysharing_log.txt", lines);
+
+    public static string SteamId(uint account) => (GameHub.Collector.Steam.SteamInstall.AccountBase + account).ToString();
+
+    /// <summary>Declara as bibliotecas. "." é a própria pasta da Steam.</summary>
+    public SteamFolder Libraries(params string[] folders)
+    {
+        var items = folders.Select((folder, i) => $"\"{i}\" {{ \"path\" \"{Library(folder).Replace("\\", "\\\\")}\" }}");
+        Write("steamapps/libraryfolders.vdf", $"\"libraryfolders\" {{ {string.Join(' ', items)} }}");
+        return this;
+    }
+
+    public string Library(string folder) => System.IO.Path.GetFullPath(System.IO.Path.Combine(Path, folder));
+
+    public SteamFolder Installed(uint app, uint owner = Ana, string library = ".", int flags = 4)
+    {
+        Write($"{library}/steamapps/appmanifest_{app}.acf",
+            $"\"AppState\" {{ \"appid\" \"{app}\" \"name\" \"Jogo {app}\" \"StateFlags\" \"{flags}\" \"SizeOnDisk\" \"5000\" \"LastUpdated\" \"0\" \"LastOwner\" \"{SteamId(owner)}\" }}");
+        return this;
+    }
+
     private SteamFolder Append(string file, string[] lines)
     {
         File.AppendAllLines(Steam.Log(file), lines.Select(line => $"[2026-05-03 {line[..8]}]{line[8..]}"));

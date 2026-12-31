@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -92,6 +93,13 @@ function Diary({ me }: { me: Me }) {
               {games} {games === 1 ? "jogo" : "jogos"}
             </p>
           )}
+          <Link
+            href="/coleta"
+            prefetch={false}
+            className="self-start py-2 underline underline-offset-4"
+          >
+            Jogos instalados e tempo total
+          </Link>
         </div>
       </header>
       <History />
