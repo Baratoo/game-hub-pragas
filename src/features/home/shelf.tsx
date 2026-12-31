@@ -3,7 +3,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import {
   Children,
-  type ReactElement,
+  type ComponentProps,
   type ReactNode,
   useCallback,
   useEffect,
@@ -22,15 +22,26 @@ import { Showcase } from "./showcase";
 /** Largura que faz caber um número inteiro de capas. No celular, a próxima aparece um pouco. */
 export const SHELF_ITEM = "w-(--shelf-item) shrink-0 snap-start";
 
-/** Quantas capas cabem por página e quanto rolar para chegar à próxima. */
-function measure(list: HTMLElement) {
-  const [first, second] = Array.from(list.children) as HTMLElement[];
-  if (!first || !second) return null;
-  const pitch = second.offsetLeft - first.offsetLeft;
-  const gap = pitch - first.offsetWidth;
+/**
+ * Quantas capas cabem por página e quanto rolar para chegar à próxima. Usa as medidas do CSS, e não
+ * as das capas: na Loja, elas mudam de largura enquanto uma prévia está aberta.
+ */
+export function measure(list: HTMLElement) {
+  const style = getComputedStyle(list);
+  const count = Number(style.getPropertyValue("--shelf-count"));
+  if (list.children.length < 2 || !count) return null;
+  const gap = parseFloat(style.columnGap);
+  const inner = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const pitch = (inner + gap) / count;
   // A última capa da página não precisa do espaço depois dela. O 1 absorve arredondamento.
   const perPage = Math.max(1, Math.floor((list.clientWidth + gap + 1) / pitch));
-  return { step: perPage * pitch, pages: Math.ceil(list.children.length / perPage) };
+  return {
+    pitch,
+    gap,
+    perPage,
+    step: perPage * pitch,
+    pages: Math.ceil(list.children.length / perPage),
+  };
 }
 
 /**
@@ -38,7 +49,16 @@ function measure(list: HTMLElement) {
  * A folga em volta deixa o contorno do foco aparecer, e o "relative" da lista prende nela os
  * textos para leitor de tela.
  */
-export function Shelf({ label, children }: { label: string; children: ReactNode }) {
+export function Shelf({
+  label,
+  list: { className, onScroll, ...props } = {},
+  children,
+}: {
+  label: string;
+  /** Extras da lista, para quem precisa reagir ao mouse sobre a fileira inteira. */
+  list?: Omit<ComponentProps<"ul">, "ref" | "id" | "aria-label" | "children">;
+  children: ReactNode;
+}) {
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
   const [{ page, pages }, setPosition] = useState({ page: 0, pages: 1 });
@@ -102,8 +122,15 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
           id={id}
           ref={list}
           aria-label={label}
-          onScroll={update}
-          className="relative -m-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] gap-5 overflow-x-auto overscroll-x-contain p-1 motion-safe:scroll-smooth"
+          {...props}
+          onScroll={(event) => {
+            update();
+            onScroll?.(event);
+          }}
+          className={cn(
+            "relative -m-1 flex snap-x snap-mandatory scroll-px-1 [scrollbar-width:none] gap-5 overflow-x-auto overscroll-x-contain p-1 motion-safe:scroll-smooth",
+            className,
+          )}
         >
           {children}
         </ul>
@@ -133,27 +160,22 @@ export function Shelf({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-type StoreCover = { appId: number; name: string; imageUrl: string };
-
-/** Prévia de um jogo da loja. O preço vai junto, porque ela cobre o que está embaixo da capa. */
-export function StoreShowcase({
+/** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
+export function StoreCard({
   game,
-  price,
   children,
 }: {
-  game: StoreCover;
-  price?: ReactNode;
-  /** O link do jogo, dentro de "group/game". */
-  children: ReactElement;
+  game: { appId: number; name: string; imageUrl: string };
+  /** Linhas embaixo do nome: avaliação, preço ou motivo. */
+  children: ReactNode;
 }) {
   return (
-    <Showcase
-      game={game}
-      href={storeUrl(game.appId)}
-      external
-      action={
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          {price}
+    <li className={cn(SHELF_ITEM, "group/game")}>
+      <Showcase
+        game={game}
+        href={storeUrl(game.appId)}
+        external
+        action={
           <a
             href={storeUrl(game.appId)}
             target="_blank"
@@ -162,28 +184,8 @@ export function StoreShowcase({
           >
             Ver na Steam
           </a>
-        </div>
-      }
-    >
-      {children}
-    </Showcase>
-  );
-}
-
-/** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
-export function StoreCard({
-  game,
-  price,
-  children,
-}: {
-  game: StoreCover;
-  price?: ReactNode;
-  /** Linhas embaixo do nome e do preço: avaliação ou motivo. */
-  children?: ReactNode;
-}) {
-  return (
-    <li className={cn(SHELF_ITEM, "group/game")}>
-      <StoreShowcase game={game} price={price}>
+        }
+      >
         <a
           data-game-link
           href={storeUrl(game.appId)}
@@ -199,12 +201,11 @@ export function StoreCard({
             >
               {game.name}
             </span>
-            {price}
             {children}
             <span className="sr-only">Abre a loja da Steam em outra aba</span>
           </span>
         </a>
-      </StoreShowcase>
+      </Showcase>
     </li>
   );
 }

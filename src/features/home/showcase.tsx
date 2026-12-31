@@ -64,7 +64,7 @@ const canPlay = () =>
   !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** A capa fica até o vídeo começar de fato, para não piscar. */
-function Trailer({
+export function Trailer({
   imageUrl,
   sources,
 }: {
