@@ -58,8 +58,11 @@ it("completa capa, marcadores e conquistas, só de quem tem tempo novo", async (
   const account = { games: [played, never], unlocked: { 100: { A: AT, B: 0 } } };
   api.steam.state.accounts[ANA] = account;
   await sync();
+  await settled(() => game(100)).toMatchObject({ achievements: { unlocked: 2, total: 3 } });
+  // As capas vêm na tarefa periódica.
+  expect(await game(100)).toMatchObject({ capsuleUrl: null });
+  await api.worker.scheduled({ cron: "*/10 * * * *" });
   await settled(() => game(100)).toMatchObject({
-    achievements: { unlocked: 2, total: 3 },
     capsuleUrl: expect.stringContaining("/apps/100/c3/capsule.jpg"),
     tags: [1000, 5, 6],
     program: false,
