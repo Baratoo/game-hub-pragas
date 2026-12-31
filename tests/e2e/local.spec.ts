@@ -10,6 +10,8 @@ const game = (appId: number, change = {}) => ({
   family: null,
   installed: [],
   workshop: null,
+  favorite: false,
+  status: null,
   ...change,
 });
 const place = { computer: "PC da sala", sizeBytes: 5 * 1024 ** 3, license: "own" };
@@ -21,6 +23,9 @@ const me = {
   devices: [],
 };
 async function signedIn(page: Page) {
+  await page.route("**/api/discover", (route) =>
+    route.fulfill({ json: { banners: [], notGames: [], recommended: [], popular: [] } }),
+  );
   await page.route("**/api/me", (route) => route.fulfill({ json: me }));
   await page.route("**/api/sessions*", (route) =>
     route.fulfill({ json: { items: [], next: null } }),
@@ -67,6 +72,31 @@ test("mostra os dados do computador com a origem de cada tempo", async ({ page }
   ).toBeLessThanOrEqual(0);
 });
 
+test("busca e filtra todos os jogos pelo estado", async ({ page }) => {
+  await signedIn(page);
+  await reply(page, {
+    games: [
+      game(1, { name: "Pokémon fictício", status: "finished" }),
+      ...Array.from({ length: 40 }, (_, i) => game(10 + i, { favorite: i === 0 })),
+    ],
+    events: [],
+  });
+  await page.goto("/coleta");
+  const all = page.getByRole("region", { name: "Todos os jogos" });
+  await expect(all.getByRole("listitem")).toHaveCount(24);
+  await all.getByRole("button", { name: "Mostrar mais jogos" }).click();
+  await expect(all.getByRole("listitem")).toHaveCount(41);
+
+  await all.getByLabel("Buscar jogo pelo nome").fill("pokemon");
+  await expect(all.getByRole("listitem")).toHaveCount(1);
+  await all.getByRole("button", { name: "Favoritos" }).click();
+  await expect(all.getByText("Nenhum jogo com esta busca e este filtro.")).toBeVisible();
+  await all.getByLabel("Buscar jogo pelo nome").fill("");
+  await expect(all.getByRole("listitem")).toHaveCount(1);
+  await all.getByRole("button", { name: "Finalizado" }).click();
+  await expect(all.getByRole("heading", { name: "Pokémon fictício" })).toBeVisible();
+});
+
 test("orienta quem não entrou, quem não tem dados e quem está sem conexão", async ({ page }) => {
   await page.goto("/coleta");
   // Resposta real do Worker local, sem cookie.
@@ -88,7 +118,7 @@ test("vai da visão geral à biblioteca e ao histórico, sem erros", async ({ pa
   await reply(page, { games: [game(1, { installed: [place] })], events: [] });
   const open = async (name: string) => {
     if (isMobile) await page.getByRole("button", { name: "Abrir ou recolher o menu" }).click();
-    await page.getByRole("link", { name }).click();
+    await page.getByRole("link", { name, exact: true }).click();
   };
   await page.goto("/");
   await expect(page.getByText("Nenhuma sessão ainda")).toBeVisible();
@@ -96,6 +126,6 @@ test("vai da visão geral à biblioteca e ao histórico, sem erros", async ({ pa
   await expect(page.getByRole("heading", { level: 1, name: "Biblioteca" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Instalados agora" })).toBeVisible();
   await open("Histórico");
-  await expect(page.getByRole("heading", { level: 1, name: "Histórico de sessões" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Histórico" })).toBeVisible();
   expect(missing).toEqual([]);
 });

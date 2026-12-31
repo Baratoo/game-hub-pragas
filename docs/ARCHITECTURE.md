@@ -31,6 +31,7 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 | `login_nonces`                      | Entradas já usadas, para recusar repetição                    |
 | `pairing_codes`                     | Códigos temporários de pareamento                             |
 | `games`                             | Número, nome e endereço da capa                               |
+| `user_games`                        | Favorito e estado escolhidos pela pessoa                      |
 | `play_sessions`                     | Usuário, jogo, início, fim, origem e se o fim é aproximado    |
 | `game_totals`                       | Tempo total e última vez jogado, uma linha por origem (D-022) |
 | `installed_games`, `workshop_items` | Jogos e itens da Oficina instalados, por computador           |

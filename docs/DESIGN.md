@@ -14,7 +14,7 @@ Use sempre pelo nome, nunca o valor direto.
 | ------------------ | ---------------------------------------------------------- |
 | `background`       | Fundo das páginas                                          |
 | `sidebar`          | Preto puro do menu                                         |
-| `card`             | Grafite, só para a última sessão e formulários             |
+| `card`             | Grafite, só para o jogo em destaque e formulários          |
 | `secondary`        | Trilhos, capas ausentes e botões secundários               |
 | `primary`          | Ação principal, página atual e opção selecionada           |
 | `brand`            | Roxo do lenço em áreas grandes: entrada e conexão          |
@@ -37,7 +37,9 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `Gate`                    | `src/features/shell/gate.tsx`       | Tela sem menu, com o emblema sobre o roxo              |
 | `GameCover`               | `src/components/game-cover.tsx`     | Capa 460x215, com ícone quando falta                   |
 | `DayRow`, `HourRuler`     | `src/features/history/day-row.tsx`  | Faixa de 24 horas e sessões do dia                     |
-| `ActivityChart`           | `src/features/overview/`            | Colunas com dica, teclado e tabela para leitor de tela |
+| `ActivityChart`           | `src/features/history/`             | Colunas com dica, teclado e tabela para leitor de tela |
+| `Shelf`, `StoreCard`      | `src/features/home/shelf.tsx`       | Fileira de capas que rola para o lado e jogo da loja   |
+| `GameCard`, `GameChoices` | `src/features/local/game-card.tsx`  | Jogo da pessoa, com jogar, estado e favorito           |
 | `NoSessions`, `LoadError` | `src/features/history/messages.tsx` | Tela vazia e erro com nova tentativa                   |
 | Botões, campos, avisos    | `src/components/ui/`                | shadcn/ui, já com as cores do projeto                  |
 
@@ -47,6 +49,8 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 
 - **Sem caixa por padrão.** Título, espaço e linha fina separam. `card` só quando o conteúdo é uma peça única.
 - **Capa horizontal sempre inteira**, sem texto por cima. Até cerca de 500 px de largura, para não borrar.
+- **Banner** (1920x620) só no jogo em destaque da visão geral, também sem texto por cima.
+- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Número de sessão não volta para a visão geral.
 - **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação.

@@ -121,3 +121,12 @@ Fora da primeira etapa. Podem esperar.
 Aprovada em 31/12/2026. O site ganha menu lateral, letra Archivo e o roxo do lenço como único destaque ([DESIGN.md](DESIGN.md)). O dourado fica só no emblema. Os gráficos são próprios, sem biblioteca nova: são colunas simples.
 
 Os indicadores são calculados no navegador, a partir do histórico completo, buscado em páginas de 50. Isso evita mexer na API enquanto a integração com a Steam é feita. Com alguns milhares de sessões, vale criar um resumo pronto no servidor.
+
+## D-025: Home gamer com sugestões da loja da Steam
+
+31/12/2026 · Pedida por um dos responsáveis. A visão geral deixa de mostrar números e passa a dizer o que jogar.
+
+- **Favorito e estado** são escolhas da pessoa e ficam em `user_games`, separados do que vem da Steam. Jogo sem estado e com tempo jogado entra em "Retomar": a Steam não informa se um jogo foi terminado.
+- **Recomendações** partem dos três jogos com mais tempo recente (o peso cai à metade em 90 dias) e buscam na loja os mais procurados com os mesmos dois gêneros principais, com pelo menos 75% de avaliações positivas e 200 avaliações. Conteúdo sexual explícito fica de fora.
+- **Nada é guardado:** a loja é consultada a cada abertura da página. Só números de jogos e gêneros vão para a Steam, nunca quem perguntou.
+- **Limite conhecido:** um jogo comprado e nunca aberto pode ser sugerido, até a biblioteca completa chegar (GH-024).

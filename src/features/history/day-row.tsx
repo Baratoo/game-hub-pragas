@@ -62,9 +62,9 @@ function SessionItem({ session }: { session: PlaySession }) {
         src={session.imageUrl}
         className="w-full [grid-area:1/1/4/2] xl:[grid-area:1/1/3/2]"
       />
-      <h4 className="truncate font-semibold [grid-area:1/2] xl:self-end">
+      <h5 className="truncate font-semibold [grid-area:1/2] xl:self-end">
         {session.name ?? `Jogo ${session.appId}`}
-      </h4>
+      </h5>
       <p className="text-right font-semibold tabular-nums [grid-area:1/3] xl:[grid-area:1/4/3/5]">
         {formatDuration(session.endedAt - session.startedAt)}
       </p>
@@ -85,9 +85,9 @@ export function DayRow({ day }: { day: Day }) {
   return (
     <section aria-label={day.label} className={cn(GRID, "border-t py-5")}>
       <header className="flex items-baseline justify-between gap-3 md:block">
-        <h3 className="text-lg leading-tight type-title">
+        <h4 className="text-lg leading-tight type-title">
           {part({ day: "numeric", month: "short" }).replace(" de ", " ").replace(".", "")}
-        </h3>
+        </h4>
         <p className="text-sm text-muted-foreground">
           {part({ weekday: "long" })}
           <span className="md:hidden">, </span>

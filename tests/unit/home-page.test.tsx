@@ -37,6 +37,11 @@ const me = {
   devices: [],
 };
 
+const empty = {
+  "/api/local": () => Response.json({ games: [], events: [] }),
+  "/api/discover": () => Response.json({ banners: [], notGames: [], recommended: [], popular: [] }),
+};
+
 it("convida a entrar e explica por que a entrada falhou", async () => {
   stubApi({ "/api/me": () => new Response(null, { status: 401 }) });
   renderHome();
@@ -57,6 +62,7 @@ it("orienta quem ainda não tem sessões", async () => {
   stubApi({
     "/api/me": () => Response.json(me),
     "/api/sessions": () => Response.json({ items: [], next: null }),
+    ...empty,
   });
   renderHome();
   expect(await screen.findByText(/Nenhuma sessão ainda/)).toBeInTheDocument();
@@ -68,6 +74,7 @@ it("mostra erro nas sessões e permite tentar de novo", async () => {
     "/api/me": () => Response.json(me),
     "/api/sessions": () =>
       online ? Response.json({ items: [], next: null }) : new Response(null, { status: 500 }),
+    ...empty,
   });
   renderHome();
   const retry = await screen.findByRole("button", { name: "Tentar de novo" });

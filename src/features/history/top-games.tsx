@@ -1,5 +1,5 @@
 import { GameCover } from "@/components/game-cover";
-import { formatHours } from "@/features/history/format";
+import { formatHours } from "./format";
 import { cn } from "@/lib/utils";
 
 import { countSessions, type TopGame } from "./stats";

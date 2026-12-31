@@ -90,41 +90,107 @@ export async function fetchProfileName(profileUrl: string, steamId: string) {
 }
 
 const IMAGES = "https://shared.akamai.steamstatic.com/store_item_assets/";
+const CONTEXT = { language: "brazilian", country_code: "BR" };
+/** Avisos da loja para conteúdo sexual explícito (3 e 4): fora das sugestões. */
+const ADULT = [3, 4];
 
+type Assets = { asset_url_format?: unknown; header?: unknown; library_hero?: unknown };
 type StoreItem = {
   appid?: unknown;
   name?: unknown;
-  assets?: { asset_url_format?: unknown; header?: unknown };
+  /** 0 é jogo; programas como o Wallpaper Engine têm outro número. */
+  type?: unknown;
+  tagids?: unknown;
+  assets?: Assets;
+  content_descriptorids?: unknown;
+  reviews?: { summary_filtered?: { percent_positive?: unknown; review_count?: unknown } };
 };
 
-/**
- * Nomes e capas de vários jogos em uma só consulta à loja da Steam. Endereço público, mas
- * sem documentação oficial. Jogo sem página na loja não vem na resposta.
- */
-export async function fetchGames(storeUrl: string, appIds: number[]) {
+const byIds = (appIds: number[]) => ({ ids: appIds.map((appid) => ({ appid })) });
+
+/** Consulta a loja. Endereços públicos e sem chave, mas sem documentação oficial. */
+async function askStore(storeUrl: string, input: object): Promise<StoreItem[]> {
   const url = new URL(storeUrl);
-  url.searchParams.set(
-    "input_json",
-    JSON.stringify({
-      ids: appIds.map((appid) => ({ appid })),
-      context: { language: "brazilian", country_code: "BR" },
-      data_request: { include_assets: true },
-    }),
-  );
+  url.searchParams.set("input_json", JSON.stringify({ ...input, context: CONTEXT }));
   const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
   if (!response.ok) throw new Error(`loja respondeu ${response.status}`);
   const body: { response?: { store_items?: StoreItem[] } } | null = await response.json();
   const items = body?.response?.store_items;
   // Sem a lista, a resposta não diz nada sobre os jogos: tenta de novo depois.
   if (!Array.isArray(items)) throw new Error("loja respondeu sem a lista de jogos");
+  return items;
+}
 
+function imageOf(assets: Assets | undefined, kind: "header" | "library_hero"): string | null {
+  const format = assets?.asset_url_format;
+  const file = assets?.[kind];
+  if (typeof format !== "string" || typeof file !== "string") return null;
+  return URL.parse(IMAGES + format.replace("${FILENAME}", () => file))?.toString() ?? null;
+}
+
+/** Nomes e capas de vários jogos de uma vez. Jogo sem página na loja não vem na resposta. */
+export async function fetchGames(storeUrl: string, appIds: number[]) {
+  const items = await askStore(storeUrl, {
+    ...byIds(appIds),
+    data_request: { include_assets: true },
+  });
   const games = new Map<number, { name: string; imageUrl: string }>();
   for (const { appid, name, assets } of items) {
-    const { asset_url_format: format, header } = assets ?? {};
-    if (typeof appid !== "number" || typeof name !== "string") continue;
-    if (typeof format !== "string" || typeof header !== "string") continue;
-    const image = URL.parse(IMAGES + format.replace("${FILENAME}", () => header));
-    if (image) games.set(appid, { name: name.slice(0, 200), imageUrl: image.toString() });
+    const imageUrl = imageOf(assets, "header");
+    if (typeof appid !== "number" || typeof name !== "string" || !imageUrl) continue;
+    games.set(appid, { name: name.slice(0, 200), imageUrl });
   }
   return games;
+}
+
+/** Banner, os dois gêneros principais e se é mesmo um jogo. */
+export async function fetchDetails(storeUrl: string, appIds: number[]) {
+  const details = new Map<
+    number,
+    { appId: number; name: string; isGame: boolean; tags: number[]; bannerUrl: string | null }
+  >();
+  if (appIds.length === 0) return details;
+  const items = await askStore(storeUrl, {
+    ...byIds(appIds),
+    data_request: { include_assets: true, include_tag_count: 2 },
+  });
+  for (const { appid, name, type, tagids, assets } of items) {
+    if (typeof appid !== "number" || typeof name !== "string") continue;
+    details.set(appid, {
+      appId: appid,
+      name: name.slice(0, 200),
+      isGame: type === 0,
+      tags: Array.isArray(tagids) ? tagids.filter(Number.isInteger).slice(0, 2) : [],
+      bannerUrl: imageOf(assets, "library_hero"),
+    });
+  }
+  return details;
+}
+
+export type StoreGame = { appId: number; name: string; imageUrl: string; positive: number };
+
+/** Jogos lançados mais procurados na loja, com todos os gêneros pedidos e bem avaliados. */
+export async function searchStore(queryUrl: string, tags: number[], count: number) {
+  const items = await askStore(queryUrl, {
+    query: {
+      start: 0,
+      count,
+      sort: 12,
+      filters: {
+        released_only: true,
+        type_filters: { include_games: true },
+        ...(tags.length > 0 && { tagids_must_match: tags.map((tag) => ({ tagids: [tag] })) }),
+      },
+    },
+    data_request: { include_assets: true, include_reviews: true },
+  });
+  return items.flatMap(({ appid, name, assets, reviews, content_descriptorids: warnings }) => {
+    const imageUrl = imageOf(assets, "header");
+    const { percent_positive: positive, review_count: count } = reviews?.summary_filtered ?? {};
+    if (typeof appid !== "number" || typeof name !== "string" || !imageUrl) return [];
+    if (typeof positive !== "number" || positive < 75) return [];
+    if (typeof count !== "number" || count < 200) return [];
+    if (Array.isArray(warnings) && warnings.some((id) => ADULT.includes(id))) return [];
+    return [{ appId: appid, name: name.slice(0, 200), imageUrl, positive } satisfies StoreGame];
+  });
 }

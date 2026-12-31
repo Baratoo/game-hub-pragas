@@ -1,20 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatDuration } from "@/features/history/format";
-import { LoadError } from "@/features/history/messages";
+import { LoadError, SignedOut } from "@/features/history/messages";
 import { Page, Section } from "@/features/shell/page";
-import { api, ApiError, loginPath } from "@/lib/api";
 
+import { AllGames } from "./all-games";
+import { gameTitle as title, useLibrary } from "./library";
 import type { LocalEvent, LocalGame, LocalResponse } from "./types";
 
 const FIRST_ROWS = 15;
-
-const title = (game: { appId: number; name: string | null }) => game.name ?? `Jogo ${game.appId}`;
 
 function formatSize(bytes: number): string {
   const gigabytes = bytes / 1024 ** 3;
@@ -170,6 +169,15 @@ function Content({ data }: { data: LocalResponse }) {
   }
   return (
     <>
+      {data.games.length > 0 && (
+        <Section
+          id="todos"
+          title="Todos os jogos"
+          about="Jogos vistos no computador, na conta da Steam usada nele ou no seu histórico. O estado e a estrela são escolhas suas."
+        >
+          <AllGames games={data.games} />
+        </Section>
+      )}
       {installed.length > 0 && (
         <Section
           id="instalados"
@@ -227,44 +235,20 @@ function Content({ data }: { data: LocalResponse }) {
 }
 
 export function LocalData() {
-  const [data, setData] = useState<LocalResponse | "loading" | "error" | "out">("loading");
-  const load = useCallback(
-    () =>
-      api<LocalResponse>("/local").then(setData, (error: unknown) =>
-        setData(error instanceof ApiError && error.status === 401 ? "out" : "error"),
-      ),
-    [],
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
-
+  const { data, status, retry } = useLibrary();
   return (
     <Page title="Biblioteca">
-      {typeof data === "object" && <Content data={data} />}
-      {data === "loading" && (
+      {data && <Content data={data} />}
+      {status === "loading" && (
         <div role="status" className="flex flex-col gap-8">
           <span className="sr-only">Carregando dados…</span>
           <Skeleton className="h-64" />
           <Skeleton className="h-96" />
         </div>
       )}
-      {data === "out" && (
-        <div role="status" className="flex flex-col items-start gap-4">
-          <p>Sua entrada venceu. Entre com a Steam para ver seus dados.</p>
-          <a className={buttonVariants({ size: "lg" })} href={loginPath()}>
-            Entrar com a Steam
-          </a>
-        </div>
-      )}
-      {data === "error" && (
-        <LoadError
-          title="Não foi possível carregar os dados"
-          onRetry={() => {
-            setData("loading");
-            void load();
-          }}
-        />
+      {status === "out" && <SignedOut />}
+      {status === "error" && (
+        <LoadError title="Não foi possível carregar os dados" onRetry={retry} />
       )}
     </Page>
   );

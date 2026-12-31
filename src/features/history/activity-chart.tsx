@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, useState } from "react";
 
-import { formatDuration } from "@/features/history/format";
+import { formatDuration } from "./format";
 import { cn } from "@/lib/utils";
 
 import { type Bucket, countSessions, hourTicks } from "./stats";
