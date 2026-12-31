@@ -33,3 +33,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisão:** D-015.
 - **Não comprovado:** o fluxo completo em uma sessão nova (GH-036) e a recusa de push direto (GH-008).
 - **Próximo passo:** GH-010 e GH-011.
+
+## 31/12/2026: Discovery Steam
+
+- **Feito:** pesquisa de autenticação, biblioteca, conquistas, capas, histórico, amigos, família e serviço local (GH-010 a GH-016), com visão consolidada em `RESEARCH.md`.
+- **Principal conclusão:** o histórico de sessões não é recuperável; só existe com coleta contínua ou registro manual.
+- **Método:** documentação oficial, chamadas públicas sem chave e relatos da comunidade, identificados como tal. Nenhuma chave ou conta foi usada.
+- **Decisões:** nenhuma tomada. Nove perguntas em aberto em `DECISIONS.md`.
+- **Próximo passo:** revisão pelos dois (GH-017) e teste com chave real (GH-037).

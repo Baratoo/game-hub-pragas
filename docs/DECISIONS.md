@@ -2,6 +2,22 @@
 
 Uma decisão substituída não é apagada: marque-a como substituída e aponte a nova.
 
+## Em aberto
+
+Escolhas para os dois discutirem, com base na [pesquisa da Steam](RESEARCH.md#steam). Nada aqui está decidido; as recomendações são técnicas.
+
+| Pergunta                                              | Opções                                                                                                                     | Recomendação técnica                                                      | Tarefa |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------ |
+| Como entrar no site?                                  | Login comum com vínculo Steam depois, ou entrar direto com a Steam                                                         | Login comum e vínculo                                                     | GH-019 |
+| Aceitam deixar os detalhes do jogo públicos na Steam? | Sim, ou manter privado e registrar à mão                                                                                   | Sim, se estiverem confortáveis; sem isso, uma chave única não lê os dados | GH-018 |
+| Uma chave da Steam ou uma por pessoa?                 | Única: simples, talvez sem a última data jogada. Por pessoa: mais dados, mas guardar a chave do outro pode ferir os termos | Uma chave, reavaliando após GH-037                                        | GH-019 |
+| Quando começar a guardar o histórico?                 | Logo no início da Fase 3, ou só na Fase 4                                                                                  | Cedo: o que não for coletado não volta                                    | GH-018 |
+| Qual precisão de sessão queremos?                     | Total por dia, horário aproximado ou horário exato                                                                         | Começar por dia; horário aproximado depois                                | GH-021 |
+| Vale criar o serviço local?                           | Agora, depois ou nunca                                                                                                     | Depois, se a precisão fizer falta                                         | GH-018 |
+| Mostramos dados de amigos que não usam o site?        | Não, só nome e avatar, ou tudo o que for público                                                                           | Só entre usuários do site                                                 | GH-018 |
+| Como tratar jogos da família?                         | Marcação manual, ou usar credencial de sessão                                                                              | Marcação manual                                                           | GH-018 |
+| Usamos fontes não documentadas para gêneros e capas?  | Sim, com cópia dos dados e plano para falhas, ou só nome e ícone                                                           | Sim, sem copiar as imagens                                                | GH-018 |
+
 ## D-001: Monólito modular com Next.js
 
 31/12/2026 · Aceita. Uma aplicação só é mais fácil de entender, testar e publicar. Microsserviços, Docker, Prisma e Redis ficam fora até haver necessidade comprovada e aprovação.
