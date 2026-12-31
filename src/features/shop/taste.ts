@@ -19,7 +19,7 @@ const MIN_GAMES = 3;
 const NOW_SHARE = { min: 0.3, max: 0.6, fullHours: 15 };
 const MAIN_GENRES = 3;
 const MAIN_TAGS = 6;
-/** Conteúdo sexual e nudez. Nas descobertas, só entra quando não é o assunto principal do jogo. */
+/** Conteúdo sexual e nudez. Sem relação com o gosto, só entra quando não é o assunto principal. */
 const SEXUAL = new Set([12095, 6650]);
 
 type Vector = Map<number, number>;
@@ -181,6 +181,7 @@ const isGood = ({ reviews }: ShopGame) =>
 /** Desconto vencido não é oferta: a lista guardada pode ter até algumas horas. */
 export const hasDeal = ({ price }: ShopGame, now: number) =>
   price !== null && price.percent > 0 && (price.endsAt === null || price.endsAt > now);
+const isSexual = ({ tags }: ShopGame) => tags.slice(0, 5).some((tag) => SEXUAL.has(tag));
 const isLaunch = ({ releasedAt }: ShopGame, now: number) =>
   releasedAt !== null && releasedAt <= now && now - releasedAt <= RECENT_FOR;
 
@@ -239,7 +240,9 @@ export function chooseGames(taste: Taste | null, lists: Lists, known: Known, now
   };
 
   if (!taste) {
-    const wide = [...lists.new, ...lists.top].filter((game) => isGood(game) && game.bannerUrl);
+    const wide = [...lists.new, ...lists.top].filter(
+      (game) => isGood(game) && !isSexual(game) && game.bannerUrl,
+    );
     return {
       banners: take(unique(wide), LIMITS.banners).map((game): Banner => ({
         game,
@@ -276,12 +279,12 @@ export function chooseGames(taste: Taste | null, lists: Lists, known: Known, now
   /** Longe do que a pessoa costuma jogar e muito bem avaliado; um ponto em comum desempata. */
   const outside = rank(
     pool.filter(
-      ({ appId, tags, reviews }) =>
-        !usualFor.has(appId) &&
-        !tags.slice(0, 8).some((tag) => taste.usual.has(tag)) &&
-        !tags.slice(0, 5).some((tag) => SEXUAL.has(tag)) &&
-        (reviews?.positive ?? 0) >= 85 &&
-        (reviews?.count ?? 0) >= 1000,
+      (game) =>
+        !usualFor.has(game.appId) &&
+        !game.tags.slice(0, 8).some((tag) => taste.usual.has(tag)) &&
+        !isSexual(game) &&
+        (game.reviews?.positive ?? 0) >= 85 &&
+        (game.reviews?.count ?? 0) >= 1000,
     ),
     (game) =>
       quality(game) +

@@ -68,8 +68,8 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-069 | Acelerar as imagens                             | P1         | Concluída  | GH-064                 |
 | GH-070 | Loja: dados públicos da Steam                   | P1         | Em revisão | GH-064                 |
 | GH-071 | Loja: cálculo da recomendação pessoal           | P1         | Em revisão | GH-070                 |
-| GH-072 | Loja: página                                    | P1         | Pendente   | GH-071                 |
-| GH-073 | Loja: banners e descobertas                     | P1         | Pendente   | GH-072                 |
+| GH-072 | Loja: página                                    | P1         | Em revisão | GH-071                 |
+| GH-073 | Loja: banners e descobertas                     | P1         | Em revisão | GH-072                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -672,18 +672,18 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-070
 
 ### GH-072: Loja, página
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-071
+Prioridade: P1 · Status: Em revisão · Depende de: GH-071
 
-- [ ] Item no menu, seções, preços e descontos
-- [ ] Falha de uma seção não derruba as outras
-- [ ] Conferida de 390 a 2560 px e só com o teclado
+- [x] Item no menu, seções, preços e descontos
+- [x] Falha de uma seção não derruba as outras
+- [x] Conferida de 390 a 2560 px e só com o teclado
 
 ### GH-073: Loja, banners e descobertas
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-072
+Prioridade: P1 · Status: Em revisão · Depende de: GH-072
 
-- [ ] Banners escolhidos sozinhos, cada um com o motivo real
-- [ ] Espaço para jogos fora dos gêneros principais
+- [x] Banners escolhidos sozinhos, cada um com o motivo real
+- [x] Espaço para jogos fora dos gêneros principais
 - [ ] Site publicado e conferido com conta real
 
 ## Fase 3: Biblioteca pessoal
