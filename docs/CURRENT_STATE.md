@@ -6,30 +6,29 @@ Atualizado em 31/12/2026.
 
 **Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
-**Fase 0 (Fundação).** Concluída neste computador; falta o segundo (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
+**Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
-**Coletor 0.1.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), validado neste computador com uma conta e um jogo reais (GH-046).
+**Coletor 0.1.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), validado no primeiro computador com uma conta e um jogo reais (GH-046).
 
-## Validado neste computador
+## Validado nos dois computadores
 
-Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho de desktop e celular.
+Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho de desktop e celular. No segundo, também o site com a API e o banco locais e os testes do coletor.
 
 ## Ainda não comprovado
 
 - Proteção da `main` na prática: as regras estão ativas no GitHub, e o merge do PR #1 ficou bloqueado até o CI passar. Falta ver a recusa de um push direto (GH-008).
-- Instalação no segundo computador (GH-009).
-- Subagents e Superpowers em uma sessão nova do Claude Code, e a pergunta antes de uma instalação (GH-004 e GH-005). O bloqueio de `.env` pelo hook e o carregamento das skills copiadas já foram vistos em uso.
+- No segundo computador, uma conversa nova em que o Claude explique o projeto e recomende a próxima tarefa só com "vamos começar" (GH-009).
+- Uso real dos subagents e do Superpowers, que já aparecem carregados no segundo computador, e a pergunta antes de uma instalação (GH-004 e GH-005). O bloqueio de `.env` pelo hook e o carregamento das skills copiadas já foram vistos em uso.
 
 ## Bloqueios
 
 - Para concluir a GH-046, falta o coletor no segundo computador. Depende do SteamID do segundo colaborador, para liberar a entrada.
-- O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
 
 1. Seguir a primeira etapa, na ordem do backlog.
 2. GH-036: confirmar em uma sessão nova que o versionamento segue sem confirmações a cada passo.
-3. GH-009: convidar o segundo colaborador, que segue o README.
+3. GH-009: no segundo computador, abrir uma conversa nova e dizer "vamos começar".
 
 ## Pontos de atenção
 

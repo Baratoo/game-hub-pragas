@@ -22,7 +22,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-006 | Publicar o repositório no GitHub               | P0         | Concluída  | GH-001, GH-002, GH-003 |
 | GH-007 | Validar o CI no GitHub                         | P0         | Concluída  | GH-006                 |
 | GH-008 | Proteger a branch main                         | P0         | Em revisão | GH-007                 |
-| GH-009 | Validar no segundo computador                  | P0         | Pendente   | GH-006                 |
+| GH-009 | Validar no segundo computador                  | P0         | Em revisão | GH-006                 |
 | GH-036 | Automatizar o versionamento                    | P0         | Em revisão | GH-008                 |
 | GH-010 | Investigar autenticação Steam                  | P0         | Concluída  | GH-006                 |
 | GH-011 | Investigar biblioteca e horas jogadas          | P0         | Concluída  | GH-006                 |
@@ -149,13 +149,13 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-008
 
 Convidar o segundo colaborador, clonar e seguir somente o README. Não bloqueia as pesquisas da Fase 1.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-006
+Prioridade: P0 · Status: Em revisão · Depende de: GH-006
 
-- [ ] Segundo colaborador convidado
-- [ ] Aplicação e testes rodam
-- [ ] Superpowers instalado
+- [x] Segundo colaborador convidado
+- [x] Aplicação e testes rodam
+- [x] Superpowers instalado
 - [ ] Claude Code explica o projeto e recomenda a próxima tarefa sem o prompt inicial
-- [ ] Dúvidas encontradas viraram correções no README
+- [x] Dúvidas encontradas viraram correções no README
 
 ## Fase 1: Discovery Steam
 
