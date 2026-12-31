@@ -11,7 +11,7 @@ export const INTRUSO = "76561190000000009";
 
 /** Imita os três endereços da Steam usados pela API. */
 export async function startFakeSteam() {
-  const state = { valid: true, online: true, checks: 0 };
+  const state = { valid: true, online: true, checks: 0, storeCalls: 0 };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://steam");
     if (!state.online) return void response.writeHead(503).end();
@@ -22,12 +22,19 @@ export async function startFakeSteam() {
     if (url.pathname.startsWith("/profiles/")) {
       return void response.end("<profile><steamID><![CDATA[Jogadora <b>]]></steamID></profile>");
     }
-    const appId = url.searchParams.get("appids") ?? "";
-    const data = {
-      name: `Jogo ${appId}`,
-      header_image: `https://shared.akamai.steamstatic.com/${appId}.jpg`,
+    state.storeCalls += 1;
+    const { ids } = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
+      ids: { appid: number }[];
     };
-    response.end(JSON.stringify({ [appId]: appId === "999" ? { success: false } : { data } }));
+    // O jogo 999 não tem página na loja: a Steam simplesmente não o devolve.
+    const found = ids.filter(({ appid }) => appid !== 999);
+    const store_items = found.map(({ appid }) => ({
+      appid,
+      success: 1,
+      name: `Jogo ${appid}`,
+      assets: { asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`, header: "a1/header.jpg" },
+    }));
+    response.end(JSON.stringify({ response: { store_items } }));
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -45,7 +52,7 @@ export async function startApi() {
         vars: {
           STEAM_OPENID_URL: `${steam.base}/openid/login`,
           STEAM_PROFILE_URL: `${steam.base}/profiles/`,
-          STEAM_STORE_URL: `${steam.base}/appdetails`,
+          STEAM_STORE_URL: `${steam.base}/items`,
         },
         secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}` },
       },

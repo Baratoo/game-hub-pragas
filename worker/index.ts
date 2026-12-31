@@ -3,24 +3,22 @@ import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
 import { HttpError, json, now, requireSameOrigin } from "./http";
 import { getLocal, syncLocal } from "./local";
-import { fetchGame } from "./steam";
+import { fetchGames } from "./steam";
 
 const PAGE_SIZE = 50;
 const DAY = 24 * 60 * 60;
+const GAMES_PER_CHECK = 50;
 
-/** Completa nome e capa. Poucos por vez, para caber no limite do plano gratuito. */
-async function completeGames(env: Env, limit: number) {
+/** Completa nome e capa dos jogos que faltam, com uma só consulta à loja. */
+async function completeGames(env: Env) {
   const time = now();
-  const pending = await db.gamesToCheck(env.DB, time - 7 * DAY, limit);
-  await Promise.all(
-    pending.map(async (appId) => {
-      try {
-        await db.saveGame(env.DB, appId, await fetchGame(env.STEAM_STORE_URL, appId), time);
-      } catch (error) {
-        console.warn("Loja da Steam indisponível", error instanceof Error ? error.message : "");
-      }
-    }),
-  );
+  const pending = await db.gamesToCheck(env.DB, time - 7 * DAY, GAMES_PER_CHECK);
+  if (pending.length === 0) return;
+  try {
+    await db.saveGames(env.DB, pending, await fetchGames(env.STEAM_STORE_URL, pending), time);
+  } catch (error) {
+    console.warn("Loja da Steam indisponível", error instanceof Error ? error.message : "");
+  }
 }
 
 function parseCursor(value: string | null) {
@@ -45,12 +43,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return finishPairing(request, env);
     case "POST /api/sync/sessions": {
       const response = await syncSessions(request, env);
-      ctx.waitUntil(completeGames(env, 3));
+      ctx.waitUntil(completeGames(env));
       return response;
     }
     case "POST /api/sync/local": {
       const response = await syncLocal(request, env);
-      ctx.waitUntil(completeGames(env, 3));
+      ctx.waitUntil(completeGames(env));
       return response;
     }
   }
@@ -101,6 +99,6 @@ export default {
   },
   async scheduled(_event, env) {
     await db.deleteExpired(env.DB, now());
-    await completeGames(env, 15);
+    await completeGames(env);
   },
 } satisfies ExportedHandler<Env>;

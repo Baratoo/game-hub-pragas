@@ -89,16 +89,42 @@ export async function fetchProfileName(profileUrl: string, steamId: string) {
   }
 }
 
-/** Nome e capa na loja da Steam. Endereço público, mas sem documentação oficial. */
-export async function fetchGame(storeUrl: string, appId: number) {
-  const url = `${storeUrl}?appids=${appId}&filters=basic&l=brazilian`;
+const IMAGES = "https://shared.akamai.steamstatic.com/store_item_assets/";
+
+type StoreItem = {
+  appid?: unknown;
+  name?: unknown;
+  assets?: { asset_url_format?: unknown; header?: unknown };
+};
+
+/**
+ * Nomes e capas de vários jogos em uma só consulta à loja da Steam. Endereço público, mas
+ * sem documentação oficial. Jogo sem página na loja não vem na resposta.
+ */
+export async function fetchGames(storeUrl: string, appIds: number[]) {
+  const url = new URL(storeUrl);
+  url.searchParams.set(
+    "input_json",
+    JSON.stringify({
+      ids: appIds.map((appid) => ({ appid })),
+      context: { language: "brazilian", country_code: "BR" },
+      data_request: { include_assets: true },
+    }),
+  );
   const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
   if (!response.ok) throw new Error(`loja respondeu ${response.status}`);
-  const body: Record<string, { data?: { name?: unknown; header_image?: unknown } }> | null =
-    await response.json();
-  const data = body?.[appId]?.data;
-  if (typeof data?.name !== "string" || typeof data.header_image !== "string") return null;
-  const image = URL.parse(data.header_image);
-  if (image?.protocol !== "https:" || !image.hostname.endsWith(".steamstatic.com")) return null;
-  return { name: data.name.slice(0, 200), imageUrl: image.toString() };
+  const body: { response?: { store_items?: StoreItem[] } } | null = await response.json();
+  const items = body?.response?.store_items;
+  // Sem a lista, a resposta não diz nada sobre os jogos: tenta de novo depois.
+  if (!Array.isArray(items)) throw new Error("loja respondeu sem a lista de jogos");
+
+  const games = new Map<number, { name: string; imageUrl: string }>();
+  for (const { appid, name, assets } of items) {
+    const { asset_url_format: format, header } = assets ?? {};
+    if (typeof appid !== "number" || typeof name !== "string") continue;
+    if (typeof format !== "string" || typeof header !== "string") continue;
+    const image = URL.parse(IMAGES + format.replace("${FILENAME}", () => header));
+    if (image) games.set(appid, { name: name.slice(0, 200), imageUrl: image.toString() });
+  }
+  return games;
 }

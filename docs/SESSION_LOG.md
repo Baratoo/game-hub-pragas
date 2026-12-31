@@ -108,3 +108,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** 172 sessões do histórico marcadas como enviadas no segundo computador; 30 testes do coletor, incluindo os limites de 9 e 10 segundos.
 - **Não comprovado:** sessão ao vivo no segundo computador e sessão curta no site. A regra nova só vale depois de publicar e instalar outra versão do coletor.
 - **Próximo passo:** publicar a versão nova do coletor.
+
+## 31/12/2026: Coletor 0.2.1 e capas em lote
+
+- **Feito:** coletor 0.2.1 lançado no GitHub. Nomes e capas passaram a vir em lote da loja da Steam (GH-054).
+- **Validações:** com 32 jogos reais em um banco local descartável, uma consulta completou 31. O outro, 1182480, não tem página na loja.
+- **Não comprovado:** nada disto foi publicado na Cloudflare; a 0.2.1 não foi instalada em nenhum computador.
+- **Próximo passo:** publicar o site, com autorização, e instalar a 0.2.1. Não há migration nova.

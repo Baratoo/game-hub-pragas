@@ -10,7 +10,7 @@ Atualizado em 31/12/2026.
 
 **Fase 0 (Fundação).** Concluída no primeiro computador. O segundo está preparado e em revisão (GH-009). O código está em [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o site, em <https://game-hub-pragas.pragas-telas.workers.dev>.
 
-**Coletor 0.2.0** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), validado no primeiro computador com uma conta e um jogo reais (GH-046).
+**Coletor 0.2.1** disponível nas [versões do GitHub](https://github.com/Baratoo/game-hub-pragas/releases/latest), com sessões a partir de 10 segundos (GH-053). A 0.2.0 foi validada no primeiro computador com uma conta e um jogo reais (GH-046); a 0.2.1 ainda não foi instalada em nenhum dos dois.
 
 ## Validado nos dois computadores
 
@@ -36,5 +36,5 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
 - O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medido até 6 ms no envio do histórico completo.
-- Nomes e capas dos jogos novos chegam aos poucos: 3 a cada envio e 15 por dia.
+- Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa diária (GH-054). **Só vale depois de publicar o site**; até lá são 3 por envio e 15 por dia.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).
