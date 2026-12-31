@@ -261,3 +261,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Medido na Cloudflare:** até 8 ms de processamento, dos 10 ms permitidos. A tarefa periódica gastou 7 ms com um lote da loja, por isso cada passagem faz um só tipo de trabalho.
 - **Não comprovado:** processamento de uma passagem só com conquistas.
 - **Próximo passo:** publicar a GH-065, com autorização.
+
+## 31/12/2026: Publicação dos acertos da Biblioteca
+
+- **Feito:** GH-065 publicada, versão `87b649d7`, sem migration.
+- **Validações:** páginas e `/api/health` com 200; `/api/local` recusa quem não entrou.
+- **Próximo passo:** cada pessoa conferir horas, datas e conquistas da própria conta com a Steam (GH-037).
