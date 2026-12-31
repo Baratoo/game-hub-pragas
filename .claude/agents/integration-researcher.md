@@ -1,6 +1,6 @@
 ---
 name: integration-researcher
-description: Pesquisa APIs, limites e termos de uso de serviços externos (Steam, Riot, Supabase, Vercel) em fontes oficiais. Use em tarefas de investigação que exigem ler muitas páginas. Não altera arquivos.
+description: Pesquisa APIs, limites e termos de uso de serviços externos (Steam, Riot, Cloudflare) em fontes oficiais. Use em tarefas de investigação que exigem ler muitas páginas. Não altera arquivos.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

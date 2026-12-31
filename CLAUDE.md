@@ -64,7 +64,7 @@ O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Nã
 
 ## Comandos
 
-`pnpm dev` · `pnpm lint` · `pnpm format` · `pnpm format:check` · `pnpm typecheck` · `pnpm test` · `pnpm build` · `pnpm test:e2e` (depois do build)
+`pnpm dev` · `pnpm lint` · `pnpm format` · `pnpm format:check` · `pnpm typecheck` · `pnpm test` · `pnpm build` · `pnpm test:e2e` (depois do build) · `pnpm dev:api` · `pnpm preview` · `dotnet test --solution collector/collector.slnx`
 
 ## Mapa da documentação
 

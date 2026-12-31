@@ -1,4 +1,8 @@
 .next/
+out/
+.wrangler/
+worker-configuration.d.ts
+collector/
 playwright-report/
 test-results/
 pnpm-lock.yaml
@@ -8,7 +12,5 @@ AGENTS.md
 src/components/ui/
 .claude/skills/frontend-design/
 .claude/skills/shadcn/
-.claude/skills/supabase/
-.claude/skills/supabase-postgres-best-practices/
 .claude/skills/vercel-react-best-practices/
 .claude/skills/web-design-guidelines/

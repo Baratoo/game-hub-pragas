@@ -1,6 +1,8 @@
 allowBuilds:
+  esbuild: false
   sharp: false
   unrs-resolver: false
+  workerd: false
 
 # Grava versões exatas no package.json: os dois computadores usam as mesmas.
 savePrefix: ""

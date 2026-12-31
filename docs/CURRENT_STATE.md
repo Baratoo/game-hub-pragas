@@ -4,7 +4,7 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
-**Planejamento da primeira etapa.** As pesquisas da Steam terminaram. A direção está definida: site, coletor para Windows e Cloudflare (D-016 a D-018). O plano da [primeira etapa](BACKLOG.md#primeira-etapa-do-jogo-ao-site) e as propostas D-019 e D-020 aguardam aprovação. Nada dela foi implementado.
+**Primeira etapa, em execução.** Site, coletor para Windows e Cloudflare (D-016 a D-021). O andamento está no [backlog](BACKLOG.md#primeira-etapa-do-jogo-ao-site).
 
 **Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. O código está no repositório público [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o CI passou no primeiro push. Ainda não existe banco de dados ou site publicado.
 
@@ -22,12 +22,12 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Bloqueios
 
-- A primeira etapa espera a aprovação do plano. Durante ela, a conta da Cloudflare e o login precisam ser feitos por uma pessoa.
+- A conta da Cloudflare e o login precisam ser feitos por uma pessoa (GH-026).
 - O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
 
-1. Aprovar o plano e começar pela GH-039, na ordem do backlog.
+1. Seguir a primeira etapa, na ordem do backlog.
 2. GH-036: confirmar em uma sessão nova que o versionamento segue sem confirmações a cada passo.
 3. GH-009: convidar o segundo colaborador, que segue o README.
 

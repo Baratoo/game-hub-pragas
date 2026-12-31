@@ -16,7 +16,7 @@ export default defineConfig({
   ],
   // Testa a versão de produção: rode "pnpm build" antes.
   webServer: {
-    command: "pnpm start --hostname 127.0.0.1 --port 3100",
+    command: "pnpm preview --ip 127.0.0.1 --port 3100",
     url: baseURL,
     reuseExistingServer: false,
   },
