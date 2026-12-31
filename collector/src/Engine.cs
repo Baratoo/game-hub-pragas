@@ -27,6 +27,8 @@ public sealed class Engine(
     /// <summary>A biblioteca muda pouco; ler menos vezes poupa o computador.</summary>
     private static readonly TimeSpan LibraryInterval = TimeSpan.FromMinutes(5);
 
+    private const string VersionKey = "version-sent";
+
     private const string ReadProblem = "Não foi possível ler parte dos dados da Steam";
     private const string RejectedProblem = "O site recusou parte dos dados";
     private const string DatabaseProblem = "Não foi possível gravar neste computador";
@@ -161,6 +163,7 @@ public sealed class Engine(
             {
                 _vault.Save(device);
                 store.ResetSent();
+                store.Remove(VersionKey);
             });
             _ignored.Clear();
             _rejected.Clear();
@@ -183,8 +186,16 @@ public sealed class Engine(
         var pending = store.Pending(account);
         pending.RemoveAll(item => _ignored.Contains(item.Session) || _rejected.Contains(item.Session));
         var parts = PendingParts();
-        if (pending.Count == 0 && parts.Count == 0) return Status.UpToDate;
+        var announce = api.Version is not null && store.Get<string>(VersionKey) != api.Version;
+        if (pending.Count == 0 && parts.Count == 0 && !announce) return Status.UpToDate;
         if (clock.GetUtcNow() < _nextTry) return Status.WaitingInternet;
+
+        if (announce)
+        {
+            // Um envio vazio basta: a versão vai no cabeçalho, e o site libera as telas que dependem dela.
+            if (await api.Send(device, [], stop) is var result and (SyncResult.Retry or SyncResult.Disconnected)) return Stop(result);
+            store.Set(VersionKey, api.Version);
+        }
 
         if (pending.Count > 0)
         {

@@ -15,6 +15,7 @@ export type InstallEvent = { appId: number; kind: "installed" | "uninstalled"; a
 export type WorkshopItem = { itemId: string; updatedAt: number | null; subscribed: boolean };
 
 type Owner = { userId: number; deviceId: number };
+type Contact = Owner & { version: string | null };
 
 /** Garante que o jogo exista antes de ser citado. Completa o nome, sem trocar um já conhecido. */
 export const ensureGames = (db: D1Database, rows: string) =>
@@ -33,11 +34,13 @@ export const names = (items: { appId: number; name?: string | null }[]) =>
 /**
  * Marca o contato e retira o registro antigo deste mesmo computador, criado antes de reconectar.
  */
-export async function touchComputer(db: D1Database, owner: Owner, computer: string, now: number) {
+export async function touchComputer(db: D1Database, owner: Contact, computer: string, now: number) {
   await db.batch([
     db
-      .prepare("UPDATE devices SET computer = ?, last_seen_at = ? WHERE id = ? AND user_id = ?")
-      .bind(computer, now, owner.deviceId, owner.userId),
+      .prepare(
+        "UPDATE devices SET computer = ?, last_seen_at = ?, version = ? WHERE id = ? AND user_id = ?",
+      )
+      .bind(computer, now, owner.version, owner.deviceId, owner.userId),
     db
       .prepare("DELETE FROM devices WHERE user_id = ? AND computer = ? AND id < ?")
       .bind(owner.userId, computer, owner.deviceId),

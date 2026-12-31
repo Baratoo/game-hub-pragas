@@ -30,29 +30,30 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 
 ## Blocos prontos
 
-| Bloco                     | Onde                                       | Para quê                                                                       |
-| ------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------ |
-| `AppShell`                | `src/features/shell/app-shell.tsx`         | Menu do topo (`top-bar.tsx`) e entrada. Toda página em `src/app/(app)/` já usa |
-| `Page`, `Section`         | `src/features/shell/page.tsx`              | Título da página e blocos com título, texto e ação                             |
-| `Gate`                    | `src/features/shell/gate.tsx`              | Tela sem menu, com o emblema sobre o roxo                                      |
-| `GameCover`               | `src/components/game-cover.tsx`            | Capa 460x215, com ícone quando falta                                           |
-| `GameLink`                | `src/components/game-link.tsx`             | Nome do jogo que abre a página dele. Use sempre que citar um jogo da pessoa    |
-| `DayRow`, `HourRuler`     | `src/features/history/day-row.tsx`         | Faixa de 24 horas e sessões do dia                                             |
-| `SessionMonths`           | `src/features/history/session-months.tsx`  | Sessões por mês, de um jogo ou de todos                                        |
-| `PeriodActivity`          | `src/features/history/period-activity.tsx` | Indicadores e gráfico das mesmas sessões                                       |
-| `ActivityChart`           | `src/features/history/`                    | Colunas com dica, teclado e tabela para leitor de tela                         |
-| `Shelf`, `StoreCard`      | `src/features/home/shelf.tsx`              | Fileira de capas em páginas, com setas, e jogo da loja                         |
-| `Showcase`, `Tags`        | `src/features/home/showcase.tsx`           | Capa que se expande com o mouse, e gêneros                                     |
-| `GameCard`, `GameChoices` | `src/features/games/game-card.tsx`         | Jogo da pessoa, com jogar, estado e favorito                                   |
-| `NoSessions`, `LoadError` | `src/features/history/messages.tsx`        | Tela vazia e erro com nova tentativa                                           |
-| `GameBanner`              | `src/components/game-banner.tsx`           | Banner largo; no celular ou sem banner, a capa horizontal                      |
-| `GameCapsule`             | `src/components/game-capsule.tsx`          | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia     |
-| `LibraryCard`             | `src/features/games/library-card.tsx`      | Jogo na Biblioteca, com progresso das conquistas                               |
-| `Avatar`, `Owners`        | `src/features/family/owners.tsx`           | Pessoa da família; donos e cópias de um jogo                                   |
-| `LibraryFilters`          | `src/features/games/library-filters.tsx`   | Busca, painel de filtros e filtros em uso                                      |
-| `Fact`, `ProgressBar`     | `src/features/games/`                      | Número em destaque e trilho de progresso                                       |
-| `Tabs`                    | `src/components/ui/tabs.tsx`               | Abas da página do jogo; a aba aberta fica no endereço                          |
-| Botões, campos, avisos    | `src/components/ui/`                       | shadcn/ui, já com as cores do projeto                                          |
+| Bloco                     | Onde                                        | Para quê                                                                       |
+| ------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| `AppShell`                | `src/features/shell/app-shell.tsx`          | Menu do topo (`top-bar.tsx`) e entrada. Toda página em `src/app/(app)/` já usa |
+| `Page`, `Section`         | `src/features/shell/page.tsx`               | Título da página e blocos com título, texto e ação                             |
+| `Gate`                    | `src/features/shell/gate.tsx`               | Tela sem menu, com o emblema sobre o roxo                                      |
+| `GameCover`               | `src/components/game-cover.tsx`             | Capa 460x215, com ícone quando falta                                           |
+| `GameLink`                | `src/components/game-link.tsx`              | Nome do jogo que abre a página dele. Use sempre que citar um jogo da pessoa    |
+| `DayRow`, `HourRuler`     | `src/features/history/day-row.tsx`          | Faixa de 24 horas e sessões do dia                                             |
+| `SessionMonths`           | `src/features/history/session-months.tsx`   | Sessões por mês, de um jogo ou de todos                                        |
+| `PeriodActivity`          | `src/features/history/period-activity.tsx`  | Indicadores e gráfico das mesmas sessões                                       |
+| `ActivityChart`           | `src/features/history/`                     | Colunas com dica, teclado e tabela para leitor de tela                         |
+| `Shelf`, `StoreCard`      | `src/features/home/shelf.tsx`               | Fileira de capas em páginas, com setas, e jogo da loja                         |
+| `Showcase`, `Tags`        | `src/features/home/showcase.tsx`            | Capa que se expande com o mouse, e gêneros                                     |
+| `GameCard`, `GameChoices` | `src/features/games/game-card.tsx`          | Jogo da pessoa, com jogar, estado e favorito                                   |
+| `NoSessions`, `LoadError` | `src/features/history/messages.tsx`         | Tela vazia e erro com nova tentativa                                           |
+| `GameBanner`              | `src/components/game-banner.tsx`            | Banner largo; no celular ou sem banner, a capa horizontal                      |
+| `GameCapsule`             | `src/components/game-capsule.tsx`           | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia     |
+| `LibraryCard`             | `src/features/games/library-card.tsx`       | Jogo na Biblioteca, com progresso das conquistas                               |
+| `Avatar`, `Owners`        | `src/features/family/owners.tsx`            | Pessoa da família; donos e cópias de um jogo                                   |
+| `CollectorNotice`         | `src/features/account/collector-notice.tsx` | Aviso de que a tela precisa de uma versão do coletor (`src/lib/collector.ts`)  |
+| `LibraryFilters`          | `src/features/games/library-filters.tsx`    | Busca, painel de filtros e filtros em uso                                      |
+| `Fact`, `ProgressBar`     | `src/features/games/`                       | Número em destaque e trilho de progresso                                       |
+| `Tabs`                    | `src/components/ui/tabs.tsx`                | Abas da página do jogo; a aba aberta fica no endereço                          |
+| Botões, campos, avisos    | `src/components/ui/`                        | shadcn/ui, já com as cores do projeto                                          |
 
 Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o item no menu em `top-bar.tsx`.
 

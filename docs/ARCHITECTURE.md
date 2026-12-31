@@ -24,25 +24,25 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 
 ## Dados e segurança
 
-| Tabela                              | Conteúdo                                                      |
-| ----------------------------------- | ------------------------------------------------------------- |
-| `users`                             | SteamID e nome público                                        |
-| `web_sessions`                      | Resumo (hash) do acesso do navegador e validade               |
-| `devices`                           | Computador pareado, hash do token e último contato            |
-| `login_nonces`                      | Entradas já usadas, para recusar repetição                    |
-| `pairing_codes`                     | Códigos temporários de pareamento                             |
-| `games`                             | Número, nome e endereço da capa                               |
-| `user_games`                        | Favorito e estado escolhidos pela pessoa                      |
-| `play_sessions`                     | Usuário, jogo, início, fim, origem e se o fim é aproximado    |
-| `game_totals`                       | Tempo total e última vez jogado, uma linha por origem (D-022) |
-| `installed_games`, `workshop_items` | Jogos e itens da Oficina instalados, por computador           |
-| `owned_games`, `steam_sync`         | Jogos da conta Steam; última leitura e o resultado dela       |
-| `removed_games`                     | Jogos que a pessoa tirou da biblioteca (D-030)                |
-| `player_progress`                   | Conquistas da pessoa e estatísticas, uma linha por jogo       |
-| `game_details`, `store_labels`      | Dados públicos da loja, iguais para todos (cache)             |
-| `families`, `family_members`        | Família Steam e quem participa dela (D-031)                   |
-| `family_apps`, `family_playtime`    | Jogos da família com os donos; tempo de quem conectou         |
-| `family_games`, `install_events`    | Uso de licença da família; instalações e desinstalações       |
+| Tabela                              | Conteúdo                                                              |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| `users`                             | SteamID e nome público                                                |
+| `web_sessions`                      | Resumo (hash) do acesso do navegador e validade                       |
+| `devices`                           | Computador pareado, hash do token, último contato e versão do coletor |
+| `login_nonces`                      | Entradas já usadas, para recusar repetição                            |
+| `pairing_codes`                     | Códigos temporários de pareamento                                     |
+| `games`                             | Número, nome e endereço da capa                                       |
+| `user_games`                        | Favorito e estado escolhidos pela pessoa                              |
+| `play_sessions`                     | Usuário, jogo, início, fim, origem e se o fim é aproximado            |
+| `game_totals`                       | Tempo total e última vez jogado, uma linha por origem (D-022)         |
+| `installed_games`, `workshop_items` | Jogos e itens da Oficina instalados, por computador                   |
+| `owned_games`, `steam_sync`         | Jogos da conta Steam; última leitura e o resultado dela               |
+| `removed_games`                     | Jogos que a pessoa tirou da biblioteca (D-030)                        |
+| `player_progress`                   | Conquistas da pessoa e estatísticas, uma linha por jogo               |
+| `game_details`, `store_labels`      | Dados públicos da loja, iguais para todos (cache)                     |
+| `families`, `family_members`        | Família Steam e quem participa dela (D-031)                           |
+| `family_apps`, `family_playtime`    | Jogos da família com os donos; tempo de quem conectou                 |
+| `family_games`, `install_events`    | Uso de licença da família; instalações e desinstalações               |
 
 - **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os responsáveis, listados em um segredo, e quem eles liberarem em Configurações (`allowed_people`, D-023).
 - **Coletor:** abre o navegador, a pessoa confirma o pareamento e ele recebe um token próprio, revogável no site. No Windows, o token fica cifrado para aquele usuário (DPAPI).
@@ -71,6 +71,7 @@ collector/src/Engine.cs  ciclo de 15 segundos: ler, guardar, enviar
 - **Família Steam:** opcional (D-031). Lida a cada 6 horas pela API da Steam, com nova tentativa em 30 minutos se falhar. Vai ao site quando muda e, sem mudança, uma vez por dia, para a tela saber que a leitura está em dia.
 - **O que não pôde ser lido não é enviado:** disco desconectado ou arquivo sendo gravado mantém o que se sabia, sem virar desinstalação.
 - **Falhas:** sessões e biblioteca são lidas em separado; um registro recusado pelo site não trava os outros; o banco local tem cópia diária e é recuperado sozinho se for danificado. O menu do ícone mostra problema, pendências, último envio e versão.
+- **Atualização:** de hora em hora procura a versão mais nova no GitHub do projeto. Baixa, confere tamanho, SHA-256 e versão, e abre o arquivo novo, que fecha o antigo e ocupa o lugar dele (D-033). Espera a pessoa parar de jogar.
 - **Consumo medido em 31/12/2026:** 13 MB de memória própria, 55 MB contando partes compartilhadas do Windows, e 0,17 s de processador a cada 30 segundos parado.
 
 ## Stack

@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/features/history/format";
 import { Page } from "@/features/shell/page";
 import { api } from "@/lib/api";
+import { updatesItself } from "@/lib/collector";
 import { DOWNLOAD } from "@/lib/links";
 
 import { useAccount } from "./account";
@@ -55,6 +56,22 @@ export function Devices() {
                       {device.lastSeenAt
                         ? `Último envio em ${formatDate(device.lastSeenAt)}`
                         : "Ainda não enviou sessões"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {device.version ? (
+                        `Coletor ${device.version}, ${updatesItself(device) ? "atualiza sozinho" : "versão antiga"}`
+                      ) : (
+                        <>
+                          Versão antiga do coletor.{" "}
+                          <a
+                            className="text-foreground underline underline-offset-4"
+                            href={DOWNLOAD}
+                          >
+                            Baixe a nova
+                          </a>{" "}
+                          para ele se atualizar sozinho
+                        </>
+                      )}
                     </p>
                   </div>
                   {confirming === device.id ? (
