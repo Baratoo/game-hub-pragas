@@ -14,6 +14,7 @@ import {
   played,
   read,
   settled,
+  sql,
   sync,
 } from "./library-setup";
 import { ANA } from "./server";
@@ -132,4 +133,58 @@ it("aplicativo interno da Steam tem nome e não conta como jogo", async () => {
   const send = await collector(ana);
   await send("totals", [{ appId: 480, minutes: 30, lastPlayedAt: AT }]);
   expect(await game(480)).toMatchObject({ name: "Spacewar", program: true });
+});
+
+it("jogo removido não volta pela sincronização, só se for jogado de novo ou voltar à conta", async () => {
+  const send = await collector(ana);
+  const old = [
+    { appId: 300, minutes: 40, lastPlayedAt: AT },
+    { appId: 301, minutes: 50, lastPlayedAt: AT },
+  ];
+  const resend = async () => {
+    await send("totals", old);
+    await send("installed", [
+      { appId: 300, name: "Reembolsado", sizeBytes: 1, updatedAt: AT, license: null },
+    ]);
+    await send("family", [{ appId: 300, firstUsedAt: AT, lastUsedAt: AT }]);
+    await send("events", [{ appId: 300, kind: "uninstalled", at: AT }]);
+  };
+  await resend();
+  api.steam.state.accounts[ANA] = {
+    games: [played],
+    recent: [{ appid: 300, name: "Reembolsado", playtime_forever: 40, playtime_2weeks: 5 }],
+  };
+  await sync();
+  expect((await read()).games).toHaveLength(3);
+
+  for (const table of ["game_totals", "family_games", "install_events", "player_progress"]) {
+    await sql(`DELETE FROM ${table} WHERE app_id IN (300, 301)`);
+  }
+  await sql("DELETE FROM installed_games WHERE app_id = 300");
+  await sql(
+    `INSERT INTO removed_games SELECT u.id, g.app_id, ${AT + 100} FROM users u, games g
+     WHERE u.steam_id = '${ANA}' AND g.app_id IN (300, 301)`,
+  );
+  // O coletor e a Steam repetem tudo: nada reaparece, nem nas instalações.
+  await resend();
+  await allowAgain();
+  await sync();
+  const after = await read();
+  expect(after.games.map((item: { appId: number }) => item.appId)).toEqual([100]);
+  expect(after.events).toEqual([]);
+
+  // Jogado de novo depois da remoção: volta. O outro continua fora.
+  await send("totals", [{ appId: 300, minutes: 45, lastPlayedAt: AT + 200 }, old[1]]);
+  expect(await game(300)).toMatchObject({ owned: false, steamLocal: { minutes: 45 } });
+  expect(await game(301)).toBeUndefined();
+  // Voltou para a conta: volta também.
+  api.steam.state.accounts[ANA] = {
+    games: [
+      played,
+      { appid: 301, name: "Recomprado", playtime_forever: 50, rtime_last_played: AT },
+    ],
+  };
+  await allowAgain();
+  await sync();
+  expect(await game(301)).toMatchObject({ owned: true, addedAt: expect.any(Number) });
 });

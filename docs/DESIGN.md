@@ -47,6 +47,7 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `NoSessions`, `LoadError` | `src/features/history/messages.tsx`        | Tela vazia e erro com nova tentativa                                           |
 | `GameCapsule`             | `src/components/game-capsule.tsx`          | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia     |
 | `LibraryCard`             | `src/features/games/library-card.tsx`      | Jogo na Biblioteca, com progresso das conquistas                               |
+| `LibraryFilters`          | `src/features/games/library-filters.tsx`   | Busca, painel de filtros e filtros em uso                                      |
 | `Fact`, `ProgressBar`     | `src/features/games/`                      | Número em destaque e trilho de progresso                                       |
 | `Tabs`                    | `src/components/ui/tabs.tsx`               | Abas da página do jogo; a aba aberta fica no endereço                          |
 | Botões, campos, avisos    | `src/components/ui/`                       | shadcn/ui, já com as cores do projeto                                          |
@@ -59,6 +60,7 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Capa horizontal sempre inteira**, sem texto por cima. Até cerca de 500 px de largura, para não borrar.
 - **Menu sempre no topo**, na horizontal. O traço roxo marca a página atual. No celular, os itens ficam atrás de um botão.
 - **Fileira sem barra de rolagem.** Cabe um número inteiro de capas, com setas nas margens e marcadores de página. Abaixo de 1024 px, as setas ficam ao lado dos marcadores.
+- **Filtros em painel**, atrás de um botão ao lado da busca. Fora dele, só os que estão em uso, cada um com seu botão de tirar. No celular, o painel ocupa a tela abaixo do menu.
 - **Banner** (1920x620) no jogo em destaque da visão geral e no topo da página do jogo, sem texto por cima. Na página do jogo, a capa vertical pode subir sobre ele.
 - **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
 - **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.

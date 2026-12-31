@@ -1,6 +1,8 @@
 // Único lugar com SQL. O D1 não separa os dados por usuário sozinho (não tem RLS):
 // toda função que lê ou altera dados pessoais recebe o usuário já autenticado.
 
+import { NOT_REMOVED, restorePlayed } from "./games";
+
 export type User = { id: number; steamId: string; name: string | null };
 
 export type SyncSession = {
@@ -179,12 +181,13 @@ export async function saveSessions(
          WHERE name IS NULL AND excluded.name IS NOT NULL`,
       )
       .bind(rows),
+    restorePlayed(db, userId, rows),
     db
       .prepare(
         `INSERT INTO play_sessions (user_id, app_id, started_at, ended_at, source, end_approx)
          SELECT ?1, value ->> 0, value ->> 2, value ->> 3, value ->> 4, value ->> 5
          FROM json_each(?2)
-         WHERE NOT EXISTS (
+         WHERE ${NOT_REMOVED} AND NOT EXISTS (
            SELECT 1 FROM play_sessions p
            WHERE p.user_id = ?1 AND p.app_id = value ->> 0 AND p.started_at <> value ->> 2
              AND p.started_at < value ->> 3 AND p.ended_at > value ->> 2
@@ -198,7 +201,7 @@ export async function saveSessions(
       .prepare("UPDATE devices SET last_seen_at = ? WHERE id = ? AND user_id = ?")
       .bind(now, deviceId, userId),
   ]);
-  return results[1]?.meta.changes ?? 0;
+  return results[2]?.meta.changes ?? 0;
 }
 
 export async function listSessions(

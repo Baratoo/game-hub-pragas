@@ -1,5 +1,6 @@
 import type { AchievementRow, OwnedGame, PlayerAchievements, SteamFailure } from "../steam-web";
 import type { CatalogGame } from "../steam";
+import { NOT_REMOVED } from "./games";
 import { ensureGames, names } from "./local";
 
 // SQL da biblioteca lida da API da Steam. Dados pessoais só saem com o usuário já autenticado.
@@ -69,12 +70,19 @@ export async function saveLibrary(
          AND app_id NOT IN (SELECT value FROM json_each(?))`,
       )
       .bind(userId, ids),
+    // Jogo que voltou para a conta deixa de contar como removido.
+    db
+      .prepare(
+        `DELETE FROM removed_games WHERE user_id = ?
+         AND app_id IN (SELECT value FROM json_each(?))`,
+      )
+      .bind(userId, ids),
     db
       .prepare(
         `INSERT INTO game_totals
            (user_id, app_id, source, minutes, last_played_at, observed_at, recent_minutes)
          SELECT ?1, value ->> 0, 'steam_api', value ->> 1, value ->> 2, ?2, value ->> 3
-         FROM json_each(?3) WHERE true
+         FROM json_each(?3) WHERE ${NOT_REMOVED}
          ON CONFLICT (user_id, app_id, source) DO UPDATE
          SET minutes = COALESCE(excluded.minutes, minutes),
              last_played_at = COALESCE(excluded.last_played_at, last_played_at),

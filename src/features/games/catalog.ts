@@ -45,6 +45,7 @@ export function buildCatalog(
       imageUrl,
       capsuleUrl: null,
       owned: null,
+      addedAt: null,
       program: false,
       tags: [],
       achievements: null,
@@ -99,48 +100,6 @@ export const isNeverPlayed = (game: Game) => game.steamSeconds === 0 && !isPlaye
 export const progressOf = ({ achievements }: Game) =>
   achievements && achievements.total > 0 ? achievements.unlocked / achievements.total : null;
 
-export const FILTERS = {
-  todos: "Todos",
-  jogados: "Jogados",
-  nunca: "Nunca jogados",
-  instalados: "Instalados",
-  favoritos: "Favoritos",
-} as const;
-export const STATUS_FILTERS = {
-  qualquer: "Qualquer estado",
-  ...STATUS_LABEL,
-  nenhum: "Sem estado",
-} as const;
-export const HOURS = {
-  qualquer: "Qualquer tempo",
-  ate2: "Menos de 2 h",
-  ate10: "De 2 a 10 h",
-  ate50: "De 10 a 50 h",
-  mais50: "50 h ou mais",
-} as const;
-export const PROGRESS = {
-  qualquer: "Qualquer progresso",
-  completas: "Todas as conquistas",
-  metade: "Metade ou mais",
-  comecadas: "Menos da metade",
-  zeradas: "Nenhuma conquista ainda",
-  sem: "Sem conquistas no jogo",
-} as const;
-export const ORIGINS = {
-  qualquer: "Qualquer origem",
-  conta: "Na minha conta Steam",
-  familia: "Aberto pela família",
-  fora: "Fora da minha conta",
-  programas: "Programas",
-} as const;
-export const ORDERS = {
-  recentes: "Jogados por último",
-  horas: "Mais horas",
-  quinzena: "Mais horas em 2 semanas",
-  conquistas: "Mais conquistas",
-  nome: "A a Z",
-} as const;
-
 /** Marcadores da loja usados como gênero, com o nome que a Steam dá em português. */
 export const GENRES: Record<number, string> = {
   19: "Ação",
@@ -169,68 +128,179 @@ export const GENRES: Record<number, string> = {
   1774: "Tiro",
 };
 
-export type View = {
-  search: string;
-  filter: keyof typeof FILTERS;
-  status: keyof typeof STATUS_FILTERS;
-  /** Número do marcador; 0 para todos. */
-  genre: number;
-  hours: keyof typeof HOURS;
-  progress: keyof typeof PROGRESS;
-  origin: keyof typeof ORIGINS;
-  order: keyof typeof ORDERS;
-};
+type Test = (game: Game) => boolean;
+type Option = { label: string; test: Test };
+
+/** Tempo desconhecido não entra em faixa nenhuma: não é zero. */
+const isTimeKnown = (game: Game) => game.steamSeconds !== null || game.sessionSeconds > 0;
+const between =
+  (from: number, to = Infinity): Test =>
+  (game) => {
+    const hours = knownSeconds(game) / 3600;
+    return isTimeKnown(game) && hours >= from && hours < to;
+  };
+const inProgress =
+  (test: (value: number) => boolean): Test =>
+  (game) => {
+    const value = progressOf(game);
+    return value !== null && test(value);
+  };
+const mapValues = <T, R>(items: Record<string, T>, change: (value: T, key: string) => R) =>
+  Object.fromEntries(Object.entries(items).map(([key, value]) => [key, change(value, key)]));
+
+/**
+ * Categorias do painel de filtros. Dentro de uma categoria basta atender a uma das opções marcadas;
+ * com "every", a todas. Entre categorias, o jogo precisa atender a cada uma.
+ */
+export const GROUPS = {
+  genre: {
+    title: "Gêneros",
+    param: "genero",
+    every: false,
+    options: mapValues<string, Option>(GENRES, (label, tag) => ({
+      label,
+      test: (game) => game.tags.includes(Number(tag)),
+    })),
+  },
+  status: {
+    title: "Estado do jogo",
+    param: "estado",
+    every: false,
+    options: {
+      nunca: { label: "Não iniciado", test: isNeverPlayed },
+      jogados: { label: "Já jogado", test: isPlayed },
+      ...mapValues<string, Option>(STATUS_LABEL, (label, status) => ({
+        label,
+        test: (game) => game.status === status,
+      })),
+      nenhum: { label: "Sem estado", test: (game) => !game.status },
+    },
+  },
+  hours: {
+    title: "Tempo de jogo",
+    param: "horas",
+    every: false,
+    options: {
+      ate10: { label: "Menos de 10 h", test: between(0, 10) },
+      ate50: { label: "De 10 a 50 h", test: between(10, 50) },
+      ate100: { label: "De 50 a 100 h", test: between(50, 100) },
+      mais100: { label: "100 h ou mais", test: between(100) },
+    },
+  },
+  progress: {
+    title: "Conquistas",
+    param: "conquistas",
+    every: false,
+    options: {
+      completas: { label: "100% de conquistas", test: inProgress((value) => value === 1) },
+      metade: {
+        label: "Metade ou mais",
+        test: inProgress((value) => value >= 0.5 && value < 1),
+      },
+      comecadas: {
+        label: "Menos da metade",
+        test: inProgress((value) => value > 0 && value < 0.5),
+      },
+      zeradas: { label: "Nenhuma ainda", test: inProgress((value) => value === 0) },
+      sem: { label: "Sem conquistas", test: (game) => game.achievements?.total === 0 },
+    },
+  },
+  only: {
+    title: "Mostrar só",
+    param: "filtro",
+    every: true,
+    options: {
+      instalados: { label: "Instalados", test: (game) => game.installed.length > 0 },
+      favoritos: { label: "Favoritos", test: (game) => game.favorite },
+    },
+  },
+  origin: {
+    title: "Origem",
+    param: "origem",
+    every: false,
+    options: {
+      conta: {
+        label: "Na minha conta",
+        test: (game) => !game.program && game.owned === true,
+      },
+      familia: { label: "Aberto pela família", test: (game) => !game.program && !!game.family },
+      fora: { label: "Fora da minha conta", test: (game) => !game.program && game.owned === false },
+      programas: { label: "Programas", test: (game) => game.program },
+    },
+  },
+} satisfies Record<
+  string,
+  { title: string; param: string; every: boolean; options: Record<string, Option> }
+>;
+export type GroupKey = keyof typeof GROUPS;
+export const GROUP_KEYS = Object.keys(GROUPS) as GroupKey[];
+export const optionsOf = (group: GroupKey): Record<string, Option> => GROUPS[group].options;
+
+export const ORDERS = {
+  recentes: "Jogados por último",
+  nome: "Nome",
+  horas: "Mais jogados",
+  menos: "Menos jogados",
+  adicionados: "Adicionados recentemente",
+  quinzena: "Mais horas em 2 semanas",
+  conquistas: "Mais conquistas",
+} as const;
+export type Order = keyof typeof ORDERS;
+
+/** Em cada categoria, as opções marcadas. Lista vazia não filtra. */
+export type View = { search: string; order: Order } & Record<GroupKey, string[]>;
 export const INITIAL_VIEW: View = {
   search: "",
-  filter: "todos",
-  status: "qualquer",
-  genre: 0,
-  hours: "qualquer",
-  progress: "qualquer",
-  origin: "qualquer",
   order: "recentes",
+  genre: [],
+  status: [],
+  hours: [],
+  progress: [],
+  only: [],
+  origin: [],
 };
 
-const PARAMS = {
-  search: "busca",
-  filter: "filtro",
-  status: "estado",
-  genre: "genero",
-  hours: "horas",
-  progress: "conquistas",
-  origin: "origem",
-  order: "ordem",
-} as const satisfies Record<keyof View, string>;
+/** Escolhas de links antigos que mudaram de nome ou de categoria. */
+const OLD_HOURS: Record<string, string[]> = { ate2: ["ate10"], mais50: ["ate100", "mais100"] };
+const OLD_FILTERS: Record<string, GroupKey> = {
+  jogados: "status",
+  nunca: "status",
+  familia: "origin",
+};
 
 /** Lê as escolhas do endereço. Valor desconhecido é ignorado. */
 export function readView(params: URLSearchParams): View {
-  const read = <T extends string>(key: keyof View, options: Record<T, string>) => {
-    const value = params.get(PARAMS[key]);
-    return value !== null && Object.hasOwn(options, value) ? (value as T) : undefined;
+  const valuesOf = (param: string) => params.get(param)?.split(",") ?? [];
+  const order = params.get("ordem") ?? "";
+  const view: View = {
+    ...INITIAL_VIEW,
+    search: params.get("busca") ?? "",
+    order: Object.hasOwn(ORDERS, order) ? (order as Order) : INITIAL_VIEW.order,
   };
-  const genre = Number(params.get(PARAMS.genre));
-  return {
-    search: params.get(PARAMS.search) ?? "",
-    filter: read("filter", FILTERS) ?? INITIAL_VIEW.filter,
-    status: read("status", STATUS_FILTERS) ?? INITIAL_VIEW.status,
-    genre: Object.hasOwn(GENRES, genre) ? genre : 0,
-    hours: read("hours", HOURS) ?? INITIAL_VIEW.hours,
-    progress: read("progress", PROGRESS) ?? INITIAL_VIEW.progress,
-    // Links antigos usavam "filtro=familia".
-    origin:
-      read("origin", ORIGINS) ??
-      (params.get(PARAMS.filter) === "familia" ? "familia" : INITIAL_VIEW.origin),
-    order: read("order", ORDERS) ?? INITIAL_VIEW.order,
-  };
+  for (const key of GROUP_KEYS) {
+    const values = valuesOf(GROUPS[key].param).flatMap((value) =>
+      key === "hours" && Object.hasOwn(OLD_HOURS, value) ? OLD_HOURS[value]! : value,
+    );
+    const moved = valuesOf("filtro").filter(
+      (value) => Object.hasOwn(OLD_FILTERS, value) && OLD_FILTERS[value] === key,
+    );
+    view[key] = [...new Set([...values, ...moved])].filter((value) =>
+      Object.hasOwn(optionsOf(key), value),
+    );
+  }
+  return view;
 }
 
 /** Só o que difere do inicial vai para o endereço. */
 export function writeView(view: View): string {
   const query = new URLSearchParams();
-  for (const key of Object.keys(PARAMS) as (keyof View)[]) {
-    if (view[key] !== INITIAL_VIEW[key]) query.set(PARAMS[key], String(view[key]));
+  if (view.search) query.set("busca", view.search);
+  for (const key of GROUP_KEYS) {
+    if (view[key].length > 0) query.set(GROUPS[key].param, view[key].join(","));
   }
-  return query.toString();
+  if (view.order !== INITIAL_VIEW.order) query.set("ordem", view.order);
+  // A vírgula é válida no endereço e fica mais legível que "%2C".
+  return query.toString().replaceAll("%2C", ",");
 }
 
 const plain = (text: string) =>
@@ -240,69 +310,37 @@ const plain = (text: string) =>
     .toLowerCase();
 const byName = (a: Game, b: Game) => gameTitle(a).localeCompare(gameTitle(b), "pt-BR");
 
-const FILTER_TEST: Record<View["filter"], (game: Game) => boolean> = {
-  todos: () => true,
-  jogados: isPlayed,
-  nunca: isNeverPlayed,
-  instalados: (game) => game.installed.length > 0,
-  favoritos: (game) => game.favorite,
-};
-/** Tempo desconhecido não entra em faixa nenhuma: não é zero. */
-const between = (from: number, to: number) => (game: Game) => {
-  const hours = knownSeconds(game) / 3600;
-  return (hours > 0 || game.steamSeconds !== null) && hours >= from && hours < to;
-};
-const HOURS_TEST: Record<View["hours"], (game: Game) => boolean> = {
-  qualquer: () => true,
-  ate2: between(0, 2),
-  ate10: between(2, 10),
-  ate50: between(10, 50),
-  mais50: between(50, Infinity),
-};
-const inProgress = (test: (value: number) => boolean) => (game: Game) => {
-  const value = progressOf(game);
-  return value !== null && test(value);
-};
-const PROGRESS_TEST: Record<View["progress"], (game: Game) => boolean> = {
-  qualquer: () => true,
-  completas: inProgress((value) => value === 1),
-  metade: inProgress((value) => value >= 0.5 && value < 1),
-  comecadas: inProgress((value) => value > 0 && value < 0.5),
-  zeradas: inProgress((value) => value === 0),
-  sem: (game) => game.achievements?.total === 0,
-};
-const ORIGIN_TEST: Record<View["origin"], (game: Game) => boolean> = {
-  qualquer: () => true,
-  conta: (game) => game.owned === true,
-  familia: (game) => game.family !== null,
-  fora: (game) => game.owned === false,
-  programas: () => true,
-};
-const COMPARE: Record<View["order"], (a: Game, b: Game) => number> = {
+const COMPARE: Record<Order, (a: Game, b: Game) => number> = {
   recentes: (a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0) || byName(a, b),
+  nome: byName,
   horas: (a, b) => knownSeconds(b) - knownSeconds(a) || byName(a, b),
+  // Tempo desconhecido vai para o fim: não é "menos jogado".
+  menos: (a, b) =>
+    Number(isTimeKnown(b)) - Number(isTimeKnown(a)) ||
+    knownSeconds(a) - knownSeconds(b) ||
+    byName(a, b),
+  adicionados: (a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0) || byName(a, b),
   quinzena: (a, b) =>
     (b.steamApi?.recentMinutes ?? 0) - (a.steamApi?.recentMinutes ?? 0) || byName(a, b),
   conquistas: (a, b) => (progressOf(b) ?? -1) - (progressOf(a) ?? -1) || byName(a, b),
-  nome: byName,
 };
 
 /** Busca sem diferenciar acentos nem maiúsculas. Programas só aparecem na busca ou no filtro deles. */
 export function selectGames(games: Game[], view: View): Game[] {
   const wanted = plain(view.search.trim());
+  const checks = GROUP_KEYS.filter((key) => view[key].length > 0).map((key) => {
+    const options = optionsOf(key);
+    const tests = view[key].flatMap((value) => options[value]?.test ?? []);
+    return (game: Game) =>
+      GROUPS[key].every ? tests.every((test) => test(game)) : tests.some((test) => test(game));
+  });
+  const showPrograms = wanted !== "" || view.origin.includes("programas");
   return games
     .filter(
       (game) =>
-        (game.program
-          ? view.origin === "programas" || wanted !== ""
-          : view.origin !== "programas") &&
+        (showPrograms || !game.program) &&
         plain(gameTitle(game)).includes(wanted) &&
-        FILTER_TEST[view.filter](game) &&
-        (view.status === "qualquer" || (game.status ?? "nenhum") === view.status) &&
-        (view.genre === 0 || game.tags.includes(view.genre)) &&
-        HOURS_TEST[view.hours](game) &&
-        PROGRESS_TEST[view.progress](game) &&
-        ORIGIN_TEST[view.origin](game),
+        checks.every((check) => check(game)),
     )
     .sort(COMPARE[view.order]);
 }

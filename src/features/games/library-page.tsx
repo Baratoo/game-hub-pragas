@@ -1,40 +1,28 @@
 "use client";
 
-import { ListFilterIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { GameLink } from "@/components/game-link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatHours } from "@/features/history/format";
 import { LoadError, NoSessions, SignedOut } from "@/features/history/messages";
 import { Page, Section } from "@/features/shell/page";
-import { cn } from "@/lib/utils";
 
 import {
-  FILTERS,
   type Game,
-  GENRES,
-  HOURS,
-  INITIAL_VIEW,
-  ORDERS,
-  ORIGINS,
-  PROGRESS,
   readView,
   selectGames,
-  STATUS_FILTERS,
   summarizeLibrary,
   type View,
   writeView,
 } from "./catalog";
 import { eventKey, EventText } from "./events";
 import { Fact } from "./fact";
-import { SELECT_CLASS } from "./game-card";
 import { LibraryCard } from "./library-card";
+import { LibraryFilters } from "./library-filters";
 import { SteamSync } from "./steam-sync";
 import type { LocalEvent, SyncStatus } from "./types";
 import { useCatalog } from "./use-catalog";
@@ -46,36 +34,6 @@ const FIRST_EVENTS = 6;
 const MAX_EVENTS = 30;
 
 const number = (value: number) => value.toLocaleString("pt-BR");
-
-function Select({
-  label,
-  options,
-  value,
-  initial,
-  onChange,
-}: {
-  label: string;
-  options: [value: string, text: string][];
-  value: string;
-  initial: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      // Filtro em uso ganha contorno: assim dá para ver por que a lista encolheu.
-      className={cn(SELECT_CLASS, "h-10 max-sm:w-full", value !== initial && "border-brand-text")}
-    >
-      {options.map(([key, text]) => (
-        <option key={key} value={key}>
-          {text}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
   const total = useMemo(() => summarizeLibrary(games), [games]);
@@ -108,115 +66,6 @@ function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
   );
 }
 
-function Filters({
-  games,
-  view,
-  found,
-  onChange,
-}: {
-  games: Game[];
-  view: View;
-  found: number;
-  onChange: (part: Partial<View>) => void;
-}) {
-  const genres = useMemo(() => {
-    const present = new Set(games.flatMap((game) => game.tags));
-    return Object.entries(GENRES)
-      .filter(([tag]) => present.has(Number(tag)))
-      .sort(([, a], [, b]) => a.localeCompare(b, "pt-BR"));
-  }, [games]);
-  const pick = <K extends keyof View>(key: K, label: string, options: Record<string, string>) => (
-    <Select
-      label={label}
-      options={Object.entries(options)}
-      value={String(view[key])}
-      initial={String(INITIAL_VIEW[key])}
-      onChange={(value) => onChange({ [key]: value })}
-    />
-  );
-  const [open, setOpen] = useState(false);
-  const inUse = (["status", "genre", "hours", "progress", "origin"] as const).filter(
-    (key) => view[key] !== INITIAL_VIEW[key],
-  ).length;
-  const changed = writeView({ ...view, order: INITIAL_VIEW.order }) !== "";
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          type="search"
-          name="busca"
-          aria-label="Buscar jogo"
-          placeholder="Buscar jogo…"
-          autoComplete="off"
-          spellCheck={false}
-          value={view.search}
-          onChange={(event) => onChange({ search: event.target.value })}
-          className="h-10 sm:w-72"
-        />
-        <ToggleGroup
-          aria-label="Mostrar"
-          variant="outline"
-          spacing={1}
-          value={[view.filter]}
-          onValueChange={([next]) => next && onChange({ filter: next as View["filter"] })}
-          className="max-sm:-mx-4 max-sm:w-auto max-sm:max-w-screen max-sm:[scrollbar-width:none] max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1"
-        >
-          {Object.entries(FILTERS).map(([key, text]) => (
-            <ToggleGroupItem key={key} value={key} className="h-10 px-3.5!">
-              {text}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
-        {/* No celular, os filtros ficam recolhidos para as capas aparecerem logo. */}
-        <Button
-          variant="secondary"
-          size="lg"
-          aria-expanded={open}
-          aria-controls="filtros"
-          onClick={() => setOpen(!open)}
-          className="h-10 sm:hidden"
-        >
-          <ListFilterIcon aria-hidden data-icon="inline-start" />
-          Filtros{inUse > 0 && ` (${inUse})`}
-        </Button>
-        {pick("order", "Ordenar por", ORDERS)}
-        <div
-          id="filtros"
-          className={cn("col-span-2 grid grid-cols-2 gap-3 sm:contents", !open && "max-sm:hidden")}
-        >
-          {pick("status", "Filtrar por estado", STATUS_FILTERS)}
-          {genres.length > 0 && (
-            <Select
-              label="Filtrar por gênero"
-              options={[["0", "Qualquer gênero"], ...genres]}
-              value={String(view.genre)}
-              initial="0"
-              onChange={(value) => onChange({ genre: Number(value) })}
-            />
-          )}
-          {pick("hours", "Filtrar por horas jogadas", HOURS)}
-          {pick("progress", "Filtrar por conquistas", PROGRESS)}
-          {pick("origin", "Filtrar por origem", ORIGINS)}
-        </div>
-        {changed && (
-          <Button
-            variant="ghost"
-            size="lg"
-            onClick={() => onChange({ ...INITIAL_VIEW, order: view.order })}
-          >
-            Limpar filtros
-          </Button>
-        )}
-        <p role="status" className="text-sm text-muted-foreground max-sm:col-span-2 sm:ml-auto">
-          {number(found)} {found === 1 ? "jogo" : "jogos"}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function GameGrid({ games }: { games: Game[] }) {
   const params = useSearchParams();
   const [view, setView] = useState<View>(() => readView(new URLSearchParams(params)));
@@ -237,7 +86,7 @@ function GameGrid({ games }: { games: Game[] }) {
       <h2 id="todos" className="sr-only">
         Todos os jogos
       </h2>
-      <Filters games={games} view={view} found={found.length} onChange={change} />
+      <LibraryFilters games={games} view={view} found={found.length} onChange={change} />
       {found.length === 0 ? (
         <p className="text-muted-foreground">Nenhum jogo encontrado. Mude a busca ou os filtros.</p>
       ) : (
