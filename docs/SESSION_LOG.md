@@ -78,3 +78,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** histórico enviado igual ao registro local em sessões, jogos e tempo total; sessão ao vivo no site sem ação manual, sem duplicar nem sobrepor. Processamento de até 6 ms por chamada, dentro do limite gratuito de 10 ms.
 - **Não comprovado:** segundo computador (GH-009).
 - **Próximo passo:** liberar a conta do segundo colaborador e instalar o coletor no computador dele.
+
+## 31/12/2026: Segundo computador preparado
+
+- **Feito:** ferramentas, projeto e Superpowers 7.0.2 instalados no segundo computador; segundo colaborador com permissão de escrita no GitHub (GH-009). O Node 24.24.0 e o pnpm ficaram em uma pasta separada, sem nvm, porque outro projeto usa o Node 26. README corrigido com esse caso, o banco local e a reabertura do aplicativo.
+- **Validações:** lint, formatação, typecheck e build; 197 testes do site e da API, 8 no navegador e 27 do coletor. Site, API e banco locais respondendo juntos. Skills, subagents e Superpowers carregados; o hook bloqueou a leitura de `.env`.
+- **Não comprovado:** o "vamos começar" em uma conversa nova (GH-009); entrada com a Steam e coletor instalado no segundo computador (GH-046).
+- **Próximo passo:** liberar o SteamID do segundo colaborador e instalar o coletor.

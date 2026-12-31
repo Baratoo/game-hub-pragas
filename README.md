@@ -38,6 +38,8 @@ npm install -g pnpm@12.31.0
 
 Confira: `node -v` deve mostrar `v24.24.0`, e `pnpm -v`, `12.31.0`. O `nvm use` troca o Node do computador inteiro; para voltar, use `nvm use` com a versão anterior.
 
+**Já usa outro Node em outro projeto?** Não rode o `nvm use`: ele pode parar o outro projeto. Peça ao Claude para deixar o Node 24.24.0 e o pnpm em uma pasta separada, usados só aqui.
+
 ### 2. Identificar-se
 
 Use a sua própria conta do GitHub:
@@ -70,7 +72,7 @@ Abra <http://localhost:3000>. Para parar, pressione `Ctrl+C`.
 
 Nenhuma variável de ambiente é necessária por enquanto. Quando for, copie `.env.example` para `.env.local` e preencha. O `.env.local` nunca vai para o Git.
 
-O site busca os dados na API. Para vê-los no `pnpm dev`, deixe `pnpm dev:api` aberto em outro terminal. Para testar o site como será publicado: `pnpm build` e `pnpm preview`.
+O site busca os dados na API. Para vê-los no `pnpm dev`, deixe `pnpm dev:api` aberto em outro terminal. Na primeira vez, crie o banco local com `pnpm exec wrangler d1 migrations apply DB --local`. Para testar o site como será publicado: `pnpm build` e `pnpm preview`.
 
 Só para mexer no coletor, instale também o .NET 10: `winget install Microsoft.DotNet.SDK.10`.
 
@@ -112,6 +114,7 @@ O Claude ainda pergunta antes de instalar dependências, mudar a arquitetura ou 
 | Sintoma                                  | Solução                                                                          |
 | ---------------------------------------- | -------------------------------------------------------------------------------- |
 | `pnpm` ou `node` não é reconhecido       | Feche e abra o terminal e o VS Code; repita `nvm use 24.24.0` como administrador |
+| O Claude não encontra `git` ou `gh`      | Feche por completo e abra de novo o aplicativo em que o Claude Code está         |
 | "a execução de scripts foi desabilitada" | Use `pnpm.cmd` no lugar de `pnpm`, ou o terminal Git Bash                        |
 | "Unsupported engine"                     | O Node ativo não é o 24. Rode `nvm use 24.24.0`                                  |
 | Porta 3000 ocupada                       | `pnpm dev --port 3001`                                                           |
