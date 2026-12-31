@@ -36,7 +36,7 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 | `installed_games`, `workshop_items` | Jogos e itens da Oficina instalados, por computador           |
 | `family_games`, `install_events`    | Uso de licença da família; instalações e desinstalações       |
 
-- **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os SteamIDs de uma lista guardada como segredo.
+- **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os responsáveis, listados em um segredo, e quem eles liberarem em Configurações (`allowed_people`, D-023).
 - **Coletor:** abre o navegador, a pessoa confirma o pareamento e ele recebe um token próprio, revogável no site. No Windows, o token fica cifrado para aquele usuário (DPAPI).
 - **Isolamento:** D1 não tem RLS. Toda consulta passa por funções que exigem o usuário autenticado, com testes entre dois usuários.
 - **Sem duplicidade:** a combinação usuário, jogo e início é única no banco. Reenviar não cria outra sessão.

@@ -1,3 +1,4 @@
+import { isInvited } from "./db/people";
 import * as db from "./db/queries";
 import { cookie, HttpError, now, randomToken, readCookie, sha256 } from "./http";
 import { fetchProfileName, loginUrl, verifyLogin } from "./steam";
@@ -7,7 +8,8 @@ const LOGIN_COOKIE = "__Host-ghp_login";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const NEXT_PATH = /^\/conectar\?[\w=&%.-]{1,400}$/;
 
-const isAllowed = (env: Env, steamId: string) =>
+/** Responsáveis: os SteamIDs do segredo. Entram sempre e liberam outras pessoas pelo site. */
+export const isAdmin = (env: Env, steamId: string) =>
   env.ALLOWED_STEAM_IDS.split(",").some((id) => id.trim() === steamId);
 
 function redirect(location: string, cookies: string[] = []): Response {
@@ -48,7 +50,8 @@ export async function finishLogin(request: Request, url: URL, env: Env): Promise
     if (!(await db.useNonce(env.DB, login.nonce, login.nonceExpiresAt))) {
       throw new HttpError(400, "invalid_login");
     }
-    if (!isAllowed(env, login.steamId)) throw new HttpError(403, "not_allowed");
+    if (!isAdmin(env, login.steamId) && !(await isInvited(env.DB, login.steamId)))
+      throw new HttpError(403, "not_allowed");
 
     const name = await fetchProfileName(env.STEAM_PROFILE_URL, login.steamId);
     const userId = await db.saveUser(env.DB, login.steamId, name, time);
@@ -69,7 +72,9 @@ export async function finishLogin(request: Request, url: URL, env: Env): Promise
 export async function requireUser(request: Request, env: Env): Promise<db.User> {
   const token = readCookie(request, SESSION_COOKIE);
   const user = token && (await db.findWebUser(env.DB, await sha256(token), now()));
-  if (!user || !isAllowed(env, user.steamId)) throw new HttpError(401, "login_required");
+  // Conferido a cada chamada: retirar alguém da lista vale na hora.
+  if (!user || !(user.invited || isAdmin(env, user.steamId)))
+    throw new HttpError(401, "login_required");
   return user;
 }
 
@@ -86,6 +91,7 @@ export async function logout(request: Request, env: Env): Promise<Response> {
 export async function requireDevice(request: Request, env: Env) {
   const token = /^Bearer ([\w-]{43})$/.exec(request.headers.get("Authorization") ?? "")?.[1];
   const device = token && (await db.findDeviceUser(env.DB, await sha256(token)));
-  if (!device || !isAllowed(env, device.steamId)) throw new HttpError(401, "device_revoked");
+  if (!device || !(device.invited || isAdmin(env, device.steamId)))
+    throw new HttpError(401, "device_revoked");
   return device;
 }

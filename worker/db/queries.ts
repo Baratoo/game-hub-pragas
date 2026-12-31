@@ -23,6 +23,9 @@ export type SessionRow = {
   endApprox: number;
 };
 
+/** 1 quando a pessoa foi liberada pela página Configurações. */
+const INVITED = "EXISTS (SELECT 1 FROM allowed_people a WHERE a.steam_id = u.steam_id) AS invited";
+
 // ---- Entrada no site
 
 /** Devolve false se esta resposta da Steam já foi usada. */
@@ -62,12 +65,12 @@ export async function createWebSession(
 export function findWebUser(db: D1Database, tokenHash: string, now: number) {
   return db
     .prepare(
-      `SELECT u.id, u.steam_id AS steamId, u.name FROM web_sessions s
+      `SELECT u.id, u.steam_id AS steamId, u.name, ${INVITED} FROM web_sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
     )
     .bind(tokenHash, now)
-    .first<User>();
+    .first<User & { invited: number }>();
 }
 
 export async function deleteWebSession(db: D1Database, tokenHash: string) {
@@ -124,11 +127,11 @@ export function findUser(db: D1Database, userId: number) {
 export function findDeviceUser(db: D1Database, tokenHash: string) {
   return db
     .prepare(
-      `SELECT u.id, u.steam_id AS steamId, u.name, d.id AS deviceId FROM devices d
+      `SELECT u.id, u.steam_id AS steamId, u.name, d.id AS deviceId, ${INVITED} FROM devices d
        JOIN users u ON u.id = d.user_id WHERE d.token_hash = ?`,
     )
     .bind(tokenHash)
-    .first<User & { deviceId: number }>();
+    .first<User & { deviceId: number; invited: number }>();
 }
 
 export async function listDevices(db: D1Database, userId: number) {
