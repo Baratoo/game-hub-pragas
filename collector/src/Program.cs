@@ -1,6 +1,7 @@
 using System.Reflection;
 using GameHub.Collector;
 using GameHub.Collector.App;
+using GameHub.Collector.Family;
 using GameHub.Collector.Steam;
 using GameHub.Collector.Sync;
 
@@ -37,9 +38,12 @@ internal static class Program
         using var store = Store.Open(Path.Combine(Installer.DataFolder, "coletor.db"));
         using var http = ApiClient.CreateHttp(site);
         var api = new ApiClient(http);
-        var engine = new Engine(store, api, SteamInstall.Find, SteamInstall.ActiveAccount, TimeProvider.System);
+        using var steamHttp = SteamSession.CreateHttp();
+        var steam = new SteamSession(steamHttp);
+        var family = new FamilySync(store, steam, new FamilyClient(steamHttp), TimeProvider.System);
+        var engine = new Engine(store, api, SteamInstall.Find, SteamInstall.ActiveAccount, TimeProvider.System, family);
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-        using var tray = new Tray(engine, api, site);
+        using var tray = new Tray(engine, api, steam, site);
         instance.OnCloseRequested(tray.RequestQuit);
         Application.Run(tray);
     }

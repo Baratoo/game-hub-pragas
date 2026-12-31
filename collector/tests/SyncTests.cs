@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using GameHub.Collector.Family;
 using GameHub.Collector.Sync;
 using static GameHub.Collector.Tests.SteamFolder;
 
@@ -43,7 +44,8 @@ public sealed class SyncTests : IDisposable
     {
         _store = new Store(_folder.DatabasePath);
         _api = new ApiClient(new HttpClient(_server) { BaseAddress = new("https://site.example") });
-        _engine = new Engine(_store, _api, () => _folder.Steam, () => null, _clock);
+        _engine = new Engine(_store, _api, () => _folder.Steam, () => null, _clock,
+            new FamilySync(_store, new SteamSession(new HttpClient(_server)), new FamilyClient(new HttpClient(_server)), _clock));
         _folder.Game("10:00:00 Client version: 1").LoggedIn("10:00:05", Ana);
         _folder.Write("steamapps/appmanifest_10.acf", "\"AppState\" { \"appid\" \"10\" \"name\" \"Jogo Teste\" }");
         Play(10, 0);

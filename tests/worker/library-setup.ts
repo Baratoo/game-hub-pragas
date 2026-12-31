@@ -55,7 +55,7 @@ export const never = {
   rtime_last_played: 0,
 };
 
-export async function collector(session: string | undefined) {
+export async function collector(session: string | undefined, steamId = ANA) {
   const challenge = createHash("sha256").update("segredo").digest("base64url");
   const body = { challenge, deviceName: "PC" };
   const { code } = await (await api.site(session, "/api/pairing", "POST", body)).json();
@@ -64,7 +64,7 @@ export async function collector(session: string | undefined) {
   return (part: string, items: unknown[]) =>
     api.post(
       "/api/sync/local",
-      { steamId: ANA, computer: "a".repeat(32), part, appId: null, items },
+      { steamId, computer: "a".repeat(32), part, appId: null, items },
       token,
     );
 }

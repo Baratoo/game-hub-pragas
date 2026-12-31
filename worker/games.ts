@@ -19,7 +19,7 @@ export async function updateGame(request: Request, env: Env, user: User, appId: 
     throw new HttpError(400, "invalid_fields");
   }
   const choice = { favorite, status: status as GameStatus | null };
-  if (!(await saveUserGame(env.DB, user.id, appId, choice, now()))) {
+  if (!(await saveUserGame(env.DB, user, appId, choice, now()))) {
     throw new HttpError(404, "not_found");
   }
   return new Response(null, { status: 204 });
