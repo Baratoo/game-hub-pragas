@@ -215,5 +215,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 
 - **Feito:** resposta ao clique, contorno nas capas e abertura do menu do celular (GH-061). As regras de movimento estão no `DESIGN.md`.
 - **Validações:** 225 testes, 40 testes e2e e medição dos efeitos no navegador, com dados simulados.
-- **Não comprovado:** a sensação em um celular de verdade; nada foi publicado.
-- **Próximo passo:** publicar, com autorização.
+- **Publicado** no mesmo dia, com autorização: páginas e `/api/health` responderam 200, com o mesmo estilo do build.
+- **Não comprovado:** a sensação em um celular de verdade e as telas com login no site publicado.

@@ -57,7 +57,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-058 | Listar os jogos e abrir a página de cada um     | P1         | Concluída  | GH-057                 |
 | GH-059 | Mudar para a conta da Cloudflare do projeto     | P1         | Em revisão | GH-058                 |
 | GH-060 | Menu no topo e fileiras com setas               | P1         | Concluída  | GH-059                 |
-| GH-061 | Acabamento da interface                         | P2         | Em revisão | GH-060                 |
+| GH-061 | Acabamento da interface                         | P2         | Concluída  | GH-060                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -525,13 +525,13 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-059
 
 Resposta ao clique, destaque nas capas e abertura do menu do celular, com a skill `emil-design-eng`.
 
-Prioridade: P2 · Status: Em revisão · Depende de: GH-060
+Prioridade: P2 · Status: Concluída · Depende de: GH-060
 
 - [x] Botões e setas respondem ao clique
 - [x] Capa clicável ganha contorno com o mouse, sem ser cortada
 - [x] Menu do celular entra e sai com movimento curto
 - [x] Sem movimento para quem prefere menos animação
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ## Fase 3: Biblioteca pessoal
 
