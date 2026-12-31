@@ -87,6 +87,8 @@ Em [.claude/settings.json](../.claude/settings.json), compartilhado:
 
 Um "pergunta" ou "bloqueia" do hook vale mesmo quando a permissão libera o comando ([documentação](https://code.claude.com/docs/en/permissions)). Para trocar de branch, use `git switch`: `git checkout` também descarta arquivos, por isso ainda pergunta.
 
+Única exceção entre as ferramentas MCP que alteram algo: `mcp__ccd_turn__update_plan`, interna do Claude Code, que só atualiza o planejamento da conversa. É liberada pelo nome completo.
+
 Se o hook falhar, a ação é bloqueada. Isso exige Node instalado e Claude Code 2.1.295 ou mais recente.
 
 ### Limitações
