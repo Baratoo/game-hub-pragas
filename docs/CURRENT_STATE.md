@@ -4,7 +4,7 @@ Atualizado em 31/12/2026.
 
 ## Em que ponto estamos
 
-**Fase 1 (Discovery Steam).** A pesquisa está documentada em [RESEARCH.md](RESEARCH.md#steam): a Steam informa biblioteca, horas totais e conquistas, mas não o histórico de quando jogamos. Parte desse histórico está em registros da Steam no próprio computador ([pesquisa desktop](RESEARCH.md#desktop-e-arquitetura-híbrida-gh-038)). Faltam a revisão dos dois (GH-017) e um teste com chave real (GH-037).
+**Planejamento da primeira etapa.** As pesquisas da Steam terminaram. A direção está definida: site, coletor para Windows e Cloudflare (D-016 a D-018). O plano da [primeira etapa](BACKLOG.md#primeira-etapa-do-jogo-ao-site) e as propostas D-019 e D-020 aguardam aprovação. Nada dela foi implementado.
 
 **Fase 0 (Fundação).** A aplicação roda localmente com uma página inicial simples. Documentação, skills, proteções, testes e CI estão escritos. O código está no repositório público [Baratoo/game-hub-pragas](https://github.com/Baratoo/game-hub-pragas) e o CI passou no primeiro push. Ainda não existe banco de dados ou site publicado.
 
@@ -22,18 +22,18 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Bloqueios
 
-A definição do MVP (GH-018) espera a revisão dos dois. O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
+- A primeira etapa espera a aprovação do plano. Durante ela, a conta da Cloudflare e o login precisam ser feitos por uma pessoa.
+- O convite (GH-009) depende do usuário do GitHub do segundo colaborador.
 
 ## Próximos passos
 
-1. GH-017: os dois revisam a pesquisa e as [decisões em aberto](DECISIONS.md#em-aberto).
-2. GH-037: confirmar as dúvidas com uma chave real, com autorização.
-3. GH-036: confirmar em uma sessão nova que o versionamento segue sem confirmações a cada passo.
-4. GH-009: convidar o segundo colaborador, que segue o README.
+1. Aprovar o plano e começar pela GH-039, na ordem do backlog.
+2. GH-036: confirmar em uma sessão nova que o versionamento segue sem confirmações a cada passo.
+3. GH-009: convidar o segundo colaborador, que segue o README.
 
 ## Pontos de atenção
 
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
-- A Vercel gratuita só permite tarefas agendadas uma vez por dia. Isso limita a precisão do histórico de sessões (GH-014 e GH-021).
-- O Supabase gratuito pausa o projeto após uma semana com pouca atividade.
+- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Medir no primeiro deploy (GH-026).
+- Ainda não testado: entrar com a Steam a partir da Cloudflare e detectar uma sessão ao vivo.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).

@@ -53,7 +53,7 @@ Os dois podem trabalhar na mesma funcionalidade; as tarefas não têm dono. Pref
 
 ## Segurança
 
-O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Não leia nem peça para colar segredos na conversa. Chaves privadas ficam só no servidor. Todo dado pessoal é isolado por usuário com autenticação e RLS.
+O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Não leia nem peça para colar segredos na conversa. Chaves privadas ficam só no servidor. Todo dado pessoal é isolado por usuário com autenticação e filtro por usuário em toda consulta.
 
 ## Convenções
 

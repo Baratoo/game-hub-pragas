@@ -59,7 +59,7 @@ Proibido: force push, `reset --hard` e descartar alterações automaticamente. O
 | `docs/CURRENT_STATE.md`  | Reescreva o resumo com as duas situações                                                    |
 | `pnpm-lock.yaml`         | Não edite à mão. Resolva o `package.json` e rode `pnpm install`, com autorização            |
 | `.claude/` e `CLAUDE.md` | Na dúvida, mantenha a regra mais restritiva                                                 |
-| `supabase/migrations/`   | Nunca junte nem reordene migrations já aplicadas; crie outra                                |
+| `migrations/`            | Nunca junte nem reordene migrations já aplicadas; crie outra                                |
 
 ## Validações
 
@@ -75,11 +75,11 @@ Proibido: force push, `reset --hard` e descartar alterações automaticamente. O
 
 ## Segurança
 
-- Nunca versionar senhas, tokens, chaves de API, credenciais Steam, Riot, GitHub ou Supabase, `.env` com valores reais ou configurações pessoais sensíveis.
+- Nunca versionar senhas, tokens, chaves de API, credenciais Steam, Riot, GitHub ou Cloudflare, `.env` com valores reais ou configurações pessoais sensíveis.
 - Valores reais ficam em `.env.local`, preenchidos à mão. Não cole segredos na conversa com o Claude.
 - `NEXT_PUBLIC_` torna a variável visível a qualquer visitante.
 - **Se um segredo vazar, troque-o imediatamente no serviço de origem.** Apagar do Git não basta.
-- Toda tabela com dados pessoais usa RLS. Toda ação do servidor confere quem é o usuário.
+- Toda rota da API confere quem é o usuário, e toda consulta a dados pessoais filtra por ele, com teste entre dois usuários. O D1 não tem RLS.
 
 ## Notebooks
 

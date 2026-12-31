@@ -4,7 +4,7 @@
 
 > Em fase de fundação: existe uma página inicial, e as funcionalidades ainda serão construídas. Veja a [situação atual](docs/CURRENT_STATE.md).
 
-Next.js, React, TypeScript, Tailwind CSS e shadcn/ui. Supabase e Vercel entrarão nas próximas fases.
+Next.js, React, TypeScript, Tailwind CSS e shadcn/ui. Um coletor para Windows em C# e a Cloudflare (site, API e banco) entrarão na primeira etapa.
 
 ## Começar no Windows
 

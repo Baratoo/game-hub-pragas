@@ -5,13 +5,13 @@
 Game Hub Pragas, "Minha vida gamer", é um diário pessoal da trajetória gamer. Cada usuário acompanha o que jogou, quando, por quanto tempo, o que terminou, o que conquistou e com quem jogou.
 
 - Uso pessoal, aprendizado e portfólio.
-- Aplicação web responsiva, em português brasileiro.
+- Site responsivo, em português brasileiro, e um coletor leve para Windows que registra as sessões da Steam.
 - Cada pessoa tem conta, histórico e plataformas vinculadas próprios.
 - O foco é a experiência pessoal, não uma rede social.
 
 ## Princípios
 
-1. **Automático quando possível, manual quando necessário.** Registros manuais completam o que as APIs não oferecem.
+1. **Automático quando possível, manual quando necessário.** A coleta não exige importações nem ações periódicas. Registro manual serve só para o que não se obtém sozinho, como avaliações e anotações.
 2. **Origem sempre visível.** Todo dado é de um destes tipos:
 
 | Tipo                  | Significado                                              |
@@ -40,7 +40,7 @@ Game Hub Pragas, "Minha vida gamer", é um diário pessoal da trajetória gamer.
 - Horários e duração das sessões; datas de início e conclusão.
 - Conquistas por período; amigos presentes no multiplayer.
 - Registros automáticos e manuais.
-- Investigar no futuro um serviço local que monitore sessões.
+- Coletor local que recupera sessões antigas e registra as novas (primeira etapa).
 
 ### Amigos e família Steam (complementar)
 

@@ -12,46 +12,47 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 
 ## Visão geral
 
-| ID     | Tarefa                                       | Prioridade | Status     | Depende de                             |
-| ------ | -------------------------------------------- | ---------- | ---------- | -------------------------------------- |
-| GH-001 | Criar a aplicação base                       | P0         | Concluída  | nenhuma                                |
-| GH-002 | Criar testes automatizados básicos           | P0         | Concluída  | GH-001                                 |
-| GH-003 | Criar CLAUDE.md e notebooks                  | P0         | Em revisão | nenhuma                                |
-| GH-004 | Instalar skills, plugin e subagents          | P0         | Em revisão | GH-001                                 |
-| GH-005 | Configurar permissões e hook de proteção     | P0         | Em revisão | GH-001                                 |
-| GH-006 | Publicar o repositório no GitHub             | P0         | Concluída  | GH-001, GH-002, GH-003                 |
-| GH-007 | Validar o CI no GitHub                       | P0         | Concluída  | GH-006                                 |
-| GH-008 | Proteger a branch main                       | P0         | Em revisão | GH-007                                 |
-| GH-009 | Validar no segundo computador                | P0         | Pendente   | GH-006                                 |
-| GH-035 | Avaliar MCP do GitHub e do Supabase          | P3         | Pendente   | GH-006                                 |
-| GH-036 | Automatizar o versionamento                  | P0         | Em revisão | GH-008                                 |
-| GH-010 | Investigar autenticação Steam                | P0         | Concluída  | GH-006                                 |
-| GH-011 | Investigar biblioteca e horas jogadas        | P0         | Concluída  | GH-006                                 |
-| GH-012 | Investigar conquistas                        | P1         | Em revisão | GH-011                                 |
-| GH-013 | Investigar informações e capas dos jogos     | P1         | Concluída  | GH-011                                 |
-| GH-014 | Investigar histórico e sessões               | P1         | Concluída  | GH-011                                 |
-| GH-015 | Investigar amigos e família Steam            | P2         | Concluída  | GH-010                                 |
-| GH-016 | Investigar serviço local de sessões          | P3         | Concluída  | GH-014                                 |
-| GH-037 | Confirmar a API da Steam com uma chave real  | P1         | Pendente   | GH-011, GH-012                         |
-| GH-038 | Investigar arquitetura desktop ou híbrida    | P1         | Concluída  | GH-014, GH-016                         |
-| GH-017 | Consolidar o discovery                       | P0         | Em revisão | GH-010, GH-011, GH-012, GH-013, GH-014 |
-| GH-018 | Definir o MVP                                | P0         | Pendente   | GH-017                                 |
-| GH-019 | Definir a estratégia de autenticação         | P0         | Pendente   | GH-010, GH-018                         |
-| GH-020 | Modelar os dados                             | P0         | Pendente   | GH-018                                 |
-| GH-021 | Definir a sincronização                      | P0         | Pendente   | GH-014, GH-018                         |
-| GH-022 | Implementar autenticação                     | P0         | Pendente   | GH-019, GH-020                         |
-| GH-023 | Vincular a conta Steam                       | P0         | Pendente   | GH-022                                 |
-| GH-024 | Mostrar a biblioteca pessoal                 | P0         | Pendente   | GH-021, GH-023                         |
-| GH-025 | Registrar o status pessoal dos jogos         | P1         | Pendente   | GH-024                                 |
-| GH-026 | Preparar a primeira publicação               | P1         | Pendente   | GH-022                                 |
-| GH-027 | Criar a linha do tempo e as sessões          | P1         | Pendente   | GH-024                                 |
-| GH-028 | Registrar anotações, avaliações e conquistas | P1         | Pendente   | GH-012, GH-025                         |
-| GH-029 | Criar estatísticas pessoais                  | P2         | Pendente   | GH-027                                 |
-| GH-030 | Investigar as APIs da Riot                   | P2         | Pendente   | GH-017                                 |
-| GH-031 | Integrar League of Legends                   | P2         | Pendente   | GH-022, GH-030                         |
-| GH-032 | Integrar Valorant                            | P3         | Pendente   | GH-022, GH-030                         |
-| GH-033 | Criar experiências compartilhadas            | P3         | Pendente   | GH-015, GH-027                         |
-| GH-034 | Criar retrospectivas                         | P3         | Pendente   | GH-029                                 |
+| ID     | Tarefa                                         | Prioridade | Status     | Depende de             |
+| ------ | ---------------------------------------------- | ---------- | ---------- | ---------------------- |
+| GH-001 | Criar a aplicação base                         | P0         | Concluída  | nenhuma                |
+| GH-002 | Criar testes automatizados básicos             | P0         | Concluída  | GH-001                 |
+| GH-003 | Criar CLAUDE.md e notebooks                    | P0         | Em revisão | nenhuma                |
+| GH-004 | Instalar skills, plugin e subagents            | P0         | Em revisão | GH-001                 |
+| GH-005 | Configurar permissões e hook de proteção       | P0         | Em revisão | GH-001                 |
+| GH-006 | Publicar o repositório no GitHub               | P0         | Concluída  | GH-001, GH-002, GH-003 |
+| GH-007 | Validar o CI no GitHub                         | P0         | Concluída  | GH-006                 |
+| GH-008 | Proteger a branch main                         | P0         | Em revisão | GH-007                 |
+| GH-009 | Validar no segundo computador                  | P0         | Pendente   | GH-006                 |
+| GH-036 | Automatizar o versionamento                    | P0         | Em revisão | GH-008                 |
+| GH-010 | Investigar autenticação Steam                  | P0         | Concluída  | GH-006                 |
+| GH-011 | Investigar biblioteca e horas jogadas          | P0         | Concluída  | GH-006                 |
+| GH-012 | Investigar conquistas                          | P1         | Em revisão | GH-011                 |
+| GH-013 | Investigar informações e capas dos jogos       | P1         | Concluída  | GH-011                 |
+| GH-014 | Investigar histórico e sessões                 | P1         | Concluída  | GH-011                 |
+| GH-015 | Investigar amigos e família Steam              | P2         | Concluída  | GH-010                 |
+| GH-016 | Investigar serviço local de sessões            | P3         | Concluída  | GH-014                 |
+| GH-037 | Confirmar a API da Steam com uma chave real    | P1         | Pendente   | GH-011, GH-012         |
+| GH-038 | Investigar arquitetura desktop ou híbrida      | P1         | Concluída  | GH-014, GH-016         |
+| GH-039 | Preparar o repositório para web, API e coletor | P0         | Pendente   | nenhuma                |
+| GH-040 | Criar o banco D1 e a base da API               | P0         | Pendente   | GH-039                 |
+| GH-022 | Entrar com a Steam                             | P0         | Pendente   | GH-040                 |
+| GH-026 | Publicar na Cloudflare                         | P0         | Pendente   | GH-022                 |
+| GH-041 | Parear o coletor com a conta                   | P0         | Pendente   | GH-022                 |
+| GH-042 | Recuperar o histórico local da Steam           | P0         | Pendente   | GH-039                 |
+| GH-043 | Acompanhar novas sessões em segundo plano      | P0         | Pendente   | GH-042                 |
+| GH-044 | Sincronizar sem duplicar                       | P0         | Pendente   | GH-041, GH-043         |
+| GH-045 | Mostrar o histórico de sessões no site         | P0         | Pendente   | GH-040, GH-022         |
+| GH-046 | Validar a primeira versão de ponta a ponta     | P0         | Pendente   | GH-026, GH-044, GH-045 |
+| GH-024 | Mostrar a biblioteca pessoal                   | P0         | Pendente   | GH-037, GH-046         |
+| GH-025 | Registrar o status pessoal dos jogos           | P1         | Pendente   | GH-024                 |
+| GH-027 | Criar a linha do tempo e as sessões            | P1         | Pendente   | GH-046                 |
+| GH-028 | Registrar anotações, avaliações e conquistas   | P1         | Pendente   | GH-012, GH-025         |
+| GH-029 | Criar estatísticas pessoais                    | P2         | Pendente   | GH-027                 |
+| GH-030 | Investigar as APIs da Riot                     | P2         | Pendente   | GH-046                 |
+| GH-031 | Integrar League of Legends                     | P2         | Pendente   | GH-022, GH-030         |
+| GH-032 | Integrar Valorant                              | P3         | Pendente   | GH-022, GH-030         |
+| GH-033 | Criar experiências compartilhadas              | P3         | Pendente   | GH-015, GH-027         |
+| GH-034 | Criar retrospectivas                           | P3         | Pendente   | GH-029                 |
 
 ## Fase 0: Fundação
 
@@ -155,15 +156,6 @@ Prioridade: P0 · Status: Pendente · Depende de: GH-006
 - [ ] Claude Code explica o projeto e recomenda a próxima tarefa sem o prompt inicial
 - [ ] Dúvidas encontradas viraram correções no README
 
-### GH-035: Avaliar MCP do GitHub e do Supabase
-
-Decidir se trazem ganho sobre as ferramentas de linha de comando.
-
-Prioridade: P3 · Status: Pendente · Depende de: GH-006
-
-- [ ] Permissões mínimas definidas
-- [ ] Decisão registrada
-
 ## Fase 1: Discovery Steam
 
 ### GH-010: Investigar autenticação Steam
@@ -233,7 +225,7 @@ Prioridade: P3 · Status: Concluída · Depende de: GH-014
 
 ### GH-037: Confirmar a API da Steam com uma chave real
 
-Teste pontual das dúvidas listadas em RESEARCH.md. Precisa de autorização e de uma chave preenchida pela própria pessoa em .env.local. Recomendado antes de fechar o MVP (GH-018).
+Teste pontual das dúvidas listadas em RESEARCH.md. Precisa de autorização e de uma chave preenchida pela própria pessoa em .env.local. Necessário para a biblioteca completa (GH-024), não para a primeira etapa.
 
 Prioridade: P1 · Status: Pendente · Depende de: GH-011, GH-012
 
@@ -243,7 +235,7 @@ Prioridade: P1 · Status: Pendente · Depende de: GH-011, GH-012
 
 ### GH-038: Investigar arquitetura desktop ou híbrida
 
-O que os arquivos locais da Steam oferecem e se vale ter um programa no computador. A escolha fica para GH-018.
+O que os arquivos locais da Steam oferecem e se vale ter um programa no computador. Resultado: arquitetura híbrida (D-016).
 
 Prioridade: P1 · Status: Concluída · Depende de: GH-014, GH-016
 
@@ -252,81 +244,122 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-014, GH-016
 - [x] Projetos existentes, Delphi e sincronização avaliados
 - [x] Arquiteturas web, desktop e híbrida comparadas
 
-### GH-017: Consolidar o discovery
+## Primeira etapa: do jogo ao site
 
-Reunir conclusões e propor o que é viável.
+Fluxo completo: jogar, registrar e ver no site, sem ação manual. Executar nesta ordem.
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-010, GH-011, GH-012, GH-013, GH-014
+### GH-039: Preparar o repositório para web, API e coletor
 
-- [x] Tabela dado, viabilidade e origem publicada em RESEARCH.md
-- [ ] Escopo e roadmap revisados pelos dois
+Pastas, build estático, CI do coletor e limpeza do que era de Vercel e Supabase.
 
-## Fase 2: Definição do MVP
+Prioridade: P0 · Status: Pendente · Depende de: nenhuma
 
-### GH-018: Definir o MVP
+- [ ] Site gera arquivos estáticos e os testes atuais passam
+- [ ] CI compila e testa o coletor no Windows
+- [ ] Hook reconhece os comandos da Cloudflare e do .NET
+- [ ] vercel.json, pasta supabase e as duas skills do Supabase removidos
 
-Escolher as funcionalidades da primeira versão e seus critérios de aceitação.
+### GH-040: Criar o banco D1 e a base da API
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-017
+Tabelas, migrations e estrutura da API, tudo local.
 
-- [ ] Lista aprovada pelos dois
-- [ ] Tarefas da Fase 3 com critérios verificáveis
+Prioridade: P0 · Status: Pendente · Depende de: GH-039
 
-### GH-019: Definir a estratégia de autenticação
+- [ ] Migrations aplicadas em um banco local
+- [ ] Testes comprovam que um usuário não lê nem grava dados do outro
+- [ ] Entrada inválida é recusada
 
-Login no site e vínculo com a Steam.
+### GH-022: Entrar com a Steam
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-010, GH-018
+OpenID da Steam, lista de pessoas permitidas e sessão por cookie seguro.
 
-- [ ] Decisão registrada com alternativas
-- [ ] Isolamento entre usuários descrito
+Prioridade: P0 · Status: Pendente · Depende de: GH-040
 
-### GH-020: Modelar os dados
+- [ ] Resposta forjada, repetida ou de outro endereço é recusada, com teste
+- [ ] Quem está fora da lista não entra
+- [ ] Sair encerra a sessão
 
-Tabelas, relações, origem dos dados e RLS.
+### GH-026: Publicar na Cloudflare
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-018
-
-- [ ] Modelo aprovado
-- [ ] Política de acesso definida por tabela
-- [ ] Crescimento estimado contra o limite de 500 MB
-
-### GH-021: Definir a sincronização
-
-Quando e como buscar dados dentro dos limites gratuitos.
-
-Prioridade: P0 · Status: Pendente · Depende de: GH-014, GH-018
-
-- [ ] Frequência viável com cron diário
-- [ ] Tratamento de falhas e de limites de API definido
-
-## Fase 3: Primeira versão funcional
-
-Daqui em diante as tarefas são propositalmente amplas. Serão detalhadas em GH-018.
-
-### GH-022: Implementar autenticação
-
-Entrar e sair, com sessão segura.
-
-Prioridade: P0 · Status: Pendente · Depende de: GH-019, GH-020
-
-- [ ] Usuário não autenticado não acessa dados
-- [ ] Teste comprova o isolamento entre dois usuários
-
-### GH-023: Vincular a conta Steam
-
-Associar uma conta Steam comprovada ao usuário.
+Primeiro deploy, com um banco de produção.
 
 Prioridade: P0 · Status: Pendente · Depende de: GH-022
 
-- [ ] Não é possível vincular a conta de outra pessoa
-- [ ] É possível desvincular
+- [ ] Site abre no endereço workers.dev
+- [ ] Entrar com a Steam funciona a partir da Cloudflare
+- [ ] Processamento medido dentro dos 10 ms
+- [ ] Push não dispara deploy
+
+### GH-041: Parear o coletor com a conta
+
+O coletor abre o navegador e a pessoa confirma.
+
+Prioridade: P0 · Status: Pendente · Depende de: GH-022
+
+- [ ] Código expira e só serve uma vez
+- [ ] Token guardado cifrado no Windows e só como hash no servidor
+- [ ] Computador pode ser revogado no site
+
+### GH-042: Recuperar o histórico local da Steam
+
+Encontrar a Steam e reconstruir sessões do gameprocess_log.
+
+Prioridade: P0 · Status: Pendente · Depende de: GH-039
+
+- [ ] Instalação encontrada pelo registro do Windows
+- [ ] Sessões atribuídas à conta certa; as de outras contas são descartadas
+- [ ] Programas auxiliares filtrados
+- [ ] Testes com registros fictícios: reinício, corte, meia-noite e linhas inválidas
+
+### GH-043: Acompanhar novas sessões em segundo plano
+
+Ícone na bandeja, início com o Windows e SQLite local.
+
+Prioridade: P0 · Status: Pendente · Depende de: GH-042
+
+- [ ] Nova sessão registrada após fechar um jogo real
+- [ ] Continua de onde parou depois de reiniciar
+- [ ] Não exige administrador; consumo medido e registrado
+
+### GH-044: Sincronizar sem duplicar
+
+Envio em lotes, com fila local e novas tentativas.
+
+Prioridade: P0 · Status: Pendente · Depende de: GH-041, GH-043
+
+- [ ] Sem internet, nada se perde e o envio retoma sozinho
+- [ ] Reenviar o mesmo lote não duplica
+- [ ] Só os campos previstos saem do computador, com teste
+
+### GH-045: Mostrar o histórico de sessões no site
+
+Lista por dia, com jogo, horários, duração e origem.
+
+Prioridade: P0 · Status: Pendente · Depende de: GH-040, GH-022
+
+- [ ] Funciona em celular e desktop
+- [ ] Estados de carregando, vazio e erro
+- [ ] Fim aproximado identificado
+
+### GH-046: Validar a primeira versão de ponta a ponta
+
+Uso real pelos dois.
+
+Prioridade: P0 · Status: Pendente · Depende de: GH-026, GH-044, GH-045
+
+- [ ] Histórico real aparece no site e confere com o registro local
+- [ ] Sessão nova aparece sem ação manual
+- [ ] Coletor instalado no segundo computador pelo README
+
+## Fase 3: Biblioteca pessoal
+
+Daqui em diante as tarefas são propositalmente amplas e serão detalhadas ao fim da primeira etapa.
 
 ### GH-024: Mostrar a biblioteca pessoal
 
 Jogos, informações e horas.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-021, GH-023
+Prioridade: P0 · Status: Pendente · Depende de: GH-037, GH-046
 
 - [ ] Dados conferem com a Steam
 - [ ] Perfil privado e biblioteca vazia têm mensagem clara
@@ -340,23 +373,13 @@ Prioridade: P1 · Status: Pendente · Depende de: GH-024
 - [ ] Status salvo por usuário
 - [ ] Origem manual identificada
 
-### GH-026: Preparar a primeira publicação
-
-Deploy manual na Vercel, com autorização específica.
-
-Prioridade: P1 · Status: Pendente · Depende de: GH-022
-
-- [ ] Os dois acessam o mesmo site
-- [ ] Push não dispara deploy
-- [ ] Variáveis secretas fora do repositório
-
 ## Fase 4: Diário gamer
 
 ### GH-027: Criar a linha do tempo e as sessões
 
 Registros automáticos e manuais em ordem cronológica.
 
-Prioridade: P1 · Status: Pendente · Depende de: GH-024
+Prioridade: P1 · Status: Pendente · Depende de: GH-046
 
 - [ ] Consulta por dia, semana, mês e ano
 - [ ] Origem de cada registro visível
@@ -387,7 +410,7 @@ Prioridade: P2 · Status: Pendente · Depende de: GH-027
 
 League of Legends e Valorant: chaves, limites, histórico e termos.
 
-Prioridade: P2 · Status: Pendente · Depende de: GH-017
+Prioridade: P2 · Status: Pendente · Depende de: GH-046
 
 - [ ] Tipo de chave necessário confirmado para cada jogo
 - [ ] Decisão de seguir ou não com Valorant registrada
