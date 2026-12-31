@@ -4,14 +4,15 @@ Tudo o que existe na Cloudflare, como publicar e como mudar de conta. Os motivos
 
 ## O que existe
 
-| Recurso       | Nome                                                | Onde está definido                   |
-| ------------- | --------------------------------------------------- | ------------------------------------ |
-| Worker        | `game-hub-pragas`                                   | `wrangler.jsonc`                     |
-| Endereço      | <https://game-hub-pragas.pragasdev.workers.dev>     | subdomínio da conta e nome do Worker |
-| Banco D1      | `game-hub-pragas`, região leste da América do Norte | `wrangler.jsonc` e `migrations/`     |
-| Tarefa diária | 09:17 UTC (06:17 em Brasília)                       | `triggers` em `wrangler.jsonc`       |
-| Segredo       | `ALLOWED_STEAM_IDS`                                 | só na Cloudflare                     |
-| Conta         | Plano gratuito, só deste projeto, sem assinatura    | `account_id` em `wrangler.jsonc`     |
+| Recurso  | Nome                                                | Onde está definido                   |
+| -------- | --------------------------------------------------- | ------------------------------------ |
+| Worker   | `game-hub-pragas`                                   | `wrangler.jsonc`                     |
+| Endereço | <https://game-hub-pragas.pragasdev.workers.dev>     | subdomínio da conta e nome do Worker |
+| Banco D1 | `game-hub-pragas`, região leste da América do Norte | `wrangler.jsonc` e `migrations/`     |
+| Tarefa   | a cada 10 minutos                                   | `triggers` em `wrangler.jsonc`       |
+| Segredo  | `ALLOWED_STEAM_IDS`                                 | só na Cloudflare                     |
+| Segredo  | `STEAM_API_KEY`, opcional                           | só na Cloudflare                     |
+| Conta    | Plano gratuito, só deste projeto, sem assinatura    | `account_id` em `wrangler.jsonc`     |
 
 Os identificadores da conta e do banco em `wrangler.jsonc` não são segredo: sem acesso à conta, não abrem nada.
 
@@ -66,6 +67,21 @@ pnpm exec wrangler secret put ALLOWED_STEAM_IDS
 
 Tirar alguém da lista bloqueia na hora o site e o coletor dessa pessoa.
 
+## Chave da Steam
+
+Liga a biblioteca completa (D-029). Sem ela, o site funciona e avisa que falta ligar.
+
+1. Um dos responsáveis entra em <https://steamcommunity.com/dev/apikey> com a conta da Steam e cadastra o domínio `game-hub-pragas.pragasdev.workers.dev`. A Steam pode pedir confirmação no aplicativo do celular.
+2. No terminal, na pasta do projeto, digita a chave quando o comando pedir. Ela não aparece na tela nem passa pela conversa:
+
+```powershell
+pnpm exec wrangler secret put STEAM_API_KEY
+```
+
+**Cada pessoa** precisa deixar públicos os detalhes do jogo: perfil da Steam, Editar perfil, Configurações de privacidade, "Detalhes do jogo". Uma chave serve para todos.
+
+Chave exposta: apague-a na mesma página da Steam, crie outra e repita o passo 2.
+
 ## Gerar o coletor
 
 ```powershell
@@ -83,7 +99,7 @@ Feito em 31/12/2026, com menos de um minuto entre a pausa e a conferência dos d
 3. **Pausar o site antigo:** publicar no lugar dele um Worker sem banco e sem tarefa diária que responde **503** em `/api`. Nunca 401: com 401 o coletor apaga a conexão.
 4. **Copiar:** `wrangler d1 export DB --remote --output` na conta antiga e `wrangler d1 execute DB --remote --file` na nova. A cópia já traz as tabelas e o controle de migrations: não aplique as migrations antes.
 5. **Conferir:** comparar o conteúdo de todas as tabelas nos dois bancos, `PRAGMA foreign_key_check` e `wrangler d1 migrations list DB --remote`.
-6. **Publicar** com `ALLOWED_STEAM_IDS` já gravado: `wrangler deploy --secrets-file <arquivo fora do repositório>`. Apague o arquivo depois.
+6. **Publicar** com `ALLOWED_STEAM_IDS` e `STEAM_API_KEY` já gravados: `wrangler deploy --secrets-file <arquivo fora do repositório>`. Apague o arquivo depois.
 7. **Trocar a pausa por um atalho** (302) para o endereço novo, mantendo o 503 em `/api`.
 8. **Lançar o coletor novo** e instalar em cada computador, por cima do atual. Não precisa conectar de novo, porque a conexão vai junto com o banco. No site, cada pessoa entra com a Steam mais uma vez.
 9. Só quando todos os computadores estiverem no coletor novo, e com autorização, excluir o Worker e o banco antigos.

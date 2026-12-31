@@ -7,13 +7,14 @@ Arquitetura híbrida (D-016 a D-018), em um único repositório: um site para co
 ```text
 Steam no PC → Coletor (C#, SQLite local) ─┐
                                           ├→ API no Worker → D1 (banco central)
-Navegador → páginas Next.js prontas ──────┘
+Navegador → páginas Next.js prontas ──────┤
+API e loja da Steam ──────────────────────┘
 ```
 
 - **Coletor:** recupera sessões antigas, acompanha as novas, guarda em SQLite e envia quando houver internet.
 - **API:** um Cloudflare Worker em TypeScript, única porta de entrada para o banco.
 - **Site:** Next.js gerado como arquivos estáticos (`output: "export"`), servidos pelo mesmo Worker. Os dados chegam pela API.
-- **Cron Trigger:** uma vez por dia, completa nomes e capas dos jogos e apaga acessos vencidos.
+- **Cron Trigger:** a cada dez minutos, faz um pouco do que falta: biblioteca de quem está há mais de seis horas sem leitura, conquistas, capas, e apaga acessos vencidos (D-029).
 
 ## Por que o site é estático
 
@@ -35,6 +36,9 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 | `play_sessions`                     | Usuário, jogo, início, fim, origem e se o fim é aproximado    |
 | `game_totals`                       | Tempo total e última vez jogado, uma linha por origem (D-022) |
 | `installed_games`, `workshop_items` | Jogos e itens da Oficina instalados, por computador           |
+| `owned_games`, `steam_sync`         | Jogos da conta Steam; última leitura e o resultado dela       |
+| `player_progress`                   | Conquistas da pessoa e estatísticas, uma linha por jogo       |
+| `game_details`, `store_labels`      | Dados públicos da loja, iguais para todos (cache)             |
 | `family_games`, `install_events`    | Uso de licença da família; instalações e desinstalações       |
 
 - **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os responsáveis, listados em um segredo, e quem eles liberarem em Configurações (`allowed_people`, D-023).

@@ -45,6 +45,10 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `Showcase`, `Tags`        | `src/features/home/showcase.tsx`           | Capa que se expande com o mouse, e gêneros                                     |
 | `GameCard`, `GameChoices` | `src/features/games/game-card.tsx`         | Jogo da pessoa, com jogar, estado e favorito                                   |
 | `NoSessions`, `LoadError` | `src/features/history/messages.tsx`        | Tela vazia e erro com nova tentativa                                           |
+| `GameCapsule`             | `src/components/game-capsule.tsx`          | Capa vertical 600x900, só na Biblioteca e na página do jogo                    |
+| `LibraryCard`             | `src/features/games/library-card.tsx`      | Jogo na Biblioteca, com progresso das conquistas                               |
+| `Fact`, `ProgressBar`     | `src/features/games/`                      | Número em destaque e trilho de progresso                                       |
+| `Tabs`                    | `src/components/ui/tabs.tsx`               | Abas da página do jogo; a aba aberta fica no endereço                          |
 | Botões, campos, avisos    | `src/components/ui/`                       | shadcn/ui, já com as cores do projeto                                          |
 
 Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o item no menu em `top-bar.tsx`.
@@ -55,9 +59,10 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Capa horizontal sempre inteira**, sem texto por cima. Até cerca de 500 px de largura, para não borrar.
 - **Menu sempre no topo**, na horizontal. O traço roxo marca a página atual. No celular, os itens ficam atrás de um botão.
 - **Fileira sem barra de rolagem.** Cabe um número inteiro de capas, com setas nas margens e marcadores de página. Abaixo de 1024 px, as setas ficam ao lado dos marcadores.
-- **Banner** (1920x620) só no jogo em destaque da visão geral, também sem texto por cima.
-- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Jogos: todos os meus jogos e o estado de cada um. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
+- **Banner** (1920x620) no jogo em destaque da visão geral e no topo da página do jogo, sem texto por cima. Na página do jogo, a capa vertical pode subir sobre ele.
+- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
 - **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.
+- **Desconhecido não é zero.** O que a Steam não informou some ou aparece como "não informado"; falha e perfil fechado dizem o que fazer.
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
 - **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta na fileira, para não ser cortada.

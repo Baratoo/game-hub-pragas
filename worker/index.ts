@@ -4,24 +4,16 @@ import * as db from "./db/queries";
 import { getDiscover, getShowcase, updateGame } from "./games";
 import { HttpError, json, now, requireSameOrigin } from "./http";
 import { getLocal, syncLocal } from "./local";
+import {
+  completeGames,
+  getGameAchievements,
+  getGamePage,
+  requestSync,
+  syncPeriodically,
+} from "./library";
 import { handlePeople } from "./people";
-import { fetchGames } from "./steam";
 
 const PAGE_SIZE = 50;
-const DAY = 24 * 60 * 60;
-const GAMES_PER_CHECK = 50;
-
-/** Completa nome e capa dos jogos que faltam, com uma só consulta à loja. */
-async function completeGames(env: Env) {
-  const time = now();
-  const pending = await db.gamesToCheck(env.DB, time - 7 * DAY, GAMES_PER_CHECK);
-  if (pending.length === 0) return;
-  try {
-    await db.saveGames(env.DB, pending, await fetchGames(env.STEAM_STORE_URL, pending), time);
-  } catch (error) {
-    console.warn("Loja da Steam indisponível", error instanceof Error ? error.message : "");
-  }
-}
 
 function parseCursor(value: string | null) {
   if (value === null) return null;
@@ -80,6 +72,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   if (key === "GET /api/local") return getLocal(env, user);
   if (key === "GET /api/discover") return getDiscover(env, user);
+  if (key === "POST /api/library/sync") return requestSync(env, user, ctx);
+  const page = /^GET \/api\/games\/([1-9]\d{0,9})(\/achievements)?$/.exec(key);
+  if (page) return (page[2] ? getGameAchievements : getGamePage)(env, user, Number(page[1]));
   const store = /^GET \/api\/store\/([1-9]\d{0,9})$/.exec(key);
   if (store) return getShowcase(env, Number(store[1]));
   const game = /^PUT \/api\/games\/([1-9]\d{0,9})$/.exec(key);
@@ -113,6 +108,6 @@ export default {
   },
   async scheduled(_event, env) {
     await db.deleteExpired(env.DB, now());
-    await completeGames(env);
+    await syncPeriodically(env);
   },
 } satisfies ExportedHandler<Env>;

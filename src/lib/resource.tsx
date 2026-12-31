@@ -18,6 +18,8 @@ type Resource<T> = {
   /** "out": a entrada da pessoa venceu. */
   status: "loading" | "ready" | "error" | "out";
   retry: () => void;
+  /** Busca de novo sem esconder o que já está na tela. Se falhar, fica como estava. */
+  refresh: () => Promise<void>;
   change: (update: (data: T) => T) => void;
 };
 
@@ -52,6 +54,10 @@ export function createResource<T>(path: string) {
         retry: () => {
           setStatus("loading");
           void load();
+        },
+        refresh: async () => {
+          const fresh = await api<T>(path).catch(() => null);
+          if (fresh) setData(fresh);
         },
         change: (update: (data: T) => T) => setData((current) => current && update(current)),
       }),

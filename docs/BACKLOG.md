@@ -60,7 +60,8 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-061 | Acabamento da interface                         | P2         | Concluída  | GH-060                 |
 | GH-062 | Vitrine na visão geral                          | P1         | Concluída  | GH-061                 |
 | GH-063 | Site em monitores maiores que o Full HD         | P1         | Concluída  | GH-062                 |
-| GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
+| GH-064 | Ler a biblioteca completa da conta Steam        | P0         | Em revisão | GH-058                 |
+| GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
 | GH-028 | Registrar anotações, avaliações e conquistas    | P1         | Pendente   | GH-012, GH-025         |
@@ -242,7 +243,7 @@ Prioridade: P3 · Status: Concluída · Depende de: GH-014
 
 ### GH-037: Confirmar a API da Steam com uma chave real
 
-Teste pontual das dúvidas listadas em RESEARCH.md. Precisa de autorização e de uma chave preenchida pela própria pessoa em .env.local. Necessário para a biblioteca completa (GH-024), não para a primeira etapa.
+Teste das dúvidas listadas em RESEARCH.md, com a chave gravada como segredo na Cloudflare ([como](INFRASTRUCTURE.md#chave-da-steam)). Falta para concluir a GH-024 e a GH-064.
 
 Prioridade: P1 · Status: Pendente · Depende de: GH-011, GH-012
 
@@ -497,7 +498,7 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-057
 - [x] Funciona em celular e desktop
 - [x] Publicado
 
-Jogos comprados e nunca abertos ainda não aparecem: dependem da API da Steam (GH-024).
+Jogos comprados e nunca abertos chegam com a GH-064.
 
 ### GH-059: Mudar para a conta da Cloudflare do projeto
 
@@ -558,18 +559,33 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-062
 - [x] Conferido em 1920, 2560, 3440 e 3840 px, sem mudar o Full HD
 - [x] Site publicado em 31/12/2026
 
+### GH-064: Ler a biblioteca completa da conta Steam
+
+A aba Jogos vira Biblioteca, com todos os jogos da conta, e a página do jogo ganha abas de resumo, conquistas, sessões e loja (D-029).
+
+Prioridade: P0 · Status: Em revisão · Depende de: GH-058
+
+- [x] Todos os jogos da conta, inclusive nunca jogados e gratuitos já jogados, sem duplicar nem somar horas
+- [x] Jogos da família ou só do computador continuam, sem serem apresentados como próprios
+- [x] Filtros por situação, estado, gênero, horas, conquistas e origem; links antigos funcionam
+- [x] Conquistas com data e raridade; o que a Steam não informa não vira zero
+- [x] Leitura periódica, por botão e sob demanda, preservando os dados em caso de falha
+- [x] Chave só no servidor e dados isolados por pessoa, com teste
+- [ ] Chave cadastrada, migration `0005_steam_library.sql` aplicada e site publicado
+- [ ] Horas, datas e conquistas conferidas com as duas contas reais (GH-037)
+
 ## Fase 3: Biblioteca pessoal
 
 Daqui em diante as tarefas são propositalmente amplas e serão detalhadas ao fim da primeira etapa.
 
 ### GH-024: Mostrar a biblioteca pessoal
 
-Jogos, informações e horas.
+Jogos, informações e horas. Implementada na GH-064; falta conferir com a conta real.
 
-Prioridade: P0 · Status: Pendente · Depende de: GH-037, GH-046
+Prioridade: P0 · Status: Em revisão · Depende de: GH-037, GH-046
 
 - [ ] Dados conferem com a Steam
-- [ ] Perfil privado e biblioteca vazia têm mensagem clara
+- [x] Perfil privado e biblioteca vazia têm mensagem clara
 
 ### GH-025: Registrar o status pessoal dos jogos
 

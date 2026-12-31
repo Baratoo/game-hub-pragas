@@ -22,16 +22,19 @@
       "migrations_dir": "migrations",
     },
   ],
-  // Uma vez por dia: nomes e capas que faltam e limpeza de acessos vencidos.
-  "triggers": { "crons": ["17 9 * * *"] },
+  // Cada passagem faz um pouco: biblioteca de quem está atrasado, conquistas e capas que faltam.
+  "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {
     "STEAM_OPENID_URL": "https://steamcommunity.com/openid/login",
     "STEAM_PROFILE_URL": "https://steamcommunity.com/profiles/",
     "STEAM_STORE_URL": "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/",
+    "STEAM_API_URL": "https://api.steampowered.com/",
+    "STEAM_APP_URL": "https://store.steampowered.com/api/appdetails",
     "STEAM_QUERY_URL": "https://api.steampowered.com/IStoreQueryService/Query/v1/",
     "STEAM_TAGS_URL": "https://api.steampowered.com/IStoreService/GetTagList/v1/",
   },
-  // SteamIDs que podem entrar, separados por vírgula. Fica só na Cloudflare.
+  // SteamIDs que podem entrar, separados por vírgula. Fica só na Cloudflare, assim como a chave
+  // da Steam (STEAM_API_KEY), que é opcional: sem ela, só a biblioteca completa fica parada.
   "secrets": { "required": ["ALLOWED_STEAM_IDS"] },
   "observability": { "enabled": true },
 }

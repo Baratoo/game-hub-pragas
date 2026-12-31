@@ -2,8 +2,11 @@ import { requireDevice } from "./auth";
 import * as db from "./db/local";
 import type { User } from "./db/queries";
 import { HttpError, json, now, readJson, strictObject } from "./http";
+import { readSyncStatus } from "./library";
 
 const STEAM_LAUNCH = 1_063_324_800; // 12/09/2003
+/** Tipo da loja para programas, como o Wallpaper Engine. */
+const PROGRAM = 6;
 const MAX_ITEMS = 5_000;
 const MAX_BYTES = 600_000;
 
@@ -127,7 +130,10 @@ export async function syncLocal(request: Request, env: Env) {
 }
 
 export async function getLocal(env: Env, user: User) {
-  const { games, installed, workshop, events } = await db.listLocalGames(env.DB, user.id);
+  const [{ games, installed, workshop, events }, sync] = await Promise.all([
+    db.listLocalGames(env.DB, user.id),
+    readSyncStatus(env, user),
+  ]);
   const mods = new Map(workshop.map(({ appId, ...counts }) => [appId, counts]));
   const places = Map.groupBy(installed, (row) => row.appId);
   return json({
@@ -135,6 +141,20 @@ export async function getLocal(env: Env, user: User) {
       appId: game.appId,
       name: game.name,
       imageUrl: game.imageUrl,
+      capsuleUrl: game.capsuleUrl,
+      /** null enquanto a biblioteca da conta nunca foi lida: ainda não dá para dizer. */
+      owned: sync.syncedAt === null ? null : game.owned === 1,
+      program: game.kind === PROGRAM,
+      tags: game.tags ? (JSON.parse(game.tags) as number[]) : [],
+      achievements: game.total === null ? null : { unlocked: game.unlocked, total: game.total },
+      steamApi:
+        game.apiObservedAt === null
+          ? null
+          : {
+              minutes: game.apiMinutes,
+              recentMinutes: game.apiRecentMinutes,
+              lastPlayedAt: game.apiLastPlayedAt,
+            },
       steamLocal:
         game.steamObservedAt === null
           ? null
@@ -161,5 +181,6 @@ export async function getLocal(env: Env, user: User) {
       status: game.status,
     })),
     events,
+    sync,
   });
 }

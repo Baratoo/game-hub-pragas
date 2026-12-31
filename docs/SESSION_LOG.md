@@ -245,3 +245,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Feito:** GH-063 publicada, versão `fc535549`, sem migration.
 - **Validações:** páginas e `/api/health` com 200; arquivos no ar iguais aos do build.
 - **Atenção:** o PR #44, aberto, também usa o número GH-063 e mexe na página inicial, na aba Jogos e no menu. Precisa de outro número e de atualizar com a `main`.
+
+## 31/12/2026: Biblioteca completa da Steam
+
+- **Feito:** GH-064. Leitura da conta pela API oficial, aba Biblioteca e página do jogo em abas.
+- **Validações:** testes unitários, da API com Steam falsa e e2e; o código do servidor rodou contra os endereços públicos da Steam; capturas em 390, 820, 1440, 1920, 2560 e 3840 px.
+- **Decisão:** D-029.
+- **Não comprovado:** tudo que exige a chave (biblioteca, horas, datas e conquistas da pessoa) com conta real, e o tempo de processamento na Cloudflare.
+- **Próximo passo:** cadastrar a chave, aplicar a migration `0005` e publicar, com autorização.

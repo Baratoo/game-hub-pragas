@@ -1,6 +1,16 @@
 import { expect, it } from "vitest";
 
-import { buildCatalog, selectGames, type View } from "@/features/games/catalog";
+import {
+  buildCatalog,
+  INITIAL_VIEW,
+  isNeverPlayed,
+  readView,
+  selectGames,
+  summarizeLibrary,
+  type View,
+  writeView,
+} from "@/features/games/catalog";
+import { mergeAchievements } from "@/features/games/game-achievements";
 import type { LocalGame } from "@/features/games/types";
 import type { PlaySession } from "@/lib/api";
 
@@ -8,6 +18,12 @@ const local = (appId: number, name: string, change: Partial<LocalGame> = {}): Lo
   appId,
   name,
   imageUrl: null,
+  capsuleUrl: null,
+  owned: null,
+  program: false,
+  tags: [],
+  achievements: null,
+  steamApi: null,
   steamLocal: { minutes: 60, lastPlayedAt: 100, observedAt: 1 },
   collector: null,
   family: null,
@@ -42,7 +58,7 @@ const games = buildCatalog(
   [session(2, 3, 5000, 7200), session(1, 1, 200, 1800)],
   [event],
 );
-const all: View = { search: "", filter: "todos", status: "qualquer", order: "nome" };
+const all: View = { ...INITIAL_VIEW, order: "nome" };
 const ids = (view: Partial<View>) =>
   selectGames(games, { ...all, ...view }).map((game) => game.appId);
 
@@ -61,7 +77,7 @@ it("junta as fontes sem somar o total da Steam com as sessões", () => {
 it("busca sem acento, filtra e ordena", () => {
   expect(ids({ search: "EBANO" })).toEqual([1]);
   expect(ids({ filter: "instalados" })).toEqual([1]);
-  expect(ids({ filter: "familia" })).toEqual([]);
+  expect(ids({ origin: "familia" })).toEqual([]);
   expect(ids({})).toEqual([2, 1, 3, 4]);
   expect(ids({ order: "recentes" }).slice(0, 2)).toEqual([3, 1]);
   expect(ids({ order: "horas" }).slice(0, 2)).toEqual([3, 1]);
@@ -74,4 +90,101 @@ it("combina favorito e estado, sem oferecer escolha a jogo que o servidor não c
   expect(ids({ status: "nenhum" })).toEqual([1, 3, 4]);
   expect(games.find((game) => game.appId === 2)?.canChoose).toBe(true);
   expect(games.find((game) => game.appId === 4)?.canChoose).toBe(false);
+});
+
+const steamApi = (minutes: number | null, recentMinutes: number | null = null) => ({
+  minutes,
+  recentMinutes,
+  lastPlayedAt: minutes ? 500 : null,
+});
+const account = buildCatalog(
+  [
+    local(1, "Muito jogado", {
+      owned: true,
+      tags: [19],
+      steamApi: steamApi(6000, 30),
+      achievements: { unlocked: 10, total: 10 },
+    }),
+    local(2, "Nunca aberto", { owned: true, steamApi: steamApi(0), steamLocal: null }),
+    local(3, "Tempo escondido", { owned: true, steamApi: steamApi(null), steamLocal: null }),
+    local(4, "Só no computador", { owned: false, achievements: { unlocked: 1, total: 4 } }),
+    local(5, "Programa", { owned: true, program: true, steamApi: steamApi(9000) }),
+    local(6, "Sem conquistas", { owned: true, achievements: { unlocked: 0, total: 0 } }),
+  ],
+  [],
+);
+const pick = (view: Partial<View>) =>
+  selectGames(account, { ...INITIAL_VIEW, order: "nome", ...view })
+    .map((game) => game.appId)
+    .sort();
+
+it("usa o maior tempo entre a conta e o computador, sem somar", () => {
+  expect(account[0]).toMatchObject({ steamSeconds: 360_000, lastPlayedAt: 500 });
+});
+
+it("só chama de nunca jogado quando a Steam informa zero", () => {
+  expect(account.filter(isNeverPlayed).map((game) => game.appId)).toEqual([2]);
+  expect(pick({ filter: "nunca" })).toEqual([2]);
+  expect(pick({ filter: "jogados" })).toEqual([1, 4, 6]);
+  // Tempo desconhecido não entra na faixa de menos horas.
+  expect(pick({ hours: "ate2" })).toEqual([2, 4, 6]);
+  expect(pick({ hours: "mais50" })).toEqual([1]);
+});
+
+it("filtra por conquistas, gênero e origem, e deixa programas à parte", () => {
+  expect(pick({ progress: "completas" })).toEqual([1]);
+  expect(pick({ progress: "comecadas" })).toEqual([4]);
+  expect(pick({ progress: "zeradas" })).toEqual([]);
+  expect(pick({ progress: "sem" })).toEqual([6]);
+  expect(pick({ genre: 19 })).toEqual([1]);
+  expect(pick({ origin: "conta" })).toEqual([1, 2, 3, 6]);
+  expect(pick({ origin: "fora" })).toEqual([4]);
+  expect(pick({ origin: "programas" })).toEqual([5]);
+  expect(pick({ search: "programa" })).toEqual([5]);
+  expect(summarizeLibrary(account)).toMatchObject({
+    games: 5,
+    owned: 4,
+    never: 1,
+    unlocked: 11,
+    complete: 1,
+    gamesWithProgress: 2,
+  });
+});
+
+it("guarda os filtros no endereço, entende links antigos e ignora valores inválidos", () => {
+  const view: View = { ...INITIAL_VIEW, search: "a b", genre: 19, hours: "ate10", order: "horas" };
+  expect(readView(new URLSearchParams(writeView(view)))).toEqual(view);
+  expect(writeView(INITIAL_VIEW)).toBe("");
+  expect(readView(new URLSearchParams("filtro=familia&ordem=nome"))).toEqual({
+    ...INITIAL_VIEW,
+    origin: "familia",
+    order: "nome",
+  });
+  expect(readView(new URLSearchParams("filtro=toString&genero=7&horas=x"))).toEqual(INITIAL_VIEW);
+});
+
+it("junta as conquistas do jogo com as da pessoa sem inventar o que falta", () => {
+  const list: [string, string, string | null, null, null, 0 | 1, number][] = [
+    ["rara", "Rara", null, null, null, 1, 1],
+    ["comum", "Comum", "x", null, null, 0, 90],
+    ["feita", "Feita", "x", null, null, 1, 5],
+    ["sem-data", "Sem data", "x", null, null, 0, 50],
+  ];
+  const base = { list, playerCheckedAt: null, stats: null, problem: null };
+  const mine = mergeAchievements(1, {
+    ...base,
+    player: {
+      total: 4,
+      unlocked: [
+        ["feita", 100],
+        ["sem-data", null],
+      ],
+    },
+  });
+  expect(mine.map((item) => item.id)).toEqual(["feita", "sem-data", "comum", "rara"]);
+  expect(mine[0]).toMatchObject({ unlocked: true, unlockedAt: 100, secret: false });
+  expect(mine[1]).toMatchObject({ unlocked: true, unlockedAt: null });
+  expect(mine[3]).toMatchObject({ unlocked: false, secret: true });
+  // Sem a resposta da pessoa, ninguém é pendente: é desconhecido.
+  expect(mergeAchievements(1, { ...base, player: null })[0]).toMatchObject({ unlocked: null });
 });

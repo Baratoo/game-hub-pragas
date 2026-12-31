@@ -181,11 +181,11 @@ export function Home() {
           about="Jogos começados que você não marcou como finalizados ou abandonados."
           action={
             <Link
-              href="/jogos"
+              href="/biblioteca"
               prefetch={false}
               className={buttonVariants({ variant: "secondary" })}
             >
-              Ver todos os jogos
+              Ver a biblioteca
             </Link>
           }
         >
@@ -234,7 +234,7 @@ export function Home() {
             </Shelf>
           ) : (
             <p className="text-muted-foreground">
-              Nenhum favorito ainda. Toque na estrela de um jogo, aqui ou na aba Jogos.
+              Nenhum favorito ainda. Toque na estrela de um jogo, aqui ou na Biblioteca.
             </p>
           )}
         </Section>

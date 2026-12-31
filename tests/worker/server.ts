@@ -11,12 +11,120 @@ export const INTRUSO = "76561190000000009";
 /** Número válido, mas sem perfil na Steam. */
 export const FANTASMA = "76561190000000008";
 
-/** Imita os três endereços da Steam usados pela API. */
+type FakeGame = {
+  appid: number;
+  name?: string;
+  playtime_forever?: number;
+  playtime_2weeks?: number;
+  rtime_last_played?: number;
+};
+/** Conta fictícia na API com chave. "private" imita quem fecha os detalhes do jogo. */
+export type FakeAccount = {
+  private?: boolean;
+  games: FakeGame[];
+  recent?: FakeGame[];
+  /** Conquistas desbloqueadas: jogo → nome interno → data. */
+  unlocked?: Record<number, Record<string, number>>;
+};
+export const KEY = "chave-ficticia";
+
+/** Imita os endereços da Steam usados pela API. */
 export async function startFakeSteam() {
-  const state = { valid: true, online: true, checks: 0, storeCalls: 0 };
+  const state = {
+    valid: true,
+    online: true,
+    checks: 0,
+    storeCalls: 0,
+    accounts: {} as Record<string, FakeAccount>,
+    /** Chamadas com chave, na ordem: "Interface/Método jogo". */
+    calls: [] as string[],
+    /** Endereços recebidos: a chave nunca pode estar neles. */
+    urls: [] as string[],
+    keyValid: true,
+    /** Jogos em que a consulta de conquistas falha. */
+    broken: [] as number[],
+  };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://steam");
     if (!state.online) return void response.writeHead(503).end();
+    state.urls.push(request.url ?? "");
+    const send = (body: unknown, status = 200) =>
+      void response.writeHead(status).end(JSON.stringify(body));
+    const appid = Number(url.searchParams.get("appid"));
+    if (url.pathname === "/api/IPlayerService/GetGameAchievements/v1/") {
+      const item = (internal_name: string, percent: string, hidden = false) => ({
+        internal_name,
+        localized_name: `Conquista ${internal_name}`,
+        localized_desc: hidden ? "" : "Descrição",
+        icon: `${"a".repeat(40)}.jpg`,
+        icon_gray: "../fora.jpg",
+        hidden,
+        player_percent_unlocked: percent,
+      });
+      return send({
+        response: { achievements: [item("A", "80.5"), item("B", "2.1", true), item("C", "0.0")] },
+      });
+    }
+    if (url.pathname === "/api/IStoreService/GetTagList/v1/") {
+      return send({ response: { tags: [{ tagid: 5, name: "Aventura" }] } });
+    }
+    if (url.pathname === "/api/IStoreBrowseService/GetStoreCategories/v1/") {
+      const categories = [
+        { categoryid: 9, display_name: "Cooperativo" },
+        { categoryid: 80, display_name: "#category_x" },
+      ];
+      return send({ response: { categories } });
+    }
+    if (url.pathname === "/app") {
+      const id = url.searchParams.get("appids") ?? "";
+      // Como a loja de verdade: a lista só vem dentro de "basic".
+      const data = url.searchParams.get("filters") === "basic" ? { dlc: [801, 999] } : {};
+      return send({ [id]: { success: true, data } });
+    }
+    if (url.pathname.startsWith("/api/")) {
+      const method = url.pathname.split("/")[3];
+      state.calls.push(appid ? `${method} ${appid}` : (method ?? ""));
+      if (!state.keyValid || request.headers["x-webapi-key"] !== KEY) {
+        return void response
+          .writeHead(method === "GetPlayerAchievements" ? 403 : 401)
+          .end("<html>");
+      }
+      const account = state.accounts[url.searchParams.get("steamid") ?? ""];
+      if (method === "GetSchemaForGame") {
+        const stats = [
+          { name: "kills", displayName: "Inimigos derrotados" },
+          { name: "x_1", displayName: "" },
+        ];
+        return send({ game: { availableGameStats: { stats } } });
+      }
+      if (!account || account.private) {
+        return method?.startsWith("GetPlayer")
+          ? send({ playerstats: { error: "Profile is not public", success: false } }, 403)
+          : send({ response: {} });
+      }
+      if (method === "GetOwnedGames") {
+        return send({ response: { game_count: account.games.length, games: account.games } });
+      }
+      if (method === "GetRecentlyPlayedGames") return send({ response: { games: account.recent } });
+      if (method === "GetUserStatsForGame") {
+        const stats = [
+          { name: "kills", value: 12 },
+          { name: "x_1", value: 3 },
+        ];
+        return send({ playerstats: { stats } });
+      }
+      if (state.broken.includes(appid)) return void response.writeHead(500).end();
+      const unlocked = account.unlocked?.[appid];
+      if (!unlocked) {
+        return send({ playerstats: { error: "Requested app has no stats", success: false } }, 400);
+      }
+      const achievements = ["A", "B", "C"].map((apiname) => ({
+        apiname,
+        achieved: apiname in unlocked ? 1 : 0,
+        unlocktime: unlocked[apiname] ?? 0,
+      }));
+      return send({ playerstats: { success: true, achievements } });
+    }
     if (url.pathname === "/openid/login") {
       state.checks += 1;
       return void response.end(`ns:x\nis_valid:${state.valid}\n`);
@@ -76,7 +184,9 @@ export async function startFakeSteam() {
       name: `Jogo ${appid}`,
       basic_info: { short_description: " Uma sinopse. ", developers: [{ name: "Estúdio" }] },
       release: { steam_release_date: 1506693600 },
-      reviews: { summary_filtered: { percent_positive: 96, review_count: 2000 } },
+      reviews: {
+        summary_filtered: { percent_positive: 96, review_count: 2000, review_score_label: "Boas" },
+      },
       content_descriptorids: appid === 73 ? [3] : [],
       trailers: {
         highlights: [
@@ -92,7 +202,10 @@ export async function startFakeSteam() {
         asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`,
         header: "a1/header.jpg",
         library_hero: "b2/hero.jpg",
+        library_capsule: "c3/capsule.jpg",
       },
+      categories: { supported_player_categoryids: [9], feature_categoryids: [22, 80] },
+      screenshots: { all_ages_screenshots: [{ filename: `steam/apps/${appid}/ss.jpg` }] },
     }));
     response.end(JSON.stringify({ response: { store_items } }));
   });
@@ -101,7 +214,8 @@ export async function startFakeSteam() {
   return { state, base, close: () => server.close() };
 }
 
-export async function startApi() {
+/** "key" falso imita o servidor antes de alguém cadastrar a chave da Steam. */
+export async function startApi({ key = true } = {}) {
   // O Worker exige a pasta do site, que só existe depois do build.
   mkdirSync("out", { recursive: true });
   const steam = await startFakeSteam();
@@ -114,9 +228,11 @@ export async function startApi() {
           STEAM_PROFILE_URL: `${steam.base}/profiles/`,
           STEAM_STORE_URL: `${steam.base}/items`,
           STEAM_QUERY_URL: `${steam.base}/query`,
+          STEAM_API_URL: `${steam.base}/api/`,
+          STEAM_APP_URL: `${steam.base}/app`,
           STEAM_TAGS_URL: `${steam.base}/tags`,
         },
-        secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}` },
+        secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}`, ...(key && { STEAM_API_KEY: KEY }) },
       },
     ],
   });

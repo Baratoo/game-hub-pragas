@@ -153,6 +153,17 @@ Fonte: [termos da Steam Web API](https://steamcommunity.com/dev/apiterms) (Ofici
 - **Alternativa:** mostrar só o nome e uma arte própria quando a capa faltar.
 - Jogos removidos da loja podem não retornar nada. Guardar nome e dados quando forem obtidos.
 
+### Biblioteca completa e página do jogo (GH-064)
+
+Testado em 31/12/2026, sem chave, com jogos públicos:
+
+- **Chave em cabeçalho:** a API lê `x-webapi-key`. Com chave inválida, `GetOwnedGames` responde 401 e `GetPlayerAchievements`, 403 em HTML.
+- **`IPlayerService/GetGameAchievements`** (não documentado): nome e descrição em português, ícones, se é secreta e % de jogadores, sem chave. Nos 6 jogos comparados, os nomes internos e as porcentagens bateram com o `GetGlobalAchievementPercentagesForApp`. Substitui `GetSchemaForGame` para conquistas. **Em uso.** Ícones em `https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/<jogo>/<arquivo>`.
+- **`GetItems`** em lote de 50: 128 KB, com capa vertical (`library_capsule`), marcadores e categorias. De 324 jogos, 308 voltaram. Categoria 22 é "Conquistas Steam". Tipos vistos: 0 jogo, 1 demo, 6 programa, 12 teste, 14 jogo encerrado.
+- **Nomes em português:** `IStoreService/GetTagList` (446 marcadores) e `IStoreBrowseService/GetStoreCategories` (72 categorias). **Em uso.**
+- **DLCs:** só em `appdetails`, um jogo por vez, com `filters=basic`. Com `filters=dlc`, a resposta diz sucesso e **omite a lista**. A API não informa quais DLCs a pessoa tem.
+- **D1:** um `UNION` aceita no máximo cinco partes.
+
 ### Histórico e sessões (GH-014)
 
 **Fato central:** nenhum método documentado informa sessões ou tempo por dia. A API oferece o total e as duas últimas semanas. Outros projetos chegam ao mesmo ponto e [guardam fotografias diárias](https://github.com/manuelgrabowski/steam-playtime-to-sqlite) (Comunidade).

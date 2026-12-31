@@ -17,7 +17,7 @@ export type WorkshopItem = { itemId: string; updatedAt: number | null; subscribe
 type Owner = { userId: number; deviceId: number };
 
 /** Garante que o jogo exista antes de ser citado. Completa o nome, sem trocar um já conhecido. */
-const ensureGames = (db: D1Database, rows: string) =>
+export const ensureGames = (db: D1Database, rows: string) =>
   db
     .prepare(
       `INSERT INTO games (app_id, name)
@@ -27,7 +27,7 @@ const ensureGames = (db: D1Database, rows: string) =>
     )
     .bind(rows);
 
-const names = (items: { appId: number; name?: string | null }[]) =>
+export const names = (items: { appId: number; name?: string | null }[]) =>
   JSON.stringify(items.map((item) => [item.appId, item.name ?? null]));
 
 /**
@@ -176,15 +176,25 @@ export async function listLocalGames(db: D1Database, userId: number) {
                 t.minutes AS steamMinutes, t.last_played_at AS steamLastPlayedAt,
                 t.observed_at AS steamObservedAt,
                 p.sessions, p.seconds, p.last_at AS sessionLastAt,
+                a.minutes AS apiMinutes, a.recent_minutes AS apiRecentMinutes,
+                a.last_played_at AS apiLastPlayedAt, a.observed_at AS apiObservedAt,
+                o.app_id IS NOT NULL AS owned, d.kind, d.capsule_url AS capsuleUrl, d.tags,
+                r.unlocked, r.total,
                 f.first_used_at AS familyFirstAt, f.last_used_at AS familyLastAt,
                 COALESCE(u.favorite, 0) AS favorite, u.status
          FROM known k JOIN games g ON g.app_id = k.app_id
          LEFT JOIN game_totals t
            ON t.user_id = ?1 AND t.app_id = k.app_id AND t.source = 'steam_local'
+         LEFT JOIN game_totals a
+           ON a.user_id = ?1 AND a.app_id = k.app_id AND a.source = 'steam_api'
+         LEFT JOIN owned_games o ON o.user_id = ?1 AND o.app_id = k.app_id
+         LEFT JOIN game_details d ON d.app_id = k.app_id
+         LEFT JOIN player_progress r ON r.user_id = ?1 AND r.app_id = k.app_id
          LEFT JOIN played p ON p.app_id = k.app_id
          LEFT JOIN family_games f ON f.user_id = ?1 AND f.app_id = k.app_id
          LEFT JOIN user_games u ON u.user_id = ?1 AND u.app_id = k.app_id
-         ORDER BY MAX(COALESCE(t.last_played_at, 0), COALESCE(p.last_at, 0)) DESC, g.app_id`,
+         ORDER BY MAX(COALESCE(t.last_played_at, 0), COALESCE(a.last_played_at, 0),
+                      COALESCE(p.last_at, 0)) DESC, g.app_id`,
       )
       .bind(userId),
     db
@@ -228,6 +238,16 @@ type LocalGameRow = {
   steamMinutes: number | null;
   steamLastPlayedAt: number | null;
   steamObservedAt: number | null;
+  apiMinutes: number | null;
+  apiRecentMinutes: number | null;
+  apiLastPlayedAt: number | null;
+  apiObservedAt: number | null;
+  owned: number;
+  kind: number | null;
+  capsuleUrl: string | null;
+  tags: string | null;
+  unlocked: number | null;
+  total: number | null;
   sessions: number | null;
   seconds: number | null;
   sessionLastAt: number | null;

@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  Gamepad2Icon,
   HistoryIcon,
   HouseIcon,
+  LibraryBigIcon,
   LogOutIcon,
   MenuIcon,
   MonitorIcon,
@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 const MAIN = [
   { href: "/", label: "Visão geral", icon: HouseIcon },
   { href: "/historico", label: "Histórico", icon: HistoryIcon },
-  { href: "/jogos", label: "Jogos", icon: Gamepad2Icon },
+  { href: "/biblioteca", label: "Biblioteca", icon: LibraryBigIcon },
 ];
 const DEVICES = { href: "/computadores", label: "Computadores", icon: MonitorIcon };
 const SETTINGS = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };
@@ -34,7 +34,7 @@ const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-inset focus-
 
 function useActive() {
   const pathname = usePathname();
-  return (href: string) => pathname === href || (href === "/jogos" && pathname === "/jogo");
+  return (href: string) => pathname === href || (href === "/biblioteca" && pathname === "/jogo");
 }
 
 async function leave() {
