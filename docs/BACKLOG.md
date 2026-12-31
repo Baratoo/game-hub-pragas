@@ -52,7 +52,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-053 | Registrar sessões a partir de 10 segundos       | P1         | Concluída  | GH-043                 |
 | GH-054 | Buscar as capas que faltam em lote              | P1         | Concluída  | GH-013                 |
 | GH-055 | Liberar pessoas pela página Configurações       | P1         | Em revisão | GH-022                 |
-| GH-056 | Criar a identidade visual e refazer as telas    | P1         | Em revisão | GH-052                 |
+| GH-056 | Criar a identidade visual e refazer as telas    | P1         | Concluída  | GH-052                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -458,13 +458,13 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-022
 
 Menu lateral, visão geral com indicadores e gráficos, histórico e biblioteca com capas. As regras estão em [DESIGN.md](DESIGN.md).
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-052
+Prioridade: P1 · Status: Concluída · Depende de: GH-052
 
 - [x] Todas as funções anteriores continuam disponíveis
 - [x] Só dados reais, sem mudar a API, o coletor ou a integração com a Steam
 - [x] Conferido com capturas em celular, tablet, desktop e monitor largo
-- [ ] Layout aprovado
-- [ ] Publicado
+- [x] Layout aprovado
+- [x] Publicado
 
 ## Fase 3: Biblioteca pessoal
 

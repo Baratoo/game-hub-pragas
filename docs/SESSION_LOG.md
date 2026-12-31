@@ -158,3 +158,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** testes do site e da API, e2e em desktop e celular e capturas em cinco larguras.
 - **Não comprovado:** uso no site publicado.
 - **Próximo passo:** aprovar o layout e publicar.
+
+## 31/12/2026: Identidade visual no ar
+
+- **Feito:** layout aprovado, integrado e publicado (GH-056). Sem mudança na API nem no banco.
+- **Validações:** todas as páginas respondem, a API recusa quem não entrou, a entrada abre em desktop e celular, e usuários, sessões e computadores foram preservados.
+- **Não comprovado:** navegação no site publicado com uma conta real.
+- **Próximo passo:** os dois colaboradores usarem as telas novas e apontarem ajustes.
