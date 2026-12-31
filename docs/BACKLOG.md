@@ -44,11 +44,11 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-045 | Mostrar o histórico de sessões no site          | P0         | Concluída  | GH-040, GH-022         |
 | GH-046 | Validar a primeira versão de ponta a ponta      | P0         | Em revisão | GH-026, GH-044, GH-045 |
 | GH-047 | Aplicar a identidade do Pragas Club             | P1         | Concluída  | GH-045                 |
-| GH-048 | Criar o banco e a API dos dados locais          | P0         | Em revisão | GH-044                 |
-| GH-049 | Coletar jogos instalados, horas e movimentações | P0         | Em revisão | GH-048                 |
-| GH-050 | Coletar uso da família e itens da Oficina       | P1         | Em revisão | GH-048                 |
-| GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Em revisão | GH-044                 |
-| GH-052 | Mostrar os dados do computador no site          | P1         | Em revisão | GH-048                 |
+| GH-048 | Criar o banco e a API dos dados locais          | P0         | Concluída  | GH-044                 |
+| GH-049 | Coletar jogos instalados, horas e movimentações | P0         | Concluída  | GH-048                 |
+| GH-050 | Coletar uso da família e itens da Oficina       | P1         | Concluída  | GH-048                 |
+| GH-051 | Tornar o coletor mais resistente a falhas       | P0         | Concluída  | GH-044                 |
+| GH-052 | Mostrar os dados do computador no site          | P1         | Concluída  | GH-048                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -374,50 +374,50 @@ Só arquivos do computador. A consulta à API da Steam (GH-037 e GH-024) segue e
 
 Tabelas e rotas novas, sem mudar as existentes.
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-044
+Prioridade: P0 · Status: Concluída · Depende de: GH-044
 
 - [x] Cada informação guarda a origem; nada é somado entre origens
 - [x] Reenviar ou reconectar não duplica
 - [x] Dados isolados por pessoa, com teste
-- [ ] Migration aplicada e API publicada
+- [x] Migration aplicada e API publicada
 
 ### GH-049: Coletar jogos instalados, horas e movimentações
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-048
+Prioridade: P0 · Status: Concluída · Depende de: GH-048
 
 - [x] Jogos de todas as bibliotecas; disco desconectado não vira desinstalação
 - [x] Instalações e desinstalações com data, sem contar download cancelado
 - [x] Horas e última vez jogado só da conta conectada
-- [ ] Conferido no site publicado, com os dados reais
+- [x] Conferido no site publicado, com os dados reais
 
 ### GH-050: Coletar uso da família e itens da Oficina
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-048
+Prioridade: P1 · Status: Concluída · Depende de: GH-048
 
 - [x] Só conta como da família quando a licença usada é de outra pessoa
 - [x] Item instalado nunca é apresentado como usado
 - [x] Itens assinados por outra conta do computador não são enviados
-- [ ] Conferido no site publicado, com os dados reais
+- [x] Conferido no site publicado, com os dados reais
 
 ### GH-051: Tornar o coletor mais resistente a falhas
 
-Prioridade: P0 · Status: Em revisão · Depende de: GH-044
+Prioridade: P0 · Status: Concluída · Depende de: GH-044
 
 - [x] Menu mostra problema, último envio, pendências e versão
 - [x] Um registro recusado não trava os outros
 - [x] Banco local danificado é recuperado da cópia diária
 - [x] Atualização interrompida não deixa o coletor sem funcionar
-- [ ] Atualização da versão 0.1.0 conferida em um computador real
+- [x] Atualização da versão 0.1.0 conferida em um computador real
 
 ### GH-052: Mostrar os dados do computador no site
 
 Página simples, com a origem de cada dado. A biblioteca completa é a GH-024.
 
-Prioridade: P1 · Status: Em revisão · Depende de: GH-048
+Prioridade: P1 · Status: Concluída · Depende de: GH-048
 
 - [x] Tempo da Steam e tempo medido pelo coletor aparecem separados
 - [x] Funciona em celular e desktop, com carregando, vazio e erro
-- [ ] Conferido no site publicado, com os dados reais
+- [x] Conferido no site publicado, com os dados reais
 
 ## Fase 3: Biblioteca pessoal
 

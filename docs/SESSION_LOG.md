@@ -94,3 +94,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Limites:** a Oficina traz só códigos, sem nomes. Jogos sem nome no computador esperam a tarefa diária ou a API da Steam.
 - **Não comprovado:** nada disto foi publicado na Cloudflare nem instalado; falta a migration `0002_local_data.sql`.
 - **Próximo passo:** publicar, com autorização, e conferir com dados reais.
+
+## 31/12/2026: Segunda etapa publicada
+
+- **Feito:** migration `0002_local_data.sql` aplicada, site publicado e coletor 0.2.0 lançado no GitHub.
+- **Validações:** atualização real da 0.1.0 para a 0.2.0 sem conectar de novo; sessões preservadas e dados novos iguais no computador e no site; reabrir o coletor não reenviou nada. Processamento de até 5 ms por chamada.
+- **Segundo computador:** coletor conectado e sessões recebidas. Falta a confirmação do segundo colaborador de que o README bastou (GH-046).
+- **Próximo passo:** o segundo colaborador atualizar para a 0.2.0; integração com a API da Steam (GH-037).
