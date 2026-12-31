@@ -204,3 +204,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** testes do site e da API, 40 testes e2e em desktop e celular e capturas em quatro larguras com jogos reais em um banco local descartável.
 - **Não comprovado:** toque em um celular de verdade; nada foi publicado.
 - **Próximo passo:** publicar, com autorização.
+
+## 31/12/2026: Menu no topo publicado e skill de acabamento
+
+- **Feito:** site publicado com a GH-060, com autorização. Skill `emil-design-eng` copiada, com autorização, depois de lida inteira.
+- **Validações:** conta e migrations conferidas antes; páginas e `/api/health` responderam 200, com os mesmos arquivos do build.
+- **Não comprovado:** telas com login no site publicado.
