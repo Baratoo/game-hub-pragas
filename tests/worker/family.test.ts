@@ -25,6 +25,8 @@ type Shared = { appId: number; owners: string[]; excluded: number; minutes: numb
 describe("família Steam", () => {
   it("mostra família, donos, cópias e tempo pessoal, com o número inteiro intacto", async () => {
     const send = await collector(ana);
+    // Sem a loja, vale a capa que a própria família informou.
+    api.steam.state.online = false;
     expect((await send("steamFamily", [GROUP])).status).toBe(200);
     expect((await send("steamFamilyApps", [app(1, [LIA]), app(2, [ANA, LIA])])).status).toBe(200);
     await send("steamFamilyPlaytime", [
@@ -112,6 +114,7 @@ describe("família Steam", () => {
     expect((await api.site(ana, "/api/games/1")).status).toBe(200);
     const choice = { favorite: true, status: "want" };
     expect((await api.site(ana, "/api/games/1", "PUT", choice)).status).toBeLessThan(300);
+    expect((await family()).games[0]).toMatchObject(choice);
     expect((await api.site(ana, "/api/games/9", "PUT", choice)).status).toBe(404);
   });
 

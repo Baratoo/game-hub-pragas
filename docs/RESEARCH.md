@@ -169,7 +169,30 @@ Testado em 31/12/2026, sem chave, com jogos públicos:
 - **Aplicativos internos:** a loja não informa nome nem tipo de 218, 480, 241100 e 1182480. O registro local da Steam (`appcache/appinfo/`, 31/12/2026) diz: Source SDK Base 2007 (ferramenta), Spacewar, Steam Input Configs e EALink (configuração). O 480 é o [aplicativo de exemplo da Valve](https://partner.steamgames.com/doc/sdk/api/example); jogos de fora da loja podem usar esse número, e o tempo fica registrado nele. Nomes gravados na migration `0006`.
 - **D1:** um `UNION` aceita no máximo cinco partes.
 
-### Jogos da Família Steam (GH-067)
+### Família Steam pela API interna (GH-067)
+
+**Validado em 31/12/2026 com uma conta real**, com a sessão por QR Code (D-031). Não é documentada: pode mudar sem aviso. Métodos e campos vêm dos [Protobufs do SteamDatabase](https://github.com/SteamDatabase/Protobufs/blob/master/steam/steammessages_familygroups.steamclient.proto).
+
+| Passo                 | Como                                                                     | Resultado medido                                                        |
+| --------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Entrar                | `IAuthenticationService/BeginAuthSessionViaQR` e `PollAuthSessionStatus` | Token de renovação válido por 211 dias, com prazo fixo                  |
+| Renovar               | `login.steampowered.com/jwt/finalizelogin` e o `settoken` da loja        | Token de acesso de cerca de 24 h, sem a pessoa. Erro chega com HTTP 200 |
+| Família e membros     | `IFamilyGroupsService/GetFamilyGroupForUser`                             | Nome da família e SteamID; nome e avatar vêm de `GetPlayerSummaries`    |
+| Jogos, donos e cópias | `GetSharedLibraryApps`                                                   | 563 aplicativos: 303 jogos compartilhados, 251 deles de outros membros  |
+| Horas e última vez    | `GetSharedLibraryApps`, campos `rt_playtime` e `rt_last_played`          | Iguais às do computador em 100 de 100 jogos. Só da conta que entrou     |
+
+**Motivos de não compartilhar** (`exclude_reason`): 0 compartilhado, 1 distribuidora, 2 licença excluída, 3 gratuito, 4 licença privada, 6 tipo errado, 7 DLC, 8 não lançado, 9 aplicativo pai excluído, 10 a 17 regras do pacote.
+
+**Limitações:**
+
+- Jogo bloqueado de outro membro nem sempre vem na lista. Dois exemplos constam só na conta oficial do dono.
+- Não há disponibilidade em tempo real de cada cópia, nem horas dos outros membros.
+- Jogos gratuitos não são compartilhados e ficam de fora.
+- A comparação visual com a tela da Steam ainda não foi feita.
+
+### Jogos da Família Steam pelos arquivos locais (GH-067)
+
+**Substituído pela API acima.** Fica como registro do que foi testado.
 
 Pergunta: dá para listar o que a família compartilha, inclusive o que nunca foi instalado nem jogado? Testado em 31/12/2026, só leitura, em um computador com duas contas, uma delas em uma família. A conferência usou as bibliotecas que a API oficial informa de três membros.
 
@@ -193,7 +216,7 @@ Pergunta: dá para listar o que a família compartilha, inclusive o que nunca fo
 - Jogos exclusivos da outra conta do computador, fora da família, também aparecem no `packageinfo.vdf`.
 - O arquivo tinha 54 pacotes de promoções vencidas e 13 inativos.
 
-**APIs internas:** `IFamilyGroupsService` tem [`GetFamilyGroupForUser`, `GetFamilyGroup` e `GetSharedLibraryApps`](https://github.com/SteamDatabase/Protobufs/blob/master/steam/steammessages_familygroups.steamclient.proto); a última devolve donos, motivo de exclusão e data de aquisição. Sem credencial, respondem 401, e não estão na lista pública de APIs. O [Playnite](https://github.com/JosefNemec/PlayniteExtensions/blob/master/source/Libraries/SteamLibrary/Services/FamilyGroupsService.cs) as usa com o token da sessão da pessoa. **Descartadas** aqui: esse token dá acesso à conta.
+**APIs internas:** `IFamilyGroupsService` tem [`GetFamilyGroupForUser`, `GetFamilyGroup` e `GetSharedLibraryApps`](https://github.com/SteamDatabase/Protobufs/blob/master/steam/steammessages_familygroups.steamclient.proto); a última devolve donos, motivo de exclusão e data de aquisição. Sem credencial, respondem 401, e não estão na lista pública de APIs. O [Playnite](https://github.com/JosefNemec/PlayniteExtensions/blob/master/source/Libraries/SteamLibrary/Services/FamilyGroupsService.cs) as usa com o token da sessão da pessoa. Descartadas nesta etapa e retomadas depois, com uma sessão própria por QR Code (D-031).
 
 **Falta comprovar:** se os membros que não usam o site têm os detalhes do jogo públicos, e a comparação com a tela da Steam.
 
@@ -227,7 +250,7 @@ Para dois usuários, consultar a cada 5 minutos dá 288 chamadas por dia, porque
 - **Lista de amigos:** `GetFriendList` funciona com chave se a lista for pública; se for privada, responde 401. `GetPlayerSummaries` traz nome e avatar de até 100 contas por chamada ([ISteamUser](https://partner.steamgames.com/doc/webapi/ISteamUser)) (Oficial). A lista traz a data do início da amizade (Comunidade).
 - **Jogos em comum e comparações:** cruzamento das bibliotecas. Entre os dois usuários do site é simples. Para outros amigos, exige perfil público e, pelos termos, que a própria pessoa peça.
 - **Com quem jogou:** nenhum método encontrado. Dois usuários do site no mesmo jogo e horário permitem uma estimativa, que não prova que jogaram juntos.
-- **Família Steam:** há métodos internos (`IFamilyGroupsService`), não documentados, que [exigem o token da sessão da pessoa](https://github.com/salah153/steam-family-library) (Comunidade). Sem ele, a resposta é 401 (Testado). Esse token dá acesso à conta e expira rápido: **não recomendamos usá-lo**.
+- **Família Steam:** há métodos internos (`IFamilyGroupsService`), não documentados, que [exigem o token da sessão da pessoa](https://github.com/salah153/steam-family-library) (Comunidade). Sem ele, a resposta é 401 (Testado). Usamos uma sessão própria, guardada só no computador ([validação](#família-steam-pela-api-interna-gh-067)).
 - **Alternativa manual:** marcar jogos como "da família" e registrar amigos em cada sessão ou anotação.
 
 ### Serviço local de sessões (GH-016)

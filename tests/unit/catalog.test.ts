@@ -12,6 +12,7 @@ import {
 } from "@/features/games/catalog";
 import { mergeAchievements } from "@/features/games/game-achievements";
 import type { LocalGame } from "@/features/games/types";
+import { readGames } from "@/features/family/family";
 import type { PlaySession } from "@/lib/api";
 
 const local = (appId: number, name: string, change: Partial<LocalGame> = {}): LocalGame => ({
@@ -220,4 +221,60 @@ it("junta as conquistas do jogo com as da pessoa sem inventar o que falta", () =
   expect(mine[3]).toMatchObject({ unlocked: false, secret: true });
   // Sem a resposta da pessoa, ninguém é pendente: é desconhecido.
   expect(mergeAchievements(1, { ...base, player: null })[0]).toMatchObject({ unlocked: null });
+});
+
+it("junta a família pelo número do jogo, sem duplicar nem somar", () => {
+  const member = (steamId: string, me: boolean) => ({
+    steamId,
+    me,
+    name: me ? "Ana" : "Bia",
+    avatarUrl: null,
+    joinedAt: null,
+  });
+  const item = (appId: number, owners: string[], change = {}) => ({
+    appId,
+    name: `Família ${appId}`,
+    imageUrl: null,
+    capsuleUrl: null,
+    tags: [],
+    kind: 0,
+    owners,
+    excluded: 0,
+    minutes: 0,
+    lastPlayedAt: null,
+    favorite: false,
+    status: null,
+    removed: false,
+    ...change,
+  });
+  const shared = readGames({
+    family: { name: "Pragas", observedAt: 1, members: [member("1", true), member("2", false)] },
+    games: [
+      item(1, ["1", "2"], { minutes: 90 }),
+      item(2, ["2"]),
+      item(3, ["2"], { removed: true }),
+      item(4, ["2"], { excluded: 1 }),
+      item(5, ["saiu"]),
+    ],
+  });
+  const merged = buildCatalog([local(1, "Meu", { owned: true, favorite: true })], [], [], shared);
+  expect(merged.map((game) => [game.appId, game.hidden])).toEqual([
+    [1, false],
+    [2, false],
+    [3, true],
+    [4, true],
+  ]);
+  expect(merged[0]).toMatchObject({ name: "Meu", favorite: true, steamSeconds: 5400, owned: true });
+  expect(merged[0]?.shared?.owners.map((owner) => owner.name)).toEqual(["Ana", "Bia"]);
+  // Zero informado pela Steam: nunca jogado. Não conta como jogo da própria conta.
+  expect(isNeverPlayed(merged[1]!)).toBe(true);
+  expect(summarizeLibrary(merged.filter((game) => !game.hidden))).toMatchObject({
+    owned: 1,
+    borrowable: 1,
+    outside: 0,
+    never: 0,
+  });
+  const only = selectGames(merged, { ...INITIAL_VIEW, origin: ["familia"] });
+  expect(only.map((game) => game.appId)).toContain(2);
+  expect(only.map((game) => game.appId)).not.toContain(1);
 });

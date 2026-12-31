@@ -170,10 +170,12 @@ export async function readFamily(db: D1Database, user: User) {
                   'capsuleUrl', d.capsule_url, 'tags', json(COALESCE(d.tags, '[]')), 'kind', d.kind,
                   'owners', json(a.owners), 'excluded', a.excluded,
                   'minutes', p.minutes, 'lastPlayedAt', p.last_played_at,
+                  'favorite', json(IIF(u.favorite = 1, 'true', 'false')), 'status', u.status,
                   'removed', json(IIF(r.app_id IS NULL, 'false', 'true')))), '[]') AS items
          FROM family_apps a JOIN games g ON g.app_id = a.app_id
          LEFT JOIN game_details d ON d.app_id = a.app_id
          LEFT JOIN family_playtime p ON p.user_id = ?2 AND p.app_id = a.app_id
+         LEFT JOIN user_games u ON u.user_id = ?2 AND u.app_id = a.app_id
          LEFT JOIN removed_games r ON r.user_id = ?2 AND r.app_id = a.app_id
          WHERE a.family_id = ${MINE}`,
       )

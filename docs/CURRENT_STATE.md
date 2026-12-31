@@ -6,7 +6,11 @@ Atualizado em 31/12/2026.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
-**Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Em andamento: jogos da Família Steam (GH-067), com a pesquisa pronta e a forma de coleta a decidir. Falta conferir horas, datas e conquistas com a Steam (GH-037).
+**Biblioteca completa da Steam publicada** (GH-064, D-029) em 31/12/2026, com a chave cadastrada e lendo as contas reais. Os acertos da GH-065 também estão no ar. A leitura é automática (GH-066), com a migration `0006` aplicada, e as três contas já têm as conquistas lidas. Falta conferir horas, datas e conquistas com a Steam (GH-037).
+
+**Família Steam pronta, falta publicar** (GH-067, D-031). Ordem obrigatória, com autorização: migration `0008`, site e só então o coletor 0.3.0. Depois, uma pessoa da família lê o QR Code no coletor. As imagens mais rápidas (GH-069) vão na mesma publicação.
+
+**Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
 **Painel de filtros da Biblioteca** (GH-068, D-030) publicado em 31/12/2026, com a migration `0007` aplicada. Os jogos fora da conta de um dos responsáveis foram removidos, com a lista aprovada por ele. Conferido com a conta real: não voltam pela leitura da conta nem pelo coletor.
 
@@ -44,6 +48,7 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 ## Pontos de atenção
 
+- A API da Família Steam é interna e pode mudar sem aviso. A sessão vale cerca de 7 meses; o coletor avisa quando for preciso ler outro QR Code.
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
 - O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Os envios em si ficam em até 5,3 ms. Os picos, de até 14,7 ms e sem erro, coincidem com a consulta à loja da Steam feita junto do envio; só ocorrem quando há jogos novos sem capa.
 - Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa periódica (GH-054). Publicado em 31/12/2026: 308 de 324 jogos com capa.

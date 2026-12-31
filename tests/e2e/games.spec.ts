@@ -51,6 +51,9 @@ async function signedIn(page: Page, items: unknown[] = []) {
   await page.route("**/api/discover", (route) =>
     route.fulfill({ json: { banners: [], notGames: [], recommended: [], popular: [] } }),
   );
+  await page.route("**/api/family", (route) =>
+    route.fulfill({ json: { family: null, games: [] } }),
+  );
   await page.route("**/api/me", (route) => route.fulfill({ json: me }));
   await page.route("**/api/sessions*", (route) => route.fulfill({ json: { items, next: null } }));
   await page.route("https://*.steamstatic.com/**", (route) =>

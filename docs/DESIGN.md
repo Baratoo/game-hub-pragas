@@ -48,6 +48,7 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `GameBanner`              | `src/components/game-banner.tsx`           | Banner largo; no celular ou sem banner, a capa horizontal                      |
 | `GameCapsule`             | `src/components/game-capsule.tsx`          | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia     |
 | `LibraryCard`             | `src/features/games/library-card.tsx`      | Jogo na Biblioteca, com progresso das conquistas                               |
+| `Avatar`, `Owners`        | `src/features/family/owners.tsx`           | Pessoa da família; donos e cópias de um jogo                                   |
 | `LibraryFilters`          | `src/features/games/library-filters.tsx`   | Busca, painel de filtros e filtros em uso                                      |
 | `Fact`, `ProgressBar`     | `src/features/games/`                      | Número em destaque e trilho de progresso                                       |
 | `Tabs`                    | `src/components/ui/tabs.tsx`               | Abas da página do jogo; a aba aberta fica no endereço                          |
@@ -64,7 +65,7 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Imagem da Steam** só por `GameCover`, `GameCapsule` e `GameBanner`: eles trocam a que falha e reservam o espaço. Miniatura de até 146 px usa `small`.
 - **Filtros em painel**, atrás de um botão ao lado da busca. Fora dele, só os que estão em uso, cada um com seu botão de tirar. No celular, o painel ocupa a tela abaixo do menu.
 - **Banner** (1920x620) no jogo em destaque da visão geral e no topo da página do jogo, sem texto por cima. Na página do jogo, a capa vertical pode subir sobre ele.
-- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
+- **Cada página responde a uma pergunta.** Visão geral: o que jogar, continuar e descobrir. Histórico: o que joguei e quanto tempo. Biblioteca: todos os meus jogos e o estado de cada um. Família: o que dá para jogar e de quem é. Página do jogo: tudo o que sabemos só dele. Número de sessão não volta para a visão geral.
 - **Só dados reais.** Número incompleto não aparece: enquanto o histórico não chega inteiro, mostra carregamento ou erro.
 - **Desconhecido não é zero.** O que a Steam não informou some ou aparece como "não informado"; falha e perfil fechado dizem o que fazer.
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
