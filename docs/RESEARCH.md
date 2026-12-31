@@ -26,9 +26,20 @@ Consulta em 31/12/2026. Limites mudam: confira a fonte antes de decidir algo que
 - O projeto é pausado após cerca de uma semana com pouca atividade no banco. Há aviso por e-mail, e a restauração é possível por até 1 ano ([pausa](https://supabase.com/docs/guides/platform/free-project-pausing)).
 - **A verificar** antes de provisionar: backups no plano gratuito e como dividir o acesso ao painel entre os dois.
 
-### Conclusão
+### Cloudflare (31/12/2026)
 
-A infraestrutura gratuita atende dois usuários. A maior restrição é a sincronização: uma vez por dia não permite saber o horário exato das sessões. Alternativas a avaliar em GH-021: sincronizar quando o usuário abre o site, agendar pelo banco (`pg_cron`), GitHub Actions agendado ou um serviço local (GH-016).
+Escolhida no lugar de Vercel e Supabase (D-017). As seções acima ficam como histórico.
+
+- [Workers gratuito](https://developers.cloudflare.com/workers/platform/limits/): 100.000 requisições por dia, 10 ms de processamento em cada, 5 Cron Triggers. Esperar rede ou banco não conta.
+- [Arquivos estáticos](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/): gratuitos e ilimitados.
+- [D1 gratuito](https://developers.cloudflare.com/d1/platform/limits/): 500 MB por banco, 100 parâmetros por consulta, retorno a qualquer minuto dos últimos 7 dias. [Cota diária](https://developers.cloudflare.com/d1/platform/pricing/): 5 milhões de linhas lidas e 100.000 gravadas.
+- Testado: o build estático do Next.js 16.5.3 funciona sem `cacheComponents` e `partialPrefetching`; com eles, o Next recusa.
+- **Conta certa em PC compartilhado:** cruzando os registros de acesso da Steam com as sessões, 40 de 40 jogos conferidos caíram na conta correta.
+- **A confirmar:** entrar com a Steam a partir da Cloudflare e processamento real da API (GH-026).
+
+### Conclusão da pesquisa inicial (Vercel e Supabase)
+
+A infraestrutura gratuita atende dois usuários. A maior restrição é a sincronização: uma vez por dia não permite saber o horário exato das sessões. Alternativas consideradas: sincronizar quando o usuário abre o site, agendar pelo banco (`pg_cron`), GitHub Actions agendado ou um serviço local (GH-016).
 
 ## Steam
 
@@ -90,7 +101,7 @@ Fonte: [termos da Steam Web API](https://steamcommunity.com/dev/apiterms) (Ofici
 | B. "Entrar com a Steam" por um tradutor OIDC            | Um clique                                              | Mais um serviço para manter e proteger                                                       |
 | C. Nosso servidor valida a Steam e cria a sessão        | Um clique, sem serviço extra                           | Código de autenticação próprio, com chave administrativa. Hipótese: não validada no Supabase |
 
-**Recomendação técnica:** opção A. A decisão é de GH-019.
+**Recomendação técnica:** opção A. Adotada na proposta D-020.
 
 **Riscos**
 
@@ -156,7 +167,7 @@ Fonte: [termos da Steam Web API](https://steamcommunity.com/dev/apiterms) (Ofici
 
 **Diária na prática:** se a coleta roda às 4h, jogar das 23h às 2h conta inteiro para um dia só. Se falhar um dia, o tempo não se perde, mas dois dias se misturam. Sessões que cruzam a hora da coleta podem ser divididas.
 
-**Agendamento gratuito** (insumo para GH-021):
+**Agendamento gratuito** (pesquisa anterior à D-017):
 
 - Vercel Hobby: [uma vez por dia](https://vercel.com/docs/cron-jobs/usage-and-pricing) (Oficial).
 - Supabase Cron: [até a cada segundo](https://supabase.com/docs/guides/cron), com chamada HTTP (Oficial). O consumo no plano gratuito ainda precisa ser avaliado.

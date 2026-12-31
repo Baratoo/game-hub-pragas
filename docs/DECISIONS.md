@@ -4,20 +4,12 @@ Uma decisão substituída não é apagada: marque-a como substituída e aponte a
 
 ## Em aberto
 
-Escolhas para os dois discutirem, com base na [pesquisa da Steam](RESEARCH.md#steam) e na [pesquisa desktop](RESEARCH.md#desktop-e-arquitetura-híbrida-gh-038). Nada aqui está decidido; as recomendações são técnicas.
+Fora da primeira etapa. Podem esperar.
 
-| Pergunta                                              | Opções                                                                                                                     | Recomendação técnica                                                                                | Tarefa |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------ |
-| Como entrar no site?                                  | Login comum com vínculo Steam depois, ou entrar direto com a Steam                                                         | Login comum e vínculo                                                                               | GH-019 |
-| Aceitam deixar os detalhes do jogo públicos na Steam? | Sim, ou manter privado e registrar à mão                                                                                   | Sim, se estiverem confortáveis; sem isso, uma chave única não lê os dados                           | GH-018 |
-| Uma chave da Steam ou uma por pessoa?                 | Única: simples, talvez sem a última data jogada. Por pessoa: mais dados, mas guardar a chave do outro pode ferir os termos | Uma chave, reavaliando após GH-037                                                                  | GH-019 |
-| Quando começar a guardar o histórico?                 | Já, copiando o registro local da Steam; no início da Fase 3; ou só na Fase 4                                               | Copiar já, porque a Steam pode cortar o arquivo; coleta no início da Fase 3                         | GH-018 |
-| Qual precisão de sessão queremos?                     | Total por dia, horário aproximado ou horário exato                                                                         | Começar por dia; horário aproximado depois                                                          | GH-021 |
-| Qual arquitetura?                                     | Web, web com importação do registro da Steam, híbrida com coletor, ou só desktop                                           | Web com importação; coletor opcional depois ([comparação](RESEARCH.md#comparação-das-arquiteturas)) | GH-018 |
-| Se houver coletor, em qual linguagem?                 | Delphi ou C#                                                                                                               | Delphi, se a licença permitir e só um for mantê-lo; C#, se os dois forem                            | GH-018 |
-| Mostramos dados de amigos que não usam o site?        | Não, só nome e avatar, ou tudo o que for público                                                                           | Só entre usuários do site                                                                           | GH-018 |
-| Como tratar jogos da família?                         | Marcação manual, ou usar credencial de sessão                                                                              | Marcação manual                                                                                     | GH-018 |
-| Usamos fontes não documentadas para gêneros e capas?  | Sim, com cópia dos dados e plano para falhas, ou só nome e ícone                                                           | Sim, sem copiar as imagens                                                                          | GH-018 |
+| Pergunta                                                              | Recomendação técnica                            |
+| --------------------------------------------------------------------- | ----------------------------------------------- |
+| Deixar os detalhes do jogo públicos na Steam e usar uma chave da API? | Só quando a biblioteca completa entrar (GH-024) |
+| Mostrar dados de amigos que não usam o site?                          | Só entre usuários do site (GH-033)              |
 
 ## D-001: Monólito modular com Next.js
 
@@ -41,7 +33,7 @@ Escolhas para os dois discutirem, com base na [pesquisa da Steam](RESEARCH.md#st
 
 ## D-006: Supabase entra só quando for usado
 
-31/12/2026 · Aceita. Instalar os pacotes sem autenticação nem banco traria dependências paradas. Entram na Fase 3.
+**Substituída pela D-017.** 31/12/2026 · Aceita. Instalar os pacotes sem autenticação nem banco traria dependências paradas. Entram na Fase 3.
 
 ## D-007: Skills externas copiadas para o repositório
 
@@ -78,3 +70,23 @@ Escolhas para os dois discutirem, com base na [pesquisa da Steam](RESEARCH.md#st
 ## D-015: Versionamento automático após a aprovação
 
 31/12/2026 · Aceita, pedida pelo responsável do projeto. Aprovar uma alteração autoriza branch, commit, push, Pull Request e merge com CI verde, sem confirmação a cada passo. Confirmar tudo era burocracia demais para dois amigos. A segurança vem da `main` protegida, do CI e do hook, que ainda pergunta ou bloqueia quando há risco de perder trabalho. Dependências, arquitetura, infraestrutura e deploy continuam exigindo autorização.
+
+## D-016: Arquitetura híbrida com coleta automática
+
+31/12/2026 · Aceita, definida pelo responsável do projeto. Site e coletor local para Windows. O coletor recupera o histórico dos arquivos da Steam e registra novas sessões, sem importação manual. Registro manual só para o que não se obtém sozinho, como avaliações e anotações. A Steam é a plataforma principal; League of Legends e Valorant ficam para depois.
+
+## D-017: Cloudflare no lugar de Vercel e Supabase
+
+31/12/2026 · Aceita, definida pelo responsável do projeto. Workers para site e API, D1 como banco e Cron Triggers para tarefas agendadas, no plano gratuito. Um único fornecedor, e o banco não é pausado por falta de uso como no Supabase gratuito. Em troca, D1 não tem RLS nem login pronto: o isolamento fica na API e é coberto por testes.
+
+## D-018: Coletor em C#/.NET
+
+31/12/2026 · Aceita, definida pelo responsável do projeto. .NET 10 LTS, com suporte até novembro de 2028. Gratuito para os dois e compilado no CI. Delphi foi considerado viável, mas exigiria licença em cada computador.
+
+## D-019: Site estático e API separada
+
+31/12/2026 · **Proposta, aguarda aprovação do plano.** Next.js gera páginas estáticas e o Worker cuida só da API, para caber nos 10 ms do plano gratuito. Alternativas: OpenNext ou vinext, que montam páginas no servidor, com risco de passar do limite. Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md#por-que-o-site-é-estático).
+
+## D-020: Entrar com a Steam
+
+31/12/2026 · **Proposta, aguarda aprovação do plano.** O SteamID é a identidade no site, com lista de pessoas permitidas. Evita senhas, cuja proteção adequada não cabe em 10 ms, e comprova de uma vez que a conta é da pessoa. Se a Steam recusar conexões vindas da Cloudflare, a alternativa é entrar com o GitHub.

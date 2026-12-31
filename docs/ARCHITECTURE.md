@@ -2,14 +2,41 @@
 
 ## Visão geral
 
-Monólito modular: uma única aplicação Next.js com tela, servidor e regras de negócio em partes separadas. "Monólito" significa um só programa para instalar, testar e publicar. É o mais simples para duas pessoas.
+Arquitetura híbrida (D-016 a D-018), em um único repositório: um site para consultar e um **coletor**, programa leve no Windows que lê os registros da Steam. Hoje só existe a aplicação Next.js local; o restante será construído na primeira etapa.
 
 ```text
-Navegador → Next.js na Vercel → Supabase (PostgreSQL e autenticação)
-                              → APIs externas (Steam, Riot)
+Steam no PC → Coletor (C#, SQLite local) ─┐
+                                          ├→ API no Worker → D1 (banco central)
+Navegador → páginas Next.js prontas ──────┘
 ```
 
-Hoje existe somente a aplicação Next.js local. Supabase, Vercel e APIs são planejados.
+- **Coletor:** recupera sessões antigas, acompanha as novas, guarda em SQLite e envia quando houver internet.
+- **API:** um Cloudflare Worker em TypeScript, única porta de entrada para o banco.
+- **Site:** Next.js gerado como arquivos estáticos (`output: "export"`), servidos pelo mesmo Worker. Os dados chegam pela API.
+- **Cron Trigger:** uma vez por dia, completa nomes e capas dos jogos e apaga acessos vencidos.
+
+## Por que o site é estático
+
+O plano gratuito dá [10 ms de processamento por requisição](https://developers.cloudflare.com/workers/platform/limits/), e a própria Cloudflare estima de 10 a 20 ms para montar páginas no servidor. Arquivos estáticos são gratuitos e ilimitados e não gastam esse tempo. Também dispensam um adaptador entre Next.js e Cloudflare. Testado em 31/12/2026: o build funciona, desde que `cacheComponents` e `partialPrefetching` sejam desligados.
+
+Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas de detalhe recebem o identificador pela URL (`?id=`).
+
+## Dados e segurança
+
+| Tabela          | Conteúdo                                                   |
+| --------------- | ---------------------------------------------------------- |
+| `users`         | SteamID, nome e avatar                                     |
+| `web_sessions`  | Resumo (hash) do acesso do navegador e validade            |
+| `devices`       | Computador pareado, hash do token e último contato         |
+| `pairing_codes` | Códigos temporários de pareamento                          |
+| `games`         | Número, nome e endereço da capa                            |
+| `play_sessions` | Usuário, jogo, início, fim, origem e se o fim é aproximado |
+
+- **Entrada:** "Entrar com a Steam" (OpenID). O site não recebe senha. Só entram os SteamIDs de uma lista guardada como segredo.
+- **Coletor:** abre o navegador, a pessoa confirma o pareamento e ele recebe um token próprio, revogável no site. No Windows, o token fica cifrado para aquele usuário (DPAPI).
+- **Isolamento:** D1 não tem RLS. Toda consulta passa por funções que exigem o usuário autenticado, com testes entre dois usuários.
+- **Sem duplicidade:** a combinação usuário, jogo e início é única no banco. Reenviar não cria outra sessão.
+- **O que sai do computador:** número do jogo, nome, início, fim e origem. Nunca registros brutos, caminhos, linhas de comando ou outras contas da Steam usadas no mesmo PC.
 
 ## Stack
 
@@ -34,7 +61,9 @@ docs/          notebooks: a memória do projeto
 src/app/       rotas e layout (App Router)
 src/components/      componentes; ui/ vem do shadcn/ui
 src/lib/       utilitários
-supabase/      regras; futuramente, migrations
+worker/        API da Cloudflare (previsto)
+migrations/    estrutura do banco D1 (previsto)
+collector/     coletor Windows em C# (previsto)
 tests/unit/    testes de unidades e do hook
 tests/e2e/     testes no navegador
 ```
@@ -45,42 +74,35 @@ tests/e2e/     testes no navegador
 
 Criar cada pasta só quando houver código para ela:
 
-| Responsabilidade   | Lugar previsto                | Regra                                                            |
-| ------------------ | ----------------------------- | ---------------------------------------------------------------- |
-| Páginas e rotas    | `src/app/`                    | Só monta a tela; sem regra de negócio                            |
-| Módulo de negócio  | `src/features/<nome>/`        | Componentes, regras e testes do assunto juntos                   |
-| Regra de negócio   | dentro do módulo              | Funções puras, testáveis sem banco ou rede                       |
-| Acesso a dados     | `data.ts` do módulo           | Único lugar que consulta o banco                                 |
-| Integração externa | `src/integrations/<serviço>/` | Só no servidor; valida a resposta e a converte para tipos nossos |
-
-O sentido é um só: tela → regra → dados ou integração. Uma integração nunca importa a tela.
+| Responsabilidade | Lugar                  | Regra                                                      |
+| ---------------- | ---------------------- | ---------------------------------------------------------- |
+| Telas            | `src/app/`             | Só monta a tela; busca dados na API                        |
+| Parte do site    | `src/features/<nome>/` | Componentes e regras do assunto juntos                     |
+| API              | `worker/`              | Valida a entrada, identifica o usuário e responde em JSON  |
+| Banco            | `worker/db/`           | Único lugar com SQL; toda função recebe o usuário          |
+| Coletor          | `collector/`           | Leitura dos registros separada da tela, testável sem Steam |
 
 ## Next.js neste projeto
 
-- Componentes rodam no servidor por padrão. Use `"use client"` só com interação ou recurso do navegador.
-- `cacheComponents` e `partialPrefetching` vieram ligados no modelo oficial. Conteúdo dinâmico precisa ficar dentro de `<Suspense>` ou usar `"use cache"`.
+- As páginas são geradas no build. Use `"use client"` onde houver dados da API ou interação.
 - A documentação da versão instalada está em `node_modules/next/dist/docs/`. Consulte-a antes de escrever código.
-- Dados pessoais nunca entram em cache compartilhado entre usuários.
+- Dados pessoais nunca entram nos arquivos estáticos: eles são públicos.
 
 ## Visual
 
 Tema escuro único, roxo profundo com âmbar, definido por variáveis em `src/app/globals.css`. Use as cores pelos nomes (`bg-background`, `text-primary`). O besouro em pixel art é desenho próprio.
 
-## Segurança planejada
-
-Autenticação pelo Supabase, autorização verificada no servidor e Row-Level Security: o próprio banco recusa linhas de outro usuário. Chaves da Steam, da Riot e chaves secretas do Supabase ficam somente no servidor.
-
 ## Infraestrutura gratuita
 
-Nada foi provisionado. Limites e fontes em [RESEARCH.md](RESEARCH.md#infraestrutura-gratuita).
+Nada foi provisionado. Não exige serviço pago.
 
-| Serviço        | Uso                    | Principal limitação                                   |
-| -------------- | ---------------------- | ----------------------------------------------------- |
-| GitHub Free    | Código e colaboração   | Proteção de branch gratuita só em repositório público |
-| GitHub Actions | CI                     | Gratuito nos runners padrão em repositório público    |
-| Vercel Hobby   | Site em `*.vercel.app` | Uso não comercial, conta de uma pessoa, cron diário   |
-| Supabase Free  | Banco e autenticação   | 500 MB, 2 projetos ativos e pausa por inatividade     |
+| Serviço               | Uso           | Limite gratuito                                                                                                                                          |
+| --------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudflare Workers    | Site e API    | 100.000 requisições por dia, 10 ms de processamento em cada; páginas estáticas ilimitadas                                                                |
+| Cloudflare D1         | Banco central | [500 MB por banco, 100.000 linhas gravadas por dia](https://developers.cloudflare.com/d1/platform/limits/), retorno a qualquer minuto dos últimos 7 dias |
+| Cron Triggers         | Tarefa diária | 5 por conta                                                                                                                                              |
+| GitHub Free e Actions | Código e CI   | Gratuitos em repositório público                                                                                                                         |
 
-**Os dois usam o mesmo site**, cada um com a própria conta na aplicação. A conta gratuita da Vercel pertence a uma pessoa, que fará os deploys.
+Mil sessões ocupam bem menos de 1 MB, portanto o limite do banco não preocupa.
 
-**Deploy não é automático.** Nenhum projeto da Vercel está conectado ao GitHub e o `vercel.json` desliga deploys por Git. O plano é publicar manualmente pela CLI da Vercel, com autorização (GH-026).
+**Os dois usam o mesmo site**, em um endereço `*.workers.dev`. **Deploy não é automático:** é feito pela CLI da Cloudflare, com autorização (D-012).

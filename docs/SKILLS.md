@@ -106,7 +106,7 @@ Referências: [hooks](https://code.claude.com/docs/en/hooks), [permissões](http
 
 ## MCP
 
-Nenhum configurado pelo projeto. Avaliação em GH-035.
+Nenhum configurado pelo projeto.
 
 | Serviço  | Possível uso                     | Por enquanto              | Se adotarmos                                                            |
 | -------- | -------------------------------- | ------------------------- | ----------------------------------------------------------------------- |

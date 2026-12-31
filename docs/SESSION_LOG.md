@@ -49,3 +49,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Correção:** o Steam Replay tem um método não documentado, ao contrário do que a pesquisa anterior registrava.
 - **Decisões:** nenhuma tomada. A arquitetura atual não mudou.
 - **Próximo passo:** revisão pelos dois (GH-017) e GH-037.
+
+## 31/12/2026: Planejamento da primeira etapa
+
+- **Feito:** pesquisas encerradas; arquitetura, decisões, roadmap, escopo e backlog refeitos para site, coletor e Cloudflare. As tarefas GH-017 a GH-021 e GH-023 foram absorvidas pela primeira etapa; GH-035 (MCP do Supabase) perdeu o sentido.
+- **Validações:** build estático do Next.js em uma cópia do projeto; atribuição das sessões à conta certa. Nenhum código do projeto mudou.
+- **Decisões:** D-016 a D-018 aceitas; D-019 e D-020 propostas.
+- **Próximo passo:** aprovar o plano e iniciar a GH-039.
