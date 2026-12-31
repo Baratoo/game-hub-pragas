@@ -303,3 +303,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisão:** D-030.
 - **Não feito:** migration `0007` em produção, remoção dos jogos e publicação. Esperam autorização.
 - **Próximo passo:** aprovar a lista de remoção, aplicar a migration e publicar.
+
+## 31/12/2026: Remoção dos jogos fora da conta e publicação (GH-068)
+
+- **Feito:** migration `0007` aplicada, site publicado (versão `d9001025`) e 148 jogos removidos da biblioteca de um dos responsáveis, com lista aprovada por ele. Um jogo instalado foi mantido a pedido.
+- **Validações:** páginas respondendo e arquivos iguais aos do build; nenhuma linha restante dos 148; totais das outras pessoas e dos jogos da conta iguais aos de antes.
+- **Cópia de segurança:** só no computador do responsável, fora do repositório, por conter dados pessoais.
+- **Não comprovado:** a primeira sincronização real depois da remoção.
