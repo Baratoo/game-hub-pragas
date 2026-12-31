@@ -64,6 +64,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-065 | Acertos da Biblioteca com contas reais          | P1         | Concluída    | GH-064                 |
 | GH-066 | Leitura automática e aplicativos sem nome       | P1         | Em revisão   | GH-065                 |
 | GH-067 | Mostrar os jogos da Família Steam               | P1         | Em andamento | GH-064                 |
+| GH-068 | Acelerar as imagens                             | P1         | Em revisão   | GH-064                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída    | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente     | GH-046                 |
@@ -616,6 +617,17 @@ Prioridade: P1 · Status: Em andamento · Depende de: GH-064
 - [ ] Coleta por conta, sem misturar contas do mesmo computador
 - [ ] Biblioteca separa próprio, compartilhado e histórico, com filtro
 - [ ] Estrutura pronta para uma futura aba Família Steam
+
+### GH-068: Acelerar as imagens
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-064
+
+- [x] Desempenho medido antes e depois ([resultados](RESEARCH.md#desempenho-das-imagens-gh-068))
+- [x] Conta, jogos e conexão com as imagens pedidos junto com a página, e não um depois do outro
+- [x] Banner da visão geral sem esperar a loja; no celular, uma imagem menor
+- [x] Miniaturas pequenas baixam a versão de 292 px
+- [x] Imagem que falha não é pedida de novo na mesma visita; ícone de conquista ganhou alternativa
+- [ ] Site publicado
 
 ## Fase 3: Biblioteca pessoal
 

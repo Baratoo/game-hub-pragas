@@ -403,3 +403,21 @@ Pesquisa completa em GH-030. Já confirmado no [portal](https://developer.riotga
 - A chave pessoal é para o próprio desenvolvedor ou uma comunidade pequena e privada, com limite de 20 requisições por segundo e 100 a cada 2 minutos, por região. Não pode ser usada em aplicação aberta ao público.
 
 Não confirmado: se a chave pessoal dá acesso ao Valorant, até onde vai o histórico e se um site publicado, mas usado só por nós dois, se enquadra na chave pessoal.
+
+## Desempenho das imagens (GH-068)
+
+31/12/2026 · Medido no Chromium, com 285 jogos de uma conta real, imagens do servidor da Steam e uma conexão simulada de 10 Mb/s com 60 ms de atraso e API respondendo em 150 ms. Mediana de três aberturas sem cache.
+
+| Página              | Imagens visíveis prontas, antes | Depois  | Maior elemento (LCP) antes | Depois  |
+| ------------------- | ------------------------------- | ------- | -------------------------- | ------- |
+| Biblioteca          | 2132 ms                         | 1805 ms | 1656 ms                    | 1380 ms |
+| Biblioteca, celular | 1749 ms                         | 1458 ms | 1740 ms                    | 1444 ms |
+| Página do jogo      | 1753 ms                         | 1432 ms | 1760 ms                    | 1444 ms |
+| Conquistas          | 1812 ms                         | 1550 ms | 1824 ms                    | 1564 ms |
+| Histórico           | 1573 ms                         | 1445 ms | 1524 ms                    | 1392 ms |
+| Visão geral         | Não medido                      | -       | 1384 ms                    | 1136 ms |
+
+- **O gargalo era a fila, não o tamanho.** O programa pedia a conta, esperava, pedia os jogos, esperava e só então chegava às capas. Agora o HTML já traz esses pedidos (`src/components/preload.tsx`).
+- **Já estava bom:** as imagens fora da tela só carregam perto de aparecer, a Biblioteca mostra 60 jogos por vez, e o navegador baixa várias em paralelo. A Steam guarda as imagens em cache por dez anos e troca o endereço quando elas mudam.
+- **Descartado por falta de ganho:** virtualização da lista, limite próprio de pedidos simultâneos, processamento em paralelo e servidor de imagens no meio do caminho, que gastaria o plano gratuito.
+- **Limite conhecido:** seis capas antigas de 285 só existem em PNG de cerca de 500 KB.

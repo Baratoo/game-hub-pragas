@@ -1,5 +1,11 @@
+import { Preload } from "@/components/preload";
 import { Home } from "@/features/home/home";
 
 export default function HomePage() {
-  return <Home />;
+  return (
+    <>
+      <Preload paths={["/local"]} />
+      <Home />
+    </>
+  );
 }

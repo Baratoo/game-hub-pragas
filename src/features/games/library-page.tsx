@@ -44,6 +44,8 @@ const GAMES_PER_STEP = 60;
 const FIRST_COVERS = 8;
 const FIRST_EVENTS = 6;
 const MAX_EVENTS = 30;
+const GRID =
+  "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 xl:gap-x-5 2xl:grid-cols-7 3xl:grid-cols-9 4xl:grid-cols-12 5xl:grid-cols-14";
 
 const number = (value: number) => value.toLocaleString("pt-BR");
 
@@ -241,10 +243,7 @@ function GameGrid({ games }: { games: Game[] }) {
       {found.length === 0 ? (
         <p className="text-muted-foreground">Nenhum jogo encontrado. Mude a busca ou os filtros.</p>
       ) : (
-        <ul
-          aria-label="Jogos"
-          className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 xl:gap-x-5 2xl:grid-cols-7 3xl:grid-cols-9 4xl:grid-cols-12 5xl:grid-cols-14"
-        >
+        <ul aria-label="Jogos" className={GRID}>
           {found.slice(0, limit).map((game, index) => (
             <LibraryCard key={game.appId} game={game} priority={index < FIRST_COVERS} />
           ))}
@@ -276,7 +275,7 @@ function RecentEvents({ events }: { events: LocalEvent[] }) {
       <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3 4xl:grid-cols-6">
         {(all ? recent : recent.slice(0, FIRST_EVENTS)).map((event) => (
           <li key={eventKey(event)} className="relative flex items-center gap-3">
-            <GameCover src={event.imageUrl} className="w-24" />
+            <GameCover src={event.imageUrl} small className="w-24" />
             <EventText event={event}>
               <GameLink game={event} className="font-semibold" />
             </EventText>
@@ -303,7 +302,11 @@ export function LibraryPage() {
           <span className="sr-only">Carregando jogos…</span>
           <Skeleton className="h-24" />
           <Skeleton className="h-10 max-w-xl" />
-          <Skeleton className="h-96" />
+          <div className={GRID}>
+            {Array.from({ length: 14 }, (_, index) => (
+              <Skeleton key={index} className="aspect-2/3 rounded-sm" />
+            ))}
+          </div>
         </div>
       )}
       {!failed && games && sync && (

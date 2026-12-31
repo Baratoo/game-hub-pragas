@@ -295,3 +295,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Resultado:** os arquivos locais encontram 97% dos jogos compartilháveis conferidos, mas misturam contas e não dizem o dono. A API oficial, consultada por membro, resolve isso.
 - **Descartado:** token da sessão e o arquivo de licenças codificado.
 - **Próximo passo:** os responsáveis escolherem a forma de coleta.
+
+## 31/12/2026: Imagens mais rápidas
+
+- **Feito:** GH-068. Pedidos adiantados no HTML, banner imediato na visão geral, imagens menores onde cabem e memória das que falham.
+- **Medido:** imagens visíveis prontas de 8% a 18% mais cedo; na Biblioteca, de 2,1 s para 1,8 s.
+- **Validações:** 245 testes de unidade e API, 61 e2e.
+- **Próximo passo:** publicar, com autorização, e concluir a Família Steam (GH-067).

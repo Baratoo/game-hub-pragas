@@ -1,13 +1,14 @@
 "use client";
 
 import { ArrowLeftIcon, ExternalLinkIcon, PlayIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
+import { GameBanner } from "@/components/game-banner";
 import { GameCapsule } from "@/components/game-capsule";
 import { gameTitle } from "@/components/game-link";
+import { heroImage } from "@/components/steam-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -44,6 +45,7 @@ const TABS = {
   sobre: "Sobre o jogo",
 } as const;
 type Tab = keyof typeof TABS;
+const BANNER = "aspect-460/215 w-full sm:aspect-1920/520 3xl:aspect-1920/420 4xl:aspect-1920/320";
 const RECENT_ACHIEVEMENTS = 4;
 
 const LICENSE = {
@@ -87,29 +89,16 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
       <BackLink />
       <div className="overflow-hidden rounded-lg bg-card">
         {/* O espaço fica reservado enquanto a loja responde: a página não pula. */}
-        {store.status === "loading" && (
-          <Skeleton className="aspect-460/215 w-full rounded-none sm:aspect-1920/520 3xl:aspect-1920/420 4xl:aspect-1920/320" />
-        )}
-        {banner && (
-          <Image
-            src={banner}
-            alt=""
-            width={1920}
-            height={620}
-            priority
-            unoptimized
-            className="aspect-460/215 w-full bg-muted object-cover sm:aspect-1920/520 3xl:aspect-1920/420 4xl:aspect-1920/320"
-          />
+        {store.status === "loading" && <Skeleton className={cn("rounded-none", BANNER)} />}
+        {store.status !== "loading" && (
+          <GameBanner game={game} sources={[banner, heroImage(game.appId)]} className={BANNER} />
         )}
         <div className="flex gap-4 p-4 sm:gap-6 sm:p-6 lg:px-8">
           <GameCapsule
             game={game}
             priority
             // No computador, a capa sobe sobre o banner: as abas cabem na primeira tela.
-            className={cn(
-              "w-24 self-start sm:w-36 xl:w-44",
-              (banner || store.status === "loading") && "relative lg:-mt-28 xl:-mt-36",
-            )}
+            className="relative w-24 self-start sm:w-36 lg:-mt-28 xl:-mt-36 xl:w-44"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <h1 className="text-2xl leading-none type-title wrap-break-word sm:text-3xl xl:text-5xl">

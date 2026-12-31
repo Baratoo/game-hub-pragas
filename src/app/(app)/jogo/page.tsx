@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { Preload } from "@/components/preload";
 import { GameDetails } from "@/features/games/game-details";
 
 export const metadata: Metadata = { title: "Jogo | Game Hub Pragas" };
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Jogo | Game Hub Pragas" };
 export default function GamePage() {
   return (
     <Suspense>
+      <Preload paths={["/local"]} />
       <GameDetails />
     </Suspense>
   );
