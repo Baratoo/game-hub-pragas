@@ -5,6 +5,8 @@ export type Device = { id: number; name: string; createdAt: number; lastSeenAt: 
 export type Me = {
   name: string | null;
   steamId: string;
+  /** Pode liberar outras pessoas em Configurações. */
+  admin?: boolean;
   summary: { sessions: number; games: number; seconds: number };
   devices: Device[];
 };
@@ -23,7 +25,10 @@ export type PlaySession = {
 export type SessionPage = { items: PlaySession[]; next: string | null };
 
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly code: string | null = null,
+  ) {
     super(`A API respondeu ${status}`);
   }
 }
@@ -34,7 +39,10 @@ export async function api<T>(path: string, init?: { method: string; body?: unkno
     headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) {
+    const body: { error?: unknown } | null = await response.json().catch(() => null);
+    throw new ApiError(response.status, typeof body?.error === "string" ? body.error : null);
+  }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 

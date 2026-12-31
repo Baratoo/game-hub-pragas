@@ -51,6 +51,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-052 | Mostrar os dados do computador no site          | P1         | Concluída  | GH-048                 |
 | GH-053 | Registrar sessões a partir de 10 segundos       | P1         | Em revisão | GH-043                 |
 | GH-054 | Buscar as capas que faltam em lote              | P1         | Concluída  | GH-013                 |
+| GH-055 | Liberar pessoas pela página Configurações       | P1         | Em revisão | GH-022                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Pendente   | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Pendente   | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -439,6 +440,17 @@ Prioridade: P1 · Status: Concluída · Depende de: GH-013
 - [x] Uma consulta completa nome e capa de todos os jogos pendentes de um envio
 - [x] Jogo sem página na loja continua com o ícone e não impede os outros
 - [x] Capas aparecem no site publicado
+
+### GH-055: Liberar pessoas pela página Configurações
+
+Cadastrar o SteamID no site, sem comando nem acesso à Cloudflare.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-022
+
+- [x] Aceita SteamID ou link do perfil e confirma na Steam que ele existe
+- [x] Só os responsáveis liberam e removem; remover corta site e coletor na hora
+- [x] Funciona em celular e desktop
+- [ ] Migration `0003_allowed_people.sql` aplicada e pessoa real liberada pelo site
 
 ## Fase 3: Biblioteca pessoal
 

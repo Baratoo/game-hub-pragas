@@ -1,8 +1,9 @@
-import { finishLogin, logout, requireUser, startLogin } from "./auth";
+import { finishLogin, isAdmin, logout, requireUser, startLogin } from "./auth";
 import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
 import { HttpError, json, now, requireSameOrigin } from "./http";
 import { getLocal, syncLocal } from "./local";
+import { handlePeople } from "./people";
 import { fetchGames } from "./steam";
 
 const PAGE_SIZE = 50;
@@ -63,7 +64,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       db.summarize(env.DB, user.id),
       db.listDevices(env.DB, user.id),
     ]);
-    return json({ name: user.name, steamId: user.steamId, summary, devices });
+    const admin = isAdmin(env, user.steamId);
+    return json({ name: user.name, steamId: user.steamId, admin, summary, devices });
   }
   if (key === "GET /api/sessions") {
     const before = parseCursor(url.searchParams.get("before"));
@@ -77,6 +79,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   if (key === "GET /api/local") return getLocal(env, user);
   if (key === "POST /api/pairing") return approvePairing(request, env, user);
+
+  if (key === "GET /api/people" || key === "POST /api/people") {
+    return handlePeople(request, env, user);
+  }
+  const person = /^DELETE \/api\/people\/(\d{17})$/.exec(key);
+  if (person) return handlePeople(request, env, user, person[1]);
 
   const device = /^DELETE \/api\/devices\/(\d{1,15})$/.exec(key);
   if (device) {

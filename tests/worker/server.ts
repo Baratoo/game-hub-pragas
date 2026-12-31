@@ -8,6 +8,8 @@ import { createTestHarness } from "wrangler";
 export const ANA = "76561190000000001";
 export const BIA = "76561190000000002";
 export const INTRUSO = "76561190000000009";
+/** Número válido, mas sem perfil na Steam. */
+export const FANTASMA = "76561190000000008";
 
 /** Imita os três endereços da Steam usados pela API. */
 export async function startFakeSteam() {
@@ -20,7 +22,20 @@ export async function startFakeSteam() {
       return void response.end(`ns:x\nis_valid:${state.valid}\n`);
     }
     if (url.pathname.startsWith("/profiles/")) {
-      return void response.end("<profile><steamID><![CDATA[Jogadora <b>]]></steamID></profile>");
+      const id = url.pathname.split("/")[2] ?? "";
+      return void response.end(
+        id === FANTASMA
+          ? "<response><error><![CDATA[The specified profile could not be found.]]></error></response>"
+          : `<profile><steamID64>${id}</steamID64><steamID><![CDATA[Jogadora <b>]]></steamID></profile>`,
+      );
+    }
+    if (url.pathname === "/id/convidada") {
+      return void response.end(
+        `<profile><steamID64>${INTRUSO}</steamID64><steamID><![CDATA[Convidada]]></steamID></profile>`,
+      );
+    }
+    if (url.pathname.startsWith("/id/")) {
+      return void response.end("<response><error>x</error></response>");
     }
     state.storeCalls += 1;
     const { ids } = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {

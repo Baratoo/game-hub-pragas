@@ -111,3 +111,7 @@ Fora da primeira etapa. Podem esperar.
 - **Instalado é fato do computador**, não da conta. A licença só aparece quando comprovada.
 - **Desconhecido é NULL**, nunca zero.
 - O que sai do computador passa a incluir: jogos instalados e tamanho, tempo total e última vez jogado da conta conectada, códigos dos itens da Oficina, datas de uso da família e de instalação. O dono da licença, caminhos e outras contas não saem.
+
+## D-023: Responsáveis na Cloudflare, convidados no site
+
+31/12/2026 · Aceita, pedida por um dos responsáveis. O segredo `ALLOWED_STEAM_IDS` passa a definir os **responsáveis**, que entram sempre e liberam outras pessoas em Configurações. Os convidados ficam na tabela `allowed_people` e só usam o site. Assim ninguém tranca os responsáveis para fora, e um convidado não abre a porta para outros. Remover alguém corta o acesso na hora e mantém os dados.

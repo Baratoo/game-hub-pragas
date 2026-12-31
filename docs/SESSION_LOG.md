@@ -129,3 +129,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Correção:** o registro anterior atribuía o pico ao tamanho do envio. Medindo, ler e validar 283 jogos gasta menos de 1 ms, e 5.000, menos de 2 ms. Os picos coincidem com a consulta à loja da Steam no mesmo envio; o maior foi de 14,7 ms, sem erro.
 - **Decisão:** não dividir os envios, porque não resolveria. Se aparecerem erros de limite, diminuir `GAMES_PER_CHECK` em `worker/index.ts`.
 - **Capas em lote comprovadas no ar:** todos os 324 jogos consultados, 308 com capa.
+
+## 31/12/2026: Página Configurações
+
+- **Feito:** cadastro de pessoas pelo site, com SteamID ou link do perfil (GH-055).
+- **Validações:** testes da API, incluindo convidado tentando administrar e corte imediato do acesso; testes no navegador; formato da resposta conferido com a Steam real.
+- **Não comprovado:** falta aplicar a migration `0003_allowed_people.sql` e publicar. **A migration vem antes do deploy:** sem a tabela, ninguém consegue entrar.
+- **Próximo passo:** publicar, com autorização.

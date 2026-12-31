@@ -79,9 +79,20 @@ function Diary({ me }: { me: Me }) {
             <Mascot className="size-12" />
             Game Hub Pragas
           </h1>
-          <Button variant="ghost" onClick={leave}>
-            Sair
-          </Button>
+          <div className="flex items-center gap-1">
+            {me.admin && (
+              <Link
+                href="/configuracoes"
+                prefetch={false}
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                Configurações
+              </Link>
+            )}
+            <Button variant="ghost" onClick={leave}>
+              Sair
+            </Button>
+          </div>
         </div>
         <div className="flex flex-col gap-2">
           <p className="truncate text-4xl font-extrabold tracking-tight sm:text-5xl">

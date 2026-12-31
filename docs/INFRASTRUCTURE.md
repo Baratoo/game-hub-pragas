@@ -31,6 +31,8 @@ Para voltar à versão anterior: `pnpm exec wrangler rollback`. Isso não desfaz
 
 ## Quem pode entrar
 
+Convidados são liberados no próprio site, em **Configurações** (D-023). O segredo abaixo é só para os responsáveis, que administram essa lista.
+
 `ALLOWED_STEAM_IDS` tem os SteamIDs permitidos, separados por vírgula. O comando abaixo **substitui** a lista inteira, então inclua todos. O valor é digitado no terminal, sem passar pela conversa:
 
 ```powershell
