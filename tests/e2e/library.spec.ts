@@ -63,7 +63,7 @@ async function open(page: Page, path: string, sync: object = {}, list: object[] 
     route.fulfill({ json: { items: [], next: null } }),
   );
   await page.route("**/api/local", (route) =>
-    route.fulfill({ json: { games: list, events: [], sync: { ...synced, ...sync } } }),
+    route.fulfill({ json: { games: list, events: [], removed: [], sync: { ...synced, ...sync } } }),
   );
   await page.goto(path);
 }

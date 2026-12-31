@@ -66,7 +66,13 @@ export type LocalEvent = {
   at: number;
 };
 
-export type LocalResponse = { games: LocalGame[]; events: LocalEvent[]; sync: SyncStatus };
+export type LocalResponse = {
+  games: LocalGame[];
+  events: LocalEvent[];
+  /** Jogos que a pessoa tirou da biblioteca. */
+  removed: number[];
+  sync: SyncStatus;
+};
 
 // Resposta de GET /api/games/:id e /achievements. Espelha worker/library.ts.
 

@@ -126,6 +126,15 @@ type StoreItem = {
     developers?: { name?: unknown }[];
   };
   release?: { steam_release_date?: unknown };
+  is_free?: unknown;
+  best_purchase_option?: {
+    final_price_in_cents?: unknown;
+    original_price_in_cents?: unknown;
+    discount_pct?: unknown;
+    /** A loja pede para não anunciar este desconto. */
+    hide_discount_pct_for_compliance?: unknown;
+    active_discounts?: { discount_end_date?: unknown }[];
+  };
   screenshots?: { all_ages_screenshots?: unknown };
   trailers?: { highlights?: { microtrailer?: { filename?: unknown; type?: unknown }[] }[] };
 };
@@ -133,13 +142,16 @@ type StoreItem = {
 const byIds = (appIds: number[]) => ({ ids: appIds.map((appid) => ({ appid })) });
 
 /** Consulta a loja. Endereços públicos e sem chave, mas sem documentação oficial. */
-async function askStore(storeUrl: string, input: object): Promise<StoreItem[]> {
+async function callStore<T>(storeUrl: string, input: object): Promise<T | undefined> {
   const url = new URL(storeUrl);
   url.searchParams.set("input_json", JSON.stringify({ ...input, context: CONTEXT }));
   const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
   if (!response.ok) throw new Error(`loja respondeu ${response.status}`);
-  const body: { response?: { store_items?: StoreItem[] } } | null = await response.json();
-  const items = body?.response?.store_items;
+  return ((await response.json()) as { response?: T } | null)?.response;
+}
+
+async function askStore(storeUrl: string, input: object): Promise<StoreItem[]> {
+  const items = (await callStore<{ store_items?: StoreItem[] }>(storeUrl, input))?.store_items;
   // Sem a lista, a resposta não diz nada sobre os jogos: tenta de novo depois.
   if (!Array.isArray(items)) throw new Error("loja respondeu sem a lista de jogos");
   return items;
@@ -376,4 +388,107 @@ export async function searchStore(queryUrl: string, tags: number[], count: numbe
     if (Array.isArray(warnings) && warnings.some((id) => ADULT.includes(id))) return [];
     return [{ appId: appid, name: name.slice(0, 200), imageUrl, positive } satisfies StoreGame];
   });
+}
+
+// ---- Aba Loja
+
+export type ShopGame = {
+  appId: number;
+  name: string;
+  imageUrl: string;
+  bannerUrl: string | null;
+  /** Marcadores da loja, do mais ao menos importante. */
+  tags: number[];
+  releasedAt: number | null;
+  /** null quando ainda não há avaliações suficientes para a Steam informar. */
+  reviews: { positive: number; count: number } | null;
+  free: boolean;
+  /** Em centavos de real. null quando a loja não informa; nunca significa grátis. */
+  price: { now: number; before: number; percent: number; endsAt: number | null } | null;
+};
+
+const SHOP_DATA = {
+  include_assets: true,
+  include_reviews: true,
+  include_release: true,
+  include_tag_count: 20,
+};
+const cents = (value: unknown) => {
+  const amount = typeof value === "string" || typeof value === "number" ? Number(value) : NaN;
+  return Number.isInteger(amount) && amount > 0 ? amount : null;
+};
+
+function priceOf(option: StoreItem["best_purchase_option"]): ShopGame["price"] {
+  const amount = cents(option?.final_price_in_cents);
+  if (!option || amount === null) return null;
+  const before = cents(option.original_price_in_cents);
+  const percent = cents(option.discount_pct);
+  if (!before || !percent || before <= amount || option.hide_discount_pct_for_compliance === true) {
+    return { now: amount, before: amount, percent: 0, endsAt: null };
+  }
+  const endsAt = option.active_discounts?.[0]?.discount_end_date;
+  return { now: amount, before, percent, endsAt: typeof endsAt === "number" ? endsAt : null };
+}
+
+/** Só jogos, com capa e sem conteúdo sexual explícito. */
+function shopGameOf(item: StoreItem): ShopGame[] {
+  const { assets, reviews, release, content_descriptorids: warnings } = item;
+  const imageUrl = imageOf(assets, "header");
+  if (!isListed(item) || item.type !== 0 || !imageUrl) return [];
+  if (numbers(warnings).some((id) => ADULT.includes(id))) return [];
+  const { percent_positive: positive, review_count: count } = reviews?.summary_filtered ?? {};
+  const releasedAt = release?.steam_release_date;
+  return [
+    {
+      appId: item.appid,
+      name: item.name.slice(0, 200),
+      imageUrl,
+      bannerUrl: imageOf(assets, "library_hero"),
+      tags: numbers(item.tagids).slice(0, 20),
+      releasedAt: typeof releasedAt === "number" ? releasedAt : null,
+      reviews:
+        typeof positive === "number" && typeof count === "number" && count > 0
+          ? { positive, count }
+          : null,
+      free: item.is_free === true,
+      price: priceOf(item.best_purchase_option),
+    },
+  ];
+}
+
+/** Ordem da busca da loja. O significado é observação nossa (RESEARCH.md). */
+export const SORT = { wanted: 12, trending: 20 } as const;
+
+export async function queryShop(
+  queryUrl: string,
+  options: { sort: number; start?: number; count: number; tags?: number[]; minDiscount?: number },
+) {
+  const { sort, start = 0, count, tags = [], minDiscount } = options;
+  const items = await askStore(queryUrl, {
+    query: {
+      start,
+      count,
+      sort,
+      filters: {
+        released_only: true,
+        type_filters: { include_games: true },
+        ...(tags.length > 0 && { tagids_must_match: tags.map((tag) => ({ tagids: [tag] })) }),
+        ...(minDiscount && { price_filters: { min_discount_percent: minDiscount } }),
+      },
+    },
+    data_request: SHOP_DATA,
+  });
+  return items.flatMap(shopGameOf);
+}
+
+/** Mais vendidos da semana no Brasil, na ordem da Steam. */
+export async function fetchTopSellers(topUrl: string, count: number) {
+  const answer = await callStore<{ ranks?: { item?: StoreItem }[] }>(topUrl, {
+    country_code: CONTEXT.country_code,
+    page_start: 0,
+    page_count: count,
+    data_request: SHOP_DATA,
+  });
+  if (!Array.isArray(answer?.ranks)) throw new Error("loja respondeu sem os mais vendidos");
+  return answer.ranks.flatMap(({ item }) => (item ? shopGameOf(item) : []));
 }
