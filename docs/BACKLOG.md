@@ -663,7 +663,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 - [x] Listas renovadas aos poucos pela tarefa periódica e por quem abre a página
 - [x] Steam fora do ar não apaga o que já foi lido
 - [x] Conferido com a loja real, em servidor local
-- [ ] Processamento medido na Cloudflare, até 10 ms
+- [x] Processamento medido na Cloudflare: até 4 ms, também na tarefa periódica
 
 ### GH-071: Loja, cálculo da recomendação pessoal
 
@@ -712,7 +712,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-067
 - [x] "Procurar atualização" no menu do ícone
 - [x] Versão de cada computador na página Computadores; tela que depende do coletor diz a versão mínima
 - [x] Migration `0009` aplicada, site publicado e coletor 0.4.0 lançado em 31/12/2026
-- [ ] Troca automática vista de ponta a ponta, na primeira versão depois da 0.4.0
+- [x] Download, conferência e troca vistos de ponta a ponta, a pedido da pessoa
+- [ ] A mesma troca sem ninguém pedir, pela busca de hora em hora
 
 ### GH-076: Aviso de versão nova do site e do coletor
 
@@ -724,8 +725,10 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-074
 - [x] Confere ao abrir, de tempos em tempos e ao voltar para a aba
 - [x] Versões em uso no rodapé
 - [x] Botão do site pede a atualização ao coletor 0.5.0
-- [ ] Site publicado e coletor 0.5.0 lançado, com autorização
-- [ ] Troca da 0.4.0 para a 0.5.0 vista em um computador real
+- [x] Site publicado e coletor 0.5.0 lançado em 31/12/2026
+- [x] Troca da 0.4.0 para a 0.5.0 vista em um computador real, por "Procurar atualização"
+- [x] Consultas ao GitHub limitadas a uma a cada 5 minutos
+- [ ] Troca pelo botão do site, na primeira versão depois da 0.5.0
 
 ### GH-077: Loja, prévia sem cobrir os vizinhos
 

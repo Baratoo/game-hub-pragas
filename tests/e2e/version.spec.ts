@@ -69,3 +69,26 @@ test("pede a atualização ao coletor e some quando ele volta na versão nova", 
   await expect(page.getByText("Atualizando o coletor…")).toHaveCount(0, { timeout: 8_000 });
   await expect(page.getByRole("contentinfo")).toContainText("Coletor 0.9.0");
 });
+
+test("não pergunta ao GitHub a cada página e lembra a resposta se ele falhar", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "O coletor só existe no Windows.");
+  await open(page, pc("0.5.0"));
+  const notice = page.getByText("Coletor 0.9.0 disponível");
+  await expect(notice).toBeVisible();
+
+  let asked = 0;
+  await page.route("https://api.github.com/**", (route) => {
+    asked += 1;
+    return route.fulfill({ status: 403, json: {} });
+  });
+  await page.reload();
+  await expect(notice).toBeVisible();
+  expect(asked).toBe(0);
+
+  await page.evaluate(() => localStorage.setItem("versao-coletor", "0.9.0@1"));
+  await page.reload();
+  await expect(notice).toBeVisible();
+  expect(asked).toBe(1);
+});
