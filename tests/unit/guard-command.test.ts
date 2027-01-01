@@ -43,6 +43,16 @@ describe("proteção de comandos", () => {
     "gh pr create --draft --title x",
     "gh pr merge 3 --squash",
     "gh pr checks 3 --watch",
+    "gh run watch 1 --exit-status",
+    "pnpm exec playwright test",
+    "pnpm test:e2e",
+    "pnpm format",
+    "pnpm preview",
+    "mv a.ts b.ts",
+    "set -e",
+    "export CI=1",
+    "env CI=1 pnpm test",
+    "printenv PATH",
     "pnpm exec wrangler dev --port 8787",
     "pnpm exec wrangler deploy --dry-run",
     "pnpm exec wrangler d1 migrations apply DB --local",
@@ -98,7 +108,6 @@ describe("proteção de comandos", () => {
     "pnpm exec shadcn mcp init",
     "bash -c 'pnpm exec shadcn add button'",
     "git rebase main",
-    "git checkout main",
     "git branch nova",
     "git branch -D antiga",
     "git tag v1",
@@ -123,7 +132,6 @@ describe("proteção de comandos", () => {
     "pnpm install",
     "pnpm --filter web add zod",
     "npm i",
-    "npx shadcn@latest add card",
     "pnpm dlx vercel",
     "pnpm wrangler deploy",
     "pnpm exec wrangler deploy",
@@ -144,6 +152,16 @@ describe("proteção de comandos", () => {
     "nvm use 24",
     "claude plugin install x",
     "cp .env.example .env.local",
+    "git restore --staged a.ts",
+    "pnpm exec playwright install chromium",
+    "pnpm playwright install",
+    "pnpm run deploy",
+    "pnpm run --silent deploy:prod",
+    "pnpm -r run db:migrate",
+    "pnpm deploy:prod",
+    "npm run release",
+    "mv -f a.ts b.ts",
+    "mv --force a.ts b.ts",
   ])("pergunta antes: %s", (command) => {
     expect(decide(command)).toBe("ask");
   });
@@ -172,6 +190,26 @@ describe("proteção de comandos", () => {
     "cat .dev.vars",
     "node x.js < .env",
     "claude --dangerously-skip-permissions",
+    "git checkout main",
+    "git checkout -b nova",
+    "git checkout -- a.ts",
+    "git -C . checkout main",
+    "git status && git checkout .",
+    "npx shadcn@latest add card",
+    "npx playwright test",
+    "pnpx vercel",
+    "bunx x",
+    "printenv",
+    "printenv STEAM_API_KEY",
+    "env",
+    "env -0",
+    "env | grep STEAM",
+    "sudo env",
+    "set",
+    "export -p",
+    "declare -x",
+    "cmd /c set",
+    "bash -c printenv",
   ])("bloqueia: %s", (command) => {
     expect(decide(command)).toBe("deny");
   });
@@ -184,6 +222,21 @@ describe("proteção de comandos", () => {
     ["git status; git commit -m 'x'", "allow"],
     ["[IO.File]::Delete('x')", "ask"],
     ["Get-Content .env", "deny"],
+    ["Get-ChildItem env:", "deny"],
+    ["gci Env:\\* | Select-Object Name", "deny"],
+    ["(Get-ChildItem -Path env:).Name", "deny"],
+    ["Get-Item env:STEAM*", "deny"],
+    ["Get-Content env:STEAM_API_KEY", "deny"],
+    ["[Environment]::GetEnvironmentVariables()", "deny"],
+    ["Test-Path env:STEAM_API_KEY", "allow"],
+    ["$env:Path='x'; git status", "allow"],
+    ["Get-ChildItem src", "allow"],
+    ["Move-Item a.ts b.ts", "allow"],
+    ["Move-Item a.ts b.ts -Force", "ask"],
+    ["mv a.ts b.ts -Fo", "ask"],
+    ["cmd /c move /y a b", "ask"],
+    ["npx.cmd playwright test", "deny"],
+    ["git checkout main", "deny"],
     ["git push --force", "deny"],
     ["git commit -m @'\ntexto\n'@; git push -f", "deny"],
   ])("PowerShell: %s → %s", (command, expected) => {
@@ -208,6 +261,17 @@ describe("proteção de comandos", () => {
     ]) {
       expect(evaluate(other, {}).decision, other).not.toBe("allow");
     }
+  });
+});
+
+describe("recusa com alternativa", () => {
+  // Quem recebe a recusa precisa saber por onde seguir, sem esperar alguém responder.
+  it.each([
+    ["git checkout main", "git switch"],
+    ["npx playwright test", "pnpm exec"],
+    ["printenv", "pelo nome"],
+  ])("%s indica %s", (command, hint) => {
+    expect(evaluate("Bash", { command }).reason).toContain(hint);
   });
 });
 

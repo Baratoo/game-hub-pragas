@@ -44,6 +44,22 @@ const DELETE_COMMANDS = new Set([
   "clear-content",
   "clc",
 ]);
+const MOVE_COMMANDS = new Set(["mv", "move", "move-item", "mi"]);
+const ITEM_READERS = new Set([
+  "get-childitem",
+  "gci",
+  "ls",
+  "dir",
+  "get-item",
+  "gi",
+  "get-content",
+  "gc",
+  "cat",
+  "type",
+]);
+const SECRET_NAME = /key|token|secret|passw|senha|credential/i;
+// Nomes de script do package.json que publicam ou mexem no banco.
+const SENSITIVE_SCRIPT = /(^|[:_-])(deploy|publish|release|rollback|migrate|migrations?)($|[:_-])/i;
 const INSTALLERS = new Set(["corepack", "winget", "choco", "scoop"]);
 const PACKAGE_MANAGERS = new Set(["pnpm", "pn", "npm", "yarn", "bun"]);
 const PACKAGE_RUNNERS = new Set(["npx", "pnpx", "pnx", "bunx"]);
@@ -361,6 +377,11 @@ function checkGit(args) {
   if (sub === "clean" && (rest.includes("--force") || hasShortFlag(rest, "f"))) {
     return deny("git clean -f é proibido: apaga arquivos que não estão no Git.");
   }
+  if (sub === "checkout") {
+    return deny(
+      "Use git switch <branch>, ou git switch -c <nova>. Para descartar mudanças de um arquivo, git restore, que pede autorização.",
+    );
+  }
   if (sub === "fetch") {
     return rest.some((arg) => arg.includes(":") && !arg.includes("//")) || hasShortFlag(rest, "f")
       ? ask("Este fetch altera branches locais: confirme.")
@@ -421,6 +442,12 @@ function checkPackages(program, args, powershell) {
   const rest = args.slice(index + 1);
   if (PACKAGE_CHANGES.has(sub) || (sub === "" && program === "yarn")) {
     return ask("Instalar, atualizar ou executar pacotes exige autorização.");
+  }
+  const script = ["run", "run-script"].includes(sub)
+    ? (rest.find((arg) => !arg.startsWith("-")) ?? "")
+    : sub;
+  if (SENSITIVE_SCRIPT.test(script)) {
+    return ask("Este script publica ou altera o banco: exige autorização.");
   }
   if (sub === "exec") {
     return program === "npm"
@@ -490,12 +517,36 @@ function checkEnvFiles(program, args) {
   return deny("Arquivos .env guardam segredos e não podem ser lidos nem versionados pelo Claude.");
 }
 
+/** Listar as variáveis do computador mostraria também as que guardam chaves. */
+function checkEnvironment(program, args) {
+  const lists =
+    (program === "set" && args.length === 0) ||
+    (["export", "declare", "typeset"].includes(program) &&
+      args.every((arg) => /^-[a-z]*$/i.test(arg))) ||
+    (["printenv", "env"].includes(program) && args.every((arg) => /^-|=/.test(arg)));
+  const names =
+    program === "printenv"
+      ? args
+      : ITEM_READERS.has(program)
+        ? args.flatMap((arg) => /^(?:-\w+:)?env:[\\/]?(.*)$/i.exec(arg)?.[1] ?? [])
+        : [];
+  return lists || names.some((name) => /^$|[*?]/.test(name) || SECRET_NAME.test(name))
+    ? deny(
+        "As variáveis do computador podem guardar senhas. Consulte uma pelo nome, como $env:PATH, ou use Test-Path env:NOME.",
+      )
+    : allow;
+}
+
 function checkWords(rawWords, powershell) {
   const words = unwrap(rawWords);
   if (!words.length) return allow;
   const program = programName(words[0]);
   const args = words.slice(1);
-  const results = [checkEnvFiles(program, args)];
+  const results = [checkEnvFiles(program, args), checkEnvironment(program, args)];
+  // "env -0" e "env A=1" também listam tudo, e unwrap tira o "env" da frente.
+  if (programName(rawWords[0] ?? "") === "env") {
+    results.push(checkEnvironment("env", rawWords.slice(1)));
+  }
 
   if (SHELLS.has(program)) {
     const flag = args.findIndex((arg) => /^(-[a-z]*c|-command|\/c|\/k)$/i.test(arg));
@@ -517,8 +568,22 @@ function checkWords(rawWords, powershell) {
   if (program === "shadcn") results.push(checkShadcn(args));
   if (PACKAGE_MANAGERS.has(program)) results.push(checkPackages(program, args, powershell));
   if (PACKAGE_RUNNERS.has(program))
-    results.push(ask("Este comando pode baixar e executar pacotes: exige autorização."));
+    results.push(
+      deny(
+        "Use pnpm exec <programa>, que só roda o que já está no projeto. Se faltar, peça autorização para instalar.",
+      ),
+    );
   if (DELETE_COMMANDS.has(program)) results.push(ask("Excluir arquivos exige autorização."));
+  if (
+    MOVE_COMMANDS.has(program) &&
+    (args.some((arg) => /^(-fo(r|rc|rce)?(:.*)?|--force|\/y)$/i.test(arg)) ||
+      (!powershell && hasShortFlag(args, "f")))
+  ) {
+    results.push(ask("Mover por cima de outro arquivo pode perder trabalho: confirme."));
+  }
+  if (program === "playwright" && ["install", "install-deps", "uninstall"].includes(args[0])) {
+    results.push(ask("Baixar ou remover navegadores dos testes exige autorização."));
+  }
   if (INSTALLERS.has(program)) results.push(ask("Instalar ferramentas exige autorização."));
   if (program === "nvm" && ["install", "uninstall", "use", "on", "off"].includes(args[0])) {
     results.push(ask("Trocar a versão do Node exige autorização."));
@@ -551,6 +616,8 @@ function checkText(text, powershell) {
   ];
   if (powershell && /::Delete\(/i.test(text))
     results.push(ask("Excluir arquivos exige autorização."));
+  if (powershell && /::GetEnvironmentVariables\(/i.test(text))
+    results.push(deny("As variáveis do computador podem guardar senhas."));
   if (!complete && /\b(git|gh|npx|wrangler|dotnet|rm|remove-item)\b/i.test(text)) {
     results.push(ask("Não foi possível interpretar o comando por completo: confirme."));
   }
