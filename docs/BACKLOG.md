@@ -301,7 +301,8 @@ Horizon, Spider-Man e outros descrevem a cena final sem dizer que é o fim, e a 
 - [x] Lista conferida com 24 jogos, somada à regra do texto
 - [x] "Play a complete game" e assistir aos créditos não contam mais
 - [x] Comparado com as conquistas de uma conta real: de 5 para 13 jogos, sem o Rocket League
-- [ ] Publicado, com a migration `0011`
+- [x] Publicado, com a migration `0011`
+- [ ] Conferido no site depois da nova leitura
 
 ### GH-009: Validar no segundo computador
 
