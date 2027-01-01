@@ -462,3 +462,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações da GH-091:** lint, formatação, typecheck, 405 testes, build e e2e em computador e celular; migration conferida em um banco local com dados; telas conferidas com a biblioteca de uma conta real. Não publicada.
 - **Publicado depois:** site 0.1.94 e migration `0012`, com autorização. Antes, a migration foi testada em uma cópia local com os dados reais: nada existente mudou. Um jogo retirado na GH-068 voltou à biblioteca, a pedido, a partir da cópia de segurança.
 - **Próximo passo:** conferir os zerados depois da nova leitura, testar em um celular e os dois confirmarem a D-037.
+
+## 01/01/2027: Correções das conquistas e escolha de quem vai jogar (GH-037, GH-092)
+
+- **Feito:** o trabalho preparado em paralelo foi comparado com a `main`. Início e jogos finalizados já estavam resolvidos nela, de forma mais completa, e foram deixados de fora. Entraram três correções das conquistas e a seção "Para jogar juntos".
+- **Conquistas:** uma falha passageira da Steam congelava o progresso até a pessoa jogar de novo; um jogo que ganhava conquistas novas continuava com a contagem antiga; e a página dizia não haver tempo em jogo cujo tempo só a família informa. Falha volta à fila no dia seguinte, e todo jogo jogado é relido a cada 30 dias.
+- **Achado:** o Steam Replay de conta pública responde sem chave e informa a primeira vez jogado de cada jogo.
+- **Não comprovado:** o uso com contas reais.
+- **Próximo passo:** aplicar a migration `0013` e publicar, com autorização.

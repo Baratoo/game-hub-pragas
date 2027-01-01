@@ -172,6 +172,17 @@ const numbers = (value: unknown) =>
   Array.isArray(value) ? value.filter((item): item is number => Number.isInteger(item)) : [];
 /** Categoria "Conquistas Steam" da loja. */
 const ACHIEVEMENTS = 22;
+/** Formas de jogar em grupo: on-line, rede local, mesma tela e Remote Play Together (44). */
+const GROUP_MODES = new Set([1, 9, 20, 24, 27, 36, 37, 38, 39, 44, 47, 48, 49]);
+
+/** A loja separa as categorias em listas; aqui só importa quais o jogo tem. */
+const groupModesOf = ({ categories }: StoreItem) =>
+  [
+    ...new Set([
+      ...numbers(categories?.supported_player_categoryids),
+      ...numbers(categories?.feature_categoryids),
+    ]),
+  ].filter((id) => GROUP_MODES.has(id));
 
 export type CatalogGame = {
   name: string;
@@ -180,16 +191,22 @@ export type CatalogGame = {
   kind: number | null;
   tags: number[];
   hasAchievements: boolean;
+  /** Formas de jogar em grupo, pelos números das categorias da loja. */
+  modes: number[];
 };
 
-const catalogOf = ({ name, assets, type, tagids, categories }: StoreItem): CatalogGame => ({
-  name: String(name).slice(0, 200),
-  imageUrl: imageOf(assets, "header"),
-  capsuleUrl: imageOf(assets, "library_capsule"),
-  kind: Number.isInteger(type) ? (type as number) : null,
-  tags: numbers(tagids).slice(0, 20),
-  hasAchievements: numbers(categories?.feature_categoryids).includes(ACHIEVEMENTS),
-});
+const catalogOf = (item: StoreItem): CatalogGame => {
+  const { name, assets, type, tagids, categories } = item;
+  return {
+    name: String(name).slice(0, 200),
+    imageUrl: imageOf(assets, "header"),
+    capsuleUrl: imageOf(assets, "library_capsule"),
+    kind: Number.isInteger(type) ? (type as number) : null,
+    tags: numbers(tagids).slice(0, 20),
+    hasAchievements: numbers(categories?.feature_categoryids).includes(ACHIEVEMENTS),
+    modes: groupModesOf(item),
+  };
+};
 
 const isListed = (item: StoreItem): item is StoreItem & { appid: number; name: string } =>
   Number.isInteger(item.appid) &&

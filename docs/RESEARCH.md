@@ -270,15 +270,15 @@ Programa no Windows que percebe quando um jogo abre e fecha e envia ao site.
 
 ### Ainda não confirmado (GH-037)
 
-Exige uma chave real, preenchida pela própria pessoa em `.env.local`, e autorização para o teste:
+Os itens 1 e 3 foram respondidos com a chave real em 31/12/2026 ([registro](#biblioteca-completa-e-página-do-jogo-gh-064)), e o 4, pela [API da família](#família-steam-pela-api-interna-gh-067). Os outros exigem a chave real e autorização para o teste:
 
 1. Campos realmente devolvidos por `GetOwnedGames` para o dono da chave e para o outro usuário, em especial a última vez jogado.
-2. Se `ClientGetLastPlayedTimes` aceita chave comum e informa a primeira vez jogado.
+2. Se `ClientGetLastPlayedTimes` aceita chave comum e informa a primeira vez jogado. Sem chave, responde vazio. O Replay já informa a primeira vez.
 3. Datas em `GetPlayerAchievements` e a resposta para perfil privado e jogo sem conquistas.
 4. Jogos da família: a definição do cliente tem a opção `include_family_licenses`, mas relatos dizem que nenhum parâmetro os inclui.
 5. Quanto tempo a Steam leva para atualizar o total depois da partida e como trata o tempo offline.
 6. O domínio exigido no cadastro da chave antes de termos site e se contas limitadas podem criá-la.
-7. O que `GetUserYearInReview` devolve para um Replay público e para um privado.
+7. O que `GetUserYearInReview` devolve para um Replay público e para um privado. Respondido em 01/01/2027 ([registro](#steam-replay)).
 
 ### Decisões para tomarmos juntos
 
@@ -355,7 +355,10 @@ Corrige a pesquisa anterior, que não tinha encontrado uma API.
 
 - Existe `ISaleFeatureService/GetUserYearInReview`, não documentado. A [definição](https://github.com/SteamDatabase/Protobufs/blob/master/webui/service_salefeature.proto) prevê tempo e número de sessões por jogo, resumo **por mês**, sequência de dias e **primeira vez jogado** (Comunidade).
 - Um projeto que o usa relata dados desde 2022, leitura sem chave apenas de Replays **públicos** e tempo exato só dos dez jogos mais jogados ([steam-pokale](https://github.com/denssle/steam-pokale)) (Comunidade).
-- Não informa horários. Serve para preencher os anos anteriores ao registro local, por mês. Não testamos com uma conta; entra na GH-037.
+- Não informa horários. Serve para preencher os anos anteriores ao registro local, por mês.
+- **Testado em 01/01/2027, sem chave:** com `steamid` e `year`, uma conta pública devolveu 2025 e 2026: cerca de 180 KB por ano, com segundos e sessões no total, por mês e dos dez jogos mais jogados. Os outros jogos vêm só com número de sessões e porcentagem do tempo. `rtime_first_played_lifetime` traz a **primeira vez jogado**, por jogo.
+- **Sem dados:** outra conta respondeu HTTP 200 com `response` vazio e `x-eresult: 15`, que lemos como acesso negado. Deve aparecer como "indisponível", nunca como zero.
+- **Não testado:** as contas dos responsáveis. Não está em uso no site.
 
 ### Família Steam
 

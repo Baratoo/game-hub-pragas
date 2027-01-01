@@ -88,6 +88,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-089 | Só jogos no Histórico                           | P1         | Em revisão | GH-086                 |
 | GH-090 | Reconhecer mais campanhas terminadas            | P1         | Em revisão | GH-082                 |
 | GH-091 | Mais provas de que o jogo acabou                | P1         | Em revisão | GH-090                 |
+| GH-092 | Escolher quem vai jogar em família              | P1         | Em revisão | GH-083                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -319,6 +320,19 @@ Alguns jogos só dizem que acabaram no nome interno da conquista, ou não dizem 
 - [x] Publicado, com a migration `0012`
 - [ ] Conferido no site depois da nova leitura
 
+### GH-092: Escolher quem vai jogar em família
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-083
+
+Seção "Para jogar juntos" na página Família: escolhe as pessoas e diz se há cópia para cada uma.
+
+- [x] Usa as formas de jogar que a loja informa: on-line, mesma tela e Remote Play Together
+- [x] Diz se há cópia para cada um, se uma basta ou se falta uma
+- [x] O grupo escolhido fica no endereço, e não sobra menos de duas pessoas
+- [x] Jogo sem essa informação não é sugerido, e a página diz quantos faltam
+- [ ] Migration `0013` aplicada no banco remoto, com autorização, antes de publicar o site
+- [ ] Conferido com a família real
+
 ### GH-009: Validar no segundo computador
 
 Convidar o segundo colaborador, clonar e seguir somente o README. Não bloqueia as pesquisas da Fase 1.
@@ -404,9 +418,21 @@ Teste das dúvidas listadas em RESEARCH.md, com a chave gravada como segredo na 
 
 Prioridade: P1 · Status: Pendente · Depende de: GH-011, GH-012
 
-- [ ] Campos de datas conferidos com a chave do dono e com a de outra pessoa
-- [ ] Respostas de perfil privado, de jogos da família e do Steam Replay registradas
+- [x] Campos de datas recebidos de três contas com uma só chave, em 31/12/2026 ([registro](RESEARCH.md#biblioteca-completa-e-página-do-jogo-gh-064))
+- [x] Respostas de perfil fechado e de jogos da família registradas
+- [x] Conferência pelo código e pelos testes: três falhas nas conquistas corrigidas em 01/01/2027
+- [ ] Horas, datas e conquistas comparadas com a Steam por cada responsável ([roteiro](#roteiro-de-conferência-com-a-steam))
+- [x] Resposta do Steam Replay, aberto e fechado, [registrada](RESEARCH.md#steam-replay)
 - [ ] RESEARCH.md atualizado, sem chave, SteamID ou dados pessoais
+
+#### Roteiro de conferência com a Steam
+
+Cada responsável, na própria conta. Não registre aqui jogos, horas nem contas: só se bateu ou o que diferiu.
+
+1. **Horas e datas (GH-037, GH-064):** escolha três jogos: um recente, um antigo e um nunca aberto. Compare "Total na Steam" e "Última vez" da página do jogo no site com a página do jogo no aplicativo da Steam. A Steam mostra horas com uma casa decimal: 12,5 horas são 12 h 30 min. A leitura é feita de hora em hora.
+2. **Conquistas (GH-037, GH-064):** em dois desses jogos, compare o total, as desbloqueadas e a data da mais recente na aba Conquistas com as da Steam.
+3. **Família (GH-067):** na aba Família, compare os membros com os da Steam (nome da conta, no canto superior direito, "Detalhes da conta", gerenciamento da família). Depois confira três jogos: um de outro membro, um com mais de uma cópia e um não compartilhado. O total pode diferir: o site deixa de fora jogos gratuitos e programas.
+4. **Sugestões (GH-071):** só quem ainda não conferiu. Abra a Loja e veja se as sugestões combinam e se nenhuma já é sua ou da família.
 
 ### GH-038: Investigar arquitetura desktop ou híbrida
 

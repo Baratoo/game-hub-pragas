@@ -42,6 +42,7 @@ import {
   readPeople,
 } from "./group";
 import { Avatar, ownersText } from "./owners";
+import { PlayTogether } from "./play-together";
 
 /** Espera o que muda a escolha: as fileiras não podem trocar diante da pessoa. */
 export function useGroupChoice(members: Member[], games: SharedGame[]) {
@@ -108,14 +109,14 @@ const Empty = ({ children }: { children: ReactNode }) => (
 );
 
 /** Jogo que a família já tem: abre a página dele, e a capa se expande com o mouse. */
-export function GameRow({
+export function GameRow<T extends Pick<GroupGame, "appId" | "name" | "imageUrl">>({
   label,
   games,
   text,
 }: {
   label: string;
-  games: GroupGame[];
-  text: (game: GroupGame) => string[];
+  games: T[];
+  text: (game: T) => string[];
 }) {
   return (
     <Shelf label={label}>
@@ -284,6 +285,8 @@ export function GroupSections({ members, games }: { members: Member[]; games: Sh
           )}
         </Section>
       )}
+
+      <PlayTogether people={people} games={games} />
 
       <Silly choice={choice.silly} failed={data.sillyFailed} now={now} />
     </>

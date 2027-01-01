@@ -136,16 +136,18 @@ export async function listDueUsers(db: D1Database, before: number) {
 // ---- Conquistas da pessoa
 
 /**
- * Jogos com tempo novo desde a última consulta. ?1 é a pessoa, ?2 quando repetir uma falha. Não usa
- * o campo de conquistas da loja: ele diz que não há em jogos que têm.
+ * Jogos com tempo novo desde a última consulta. ?1 é a pessoa, ?2 quando repetir uma falha, que fica
+ * marcada com minutes_seen NULL. Os outros são relidos a cada 30 dias, porque um jogo pode ganhar
+ * conquistas sem a pessoa jogar. Não usa o campo da loja: ele diz que não há em jogos que têm.
  */
 const PENDING = `
   FROM (SELECT app_id, MAX(minutes) AS minutes, MAX(last_played_at) AS last_at
         FROM game_totals WHERE user_id = ?1 GROUP BY app_id) t
   LEFT JOIN player_progress p ON p.user_id = ?1 AND p.app_id = t.app_id
   WHERE t.minutes > 0
-    AND (p.app_id IS NULL OR p.minutes_seen IS NOT t.minutes
-         OR (p.total IS NULL AND p.checked_at < ?2))`;
+    AND (p.app_id IS NULL OR p.minutes_seen <> t.minutes
+         OR ((p.total IS NULL OR p.minutes_seen IS NULL) AND p.checked_at < ?2)
+         OR p.checked_at < ?2 - 29 * 86400)`;
 
 export async function listPendingProgress(
   db: D1Database,
@@ -158,7 +160,7 @@ export async function listPendingProgress(
       `SELECT t.app_id AS appId, t.minutes,
               EXISTS (SELECT 1 FROM owned_games o
                       WHERE o.user_id = ?1 AND o.app_id = t.app_id) AS owned,
-              p.app_id IS NOT NULL AND p.total IS NULL AS retry ${PENDING}
+              p.app_id IS NOT NULL AND (p.total IS NULL OR p.minutes_seen IS NULL) AS retry ${PENDING}
        ORDER BY p.checked_at IS NOT NULL, t.last_at DESC, t.app_id LIMIT ?3`,
     )
     .bind(userId, retryBefore, limit)
@@ -191,7 +193,7 @@ export async function saveProgress(
   if (results.length === 0) return;
   const rows = results.map(({ appId, minutes, found }) => [
     appId,
-    minutes,
+    found ? minutes : null,
     found ? found.unlocked.length : null,
     found ? found.total : null,
     found ? JSON.stringify(found.unlocked) : null,
@@ -310,6 +312,7 @@ export async function gamesToCheck(db: D1Database, now: number, limit: number) {
        LEFT JOIN (SELECT app_id, MAX(last_played_at) AS last_at FROM game_totals GROUP BY app_id) t
          ON t.app_id = g.app_id
        WHERE d.app_id IS NULL OR d.checked_at < IIF(d.kind IS NULL, ?1, ?2)
+          OR (d.kind = 0 AND d.modes IS NULL)
        ORDER BY d.app_id IS NOT NULL, d.checked_at, t.last_at DESC, g.app_id DESC LIMIT ?3`,
     )
     .bind(now - 7 * DAY, now - 30 * DAY, limit)
@@ -336,8 +339,9 @@ export function saveCatalog(
             game.capsuleUrl,
             JSON.stringify(game.tags),
             game.hasAchievements ? 1 : 0,
+            JSON.stringify(game.modes),
           ]
-        : [id, null, null, null, null, null, null];
+        : [id, null, null, null, null, null, null, null];
     }),
   );
   return db.batch([
@@ -350,14 +354,18 @@ export function saveCatalog(
       .bind(now, rows),
     db
       .prepare(
-        `INSERT INTO game_details (app_id, kind, capsule_url, tags, has_achievements, checked_at)
-         SELECT value ->> 0, value ->> 3, value ->> 4, value ->> 5, value ->> 6, ?1
+        // Sem resposta da loja, "modes" vira lista vazia: NULL voltaria à fila sem parar.
+        `INSERT INTO game_details
+           (app_id, kind, capsule_url, tags, has_achievements, modes, checked_at)
+         SELECT value ->> 0, value ->> 3, value ->> 4, value ->> 5, value ->> 6,
+                COALESCE(value ->> 7, '[]'), ?1
          FROM json_each(?2) WHERE true
          ON CONFLICT (app_id) DO UPDATE
          SET kind = COALESCE(excluded.kind, kind),
              capsule_url = COALESCE(excluded.capsule_url, capsule_url),
              tags = COALESCE(excluded.tags, tags),
              has_achievements = COALESCE(excluded.has_achievements, has_achievements),
+             modes = IIF(excluded.kind IS NULL, COALESCE(modes, '[]'), excluded.modes),
              checked_at = excluded.checked_at`,
       )
       .bind(now, rows),
@@ -418,7 +426,11 @@ export async function readAchievements(db: D1Database, userId: number, appId: nu
       `SELECT d.achievements AS list, d.achievements_checked_at AS listCheckedAt, d.endings,
               p.unlocked, p.total, p.items, p.checked_at AS checkedAt, p.minutes_seen AS minutesSeen,
               p.stats, p.stats_checked_at AS statsCheckedAt,
-              (SELECT MAX(minutes) FROM game_totals WHERE user_id = ?1 AND app_id = ?2) AS minutes,
+              -- O tempo da família só serve quando a conta e o computador não informam nenhum: assim
+              -- minutes_seen é sempre comparado com o mesmo número usado na fila.
+              COALESCE(
+                NULLIF((SELECT MAX(minutes) FROM game_totals WHERE user_id = ?1 AND app_id = ?2), 0),
+                (SELECT minutes FROM family_playtime WHERE user_id = ?1 AND app_id = ?2)) AS minutes,
               EXISTS (SELECT 1 FROM owned_games WHERE user_id = ?1 AND app_id = ?2) AS owned
        FROM games g LEFT JOIN game_details d ON d.app_id = g.app_id
        LEFT JOIN player_progress p ON p.user_id = ?1 AND p.app_id = g.app_id

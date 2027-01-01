@@ -33,6 +33,7 @@ const shared = (appId: number, name: string, tags: number[], owners: number[], c
     capsuleUrl: null,
     tags,
     kind: 0,
+    modes: [],
     excluded: 0,
     minutes: null,
     lastPlayedAt: null,

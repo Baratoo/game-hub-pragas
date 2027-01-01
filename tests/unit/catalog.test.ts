@@ -280,6 +280,7 @@ it("junta a família pelo número do jogo, sem duplicar nem somar", () => {
     capsuleUrl: null,
     tags: [],
     kind: 0,
+    modes: [],
     owners,
     excluded: 0,
     minutes: 0,
