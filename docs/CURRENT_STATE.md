@@ -4,7 +4,7 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
-**Pronto, ainda sem publicação** (GH-091, D-039): o nome interno da conquista e os 100% também provam o fim da campanha, e a Biblioteca pergunta "Você zerou?" quando há só pistas. Precisa da migration `0012`, aplicada **antes** do site. Ela põe na fila os jogos sem final conhecido, 4 por vez.
+**Publicado** em 01/01/2027, no site 0.1.94, com a migration `0012` aplicada (GH-091, D-039): o nome interno da conquista e os 100% também provam o fim da campanha, e a Biblioteca pergunta "Você zerou?" quando há só pistas. A migration põe na fila os jogos sem final conhecido, 4 por vez: a leitura toda leva cerca de 12 a 14 horas, porque divide a vez com a atualização das contas.
 
 **Publicado** em 01/01/2027, no site 0.1.92, com a migration `0011` aplicada (GH-090, D-038): mais campanhas reconhecidas como terminadas, com uma lista conferida, e sem os enganos, como o Rocket League. A migration põe 27 jogos na fila de leitura, 4 por vez.
 

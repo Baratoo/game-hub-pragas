@@ -460,4 +460,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Publicado depois:** site 0.1.92 e migration `0011`, com autorização.
 - **Auditoria dos zerados (GH-091):** cinco jogos apontados por um dos responsáveis, com quatro causas: fila de leitura, descrição que não fala do fim, nenhum sinal na Steam e jogo retirado da biblioteca na GH-068. Regras testadas em 190 jogos. Decisão em D-039.
 - **Validações da GH-091:** lint, formatação, typecheck, 405 testes, build e e2e em computador e celular; migration conferida em um banco local com dados; telas conferidas com a biblioteca de uma conta real. Não publicada.
-- **Próximo passo:** publicar a GH-091, conferir os zerados depois da nova leitura, testar em um celular e os dois confirmarem a D-037.
+- **Publicado depois:** site 0.1.94 e migration `0012`, com autorização. Antes, a migration foi testada em uma cópia local com os dados reais: nada existente mudou. Um jogo retirado na GH-068 voltou à biblioteca, a pedido, a partir da cópia de segurança.
+- **Próximo passo:** conferir os zerados depois da nova leitura, testar em um celular e os dois confirmarem a D-037.
