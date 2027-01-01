@@ -56,3 +56,27 @@ it("usa a lista conferida quando a descrição não diz que é o fim", () => {
   expect(endsCampaign(10, "NEW_ACHIEVEMENT_4_19", scene)).toBe(false);
   expect(endsCampaign(1151640, "X", "Complete the game.")).toBe(true);
 });
+
+it("lê o nome interno da conquista, só quando ele inteiro diz que o jogo acabou", () => {
+  for (const id of [
+    "FINISH_GAME",
+    "ach_beatGame",
+    "BeatGame",
+    "ACH_COMPLETE_THE_STORY",
+    "Game_Completed",
+  ]) {
+    expect(endsCampaign(10, id, "Clean up the scrapyard and make it out."), id).toBe(true);
+  }
+  for (const id of [
+    "ACH_FINISH_CAMPAIGN_MELEE_ONLY",
+    "ACH_STORY_COMPLETE_ARMORY",
+    "BeatCampaign_Workshop",
+    "COMPLETE_GAME_5",
+    "ENDGAME",
+  ]) {
+    expect(endsCampaign(10, id, "Make it out."), id).toBe(false);
+  }
+  // O nome engana quando a descrição fala de uma partida ou de uma parte.
+  expect(endsCampaign(10, "FINISH_GAME", "Finish a game of chess.")).toBe(false);
+  expect(endsCampaign(10, "FINISH_GAME", "Complete the tutorial.")).toBe(false);
+});

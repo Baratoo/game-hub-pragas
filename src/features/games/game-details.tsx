@@ -35,6 +35,7 @@ import {
   GameAchievements,
   mergeAchievements,
 } from "./game-achievements";
+import { CampaignNote } from "./finished-question";
 import { GameChoices } from "./game-card";
 import type { AchievementsResponse, LocalEvent, StoreResponse } from "./types";
 import { useCatalog } from "./use-catalog";
@@ -132,6 +133,7 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
               </a>
               {game.canChoose && <GameChoices game={game} className="w-56" />}
             </div>
+            {game.canChoose && <CampaignNote game={game} />}
           </div>
         </div>
       </div>

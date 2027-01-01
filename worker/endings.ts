@@ -55,9 +55,24 @@ const CHECKED: Record<number, readonly string[]> = {
   3768760: ["KNT_Achievement_18"], // 007 First Light: "Defend MI6", no capítulo final
 };
 
+/**
+ * Nome interno que o estúdio deu à conquista, sem separadores: "FINISH_GAME", "ach_beatGame". Vale só
+ * o nome inteiro: "FINISH_GAME_MELEE_ONLY" e "STORY_COMPLETE_ARMORY" falam de outra coisa.
+ */
+const NAMED =
+  /^(?:new)?(?:ach|achievement)?(?:(?:finish|beat|complete)(?:ed)?(?:the)?(?:main)?(?:game|story|campaign)|(?:game|story|campaign)(?:finish|finished|beaten|beat|complete|completed))$/;
+/** "Finish a campaign": uma entre várias, e não o jogo. */
+const ONE_OF_MANY =
+  /\b(?:an?|one|any|each|every) (?:[\w-]+ )?(?:game|match|round|campaign|story|level)\b/i;
+
+const isNamed = (id: string, description: string) =>
+  NAMED.test(id.toLowerCase().replace(/[^a-z0-9]/g, "")) &&
+  !PARTIAL.test(description) &&
+  !ONE_OF_MANY.test(description);
+
 /** A conquista encerra a campanha deste jogo? */
 export const endsCampaign = (appId: number, id: string, description: string) =>
-  isEnding(description) || (CHECKED[appId]?.includes(id) ?? false);
+  isEnding(description) || isNamed(id, description) || (CHECKED[appId]?.includes(id) ?? false);
 
 export const isEnding = (description: string) => {
   const text = description.replace(/\s+/g, " ").trim();

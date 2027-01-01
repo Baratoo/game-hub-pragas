@@ -1,4 +1,4 @@
-import { type GameStatus, KNOWN_GAMES, NOT_REMOVED, restorePlayed } from "./games";
+import { CAMPAIGN_ENDED, type GameStatus, KNOWN_GAMES, NOT_REMOVED, restorePlayed } from "./games";
 
 // SQL dos dados lidos no computador. Toda função recebe o usuário já autenticado.
 
@@ -191,10 +191,9 @@ export async function listLocalGames(db: D1Database, userId: number) {
                 r.unlocked, r.total,
                 f.first_used_at AS familyFirstAt, f.last_used_at AS familyLastAt,
                 COALESCE(u.favorite, 0) AS favorite, u.status, u.updated_at AS chosenAt,
-                -- Data da conquista que encerra a campanha: zero quando a Steam não a informa e
-                -- NULL quando a pessoa não a tem ou quando não se sabe qual é.
-                (SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
-                 WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))) AS campaignEndedAt
+                ${CAMPAIGN_ENDED} AS campaignEndedAt,
+                -- NULL enquanto as conquistas do jogo não foram lidas pela regra atual.
+                IIF(d.endings_checked_at IS NULL, NULL, d.endings <> '[]') AS hasEnding
          FROM known k JOIN games g ON g.app_id = k.app_id
          LEFT JOIN game_totals t
            ON t.user_id = ?1 AND t.app_id = k.app_id AND t.source = 'steam_local'
@@ -269,6 +268,7 @@ export type LocalGameRow = {
   status: GameStatus | null;
   chosenAt: number | null;
   campaignEndedAt: number | null;
+  hasEnding: number | null;
   familyFirstAt: number | null;
   familyLastAt: number | null;
 };

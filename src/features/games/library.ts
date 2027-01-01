@@ -31,6 +31,31 @@ export const lastPlayedAt = (game: LocalGame) =>
 export const statusOf = ({ status, campaignEnd }: LocalGame) =>
   campaignEnd?.counts ? "finished" : status;
 
+/**
+ * Onde a pessoa está na campanha. "unconfirmed": jogou, mas nada na Steam diz se o jogo acabou. null
+ * para o que ela não jogou, pausou ou largou.
+ */
+export type Situation = "finished" | "playing" | "unconfirmed";
+export function situationOf(game: LocalGame): Situation | null {
+  const status = statusOf(game);
+  if (game.program) return null;
+  if (status) return status === "finished" || status === "playing" ? status : null;
+  if (playedSeconds(game) === 0) return null;
+  return game.hasEnding ? "playing" : "unconfirmed";
+}
+
+/** A partir daqui, quem jogou pode ter terminado. É só uma pista: o site pergunta, não conclui. */
+const LIKELY = 2 / 3;
+const ENOUGH_ACHIEVEMENTS = 10;
+
+/** Nada na Steam prova o fim deste jogo, mas a pessoa já fez quase tudo. */
+export const mayBeFinished = (game: LocalGame) =>
+  situationOf(game) === "unconfirmed" &&
+  game.hasEnding === false &&
+  game.achievements !== null &&
+  game.achievements.total >= ENOUGH_ACHIEVEMENTS &&
+  game.achievements.unlocked / game.achievements.total >= LIKELY;
+
 /** Começou e não terminou, não largou nem ainda vai jogar. Do mais recente ao mais antigo. */
 export const unfinished = (games: LocalGame[]) =>
   games

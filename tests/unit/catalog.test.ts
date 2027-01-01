@@ -12,7 +12,7 @@ import {
   writeView,
 } from "@/features/games/catalog";
 import { mergeAchievements } from "@/features/games/game-achievements";
-import { statusOf, unfinished } from "@/features/games/library";
+import { mayBeFinished, situationOf, statusOf, unfinished } from "@/features/games/library";
 import type { LocalGame } from "@/features/games/types";
 import { readGames } from "@/features/family/family";
 import type { PlaySession } from "@/lib/api";
@@ -111,6 +111,32 @@ it("o fim da campanha vale como finalizado quando a pessoa não escolheu outro e
   expect(found("finished")).toEqual([1, 4]);
   expect(found("nenhum")).toEqual([3]);
   expect(summarizeLibrary(catalog)).toMatchObject({ finished: 2 });
+});
+
+it("separa zerado, falta terminar e sem confirmação, e só pergunta quando há pista", () => {
+  const most = { unlocked: 37, total: 44 };
+  const list = [
+    local(1, "Zerado", { campaignEnd: { at: 50, counts: true }, hasEnding: true }),
+    local(2, "Tem final", { hasEnding: true, achievements: most }),
+    local(3, "Quase tudo", { hasEnding: false, achievements: most }),
+    local(4, "Pouco", { hasEnding: false, achievements: { unlocked: 10, total: 44 } }),
+    local(5, "Poucas conquistas", { hasEnding: false, achievements: { unlocked: 5, total: 6 } }),
+    local(6, "Não lido", { hasEnding: null, achievements: most }),
+    local(7, "Respondido", { hasEnding: false, achievements: most, status: "playing" }),
+    local(8, "Largado", { hasEnding: false, achievements: most, status: "dropped" }),
+    local(9, "Nunca jogado", { steamLocal: null }),
+    local(10, "Programa", { program: true, hasEnding: false, achievements: most }),
+  ];
+  const found = (situation: string | null) =>
+    list.filter((game) => situationOf(game) === situation).map((game) => game.appId);
+  expect(found("finished")).toEqual([1]);
+  expect(found("playing")).toEqual([2, 7]);
+  expect(found("unconfirmed")).toEqual([3, 4, 5, 6]);
+  expect(found(null)).toEqual([8, 9, 10]);
+  expect(list.filter(mayBeFinished).map((game) => game.appId)).toEqual([3]);
+  const view = { ...all, campaign: ["unconfirmed"] };
+  expect(selectGames(buildCatalog(list, []), view)).toHaveLength(4);
+  expect(writeView(view)).toContain("campanha=unconfirmed");
 });
 
 const steamApi = (minutes: number | null, recentMinutes: number | null = null) => ({

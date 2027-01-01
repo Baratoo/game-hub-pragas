@@ -63,6 +63,14 @@ export function LibraryCard({
         <div className="relative">
           <GameCapsule game={game} priority={priority} className="w-full" />
           {canChoose && <StatusBand game={game} />}
+          {progress === 1 && (
+            <p
+              title="Todas as conquistas"
+              className="absolute top-2 right-2 rounded-sm bg-background px-1.5 py-0.5 text-sm font-semibold"
+            >
+              100%<span className="sr-only"> das conquistas</span>
+            </p>
+          )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col text-sm text-muted-foreground">
           <h3 className="truncate text-base font-semibold text-foreground" title={title}>

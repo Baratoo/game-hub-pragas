@@ -273,3 +273,13 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Muda na D-036:** "ninguém escolhe à mão" deixa de valer para esses jogos. Assistir aos créditos não conta mais: em alguns jogos, dá para abri-los no menu.
 - **Mudou a lista ou a regra?** Jogo já lido só é lido de novo depois de 90 dias. Uma migration como a `0011` adianta isso.
 - **Fontes:** descrições públicas da Steam. No [Palworld](https://allthings.how/palworld-1-0-ending-and-the-zenara-astralym-final-boss-explained/) e no [007 First Light](https://www.powerpyx.com/007-first-light-trophy-guide-roadmap/), também guias do final.
+
+## D-039: Provas e pistas do fim da campanha
+
+01/01/2027 · Aprovada por um dos responsáveis. Completa a D-036 e a D-038.
+
+- **Prova** marca o jogo como zerado sem perguntar: descrição da conquista, nome interno inteiro (`FINISH_GAME`, `beatGame`), lista conferida ou 100% das conquistas, em jogos com 10 ou mais.
+- **Pista** só gera a pergunta "Você zerou?": o jogo foi lido, nada nele prova o fim e a pessoa fez dois terços das conquistas ou mais. A resposta vira o estado do jogo e pode ser mudada.
+- **Não servem de prova:** último capítulo numerado e conquistas ocultas em sequência, que erraram em boa parte de 190 jogos reais, e horas ou sessões, que não dizem se a história acabou.
+- **Muda na D-036:** 100% das conquistas passa a contar. A data fica em `player_progress.completed_at`, e conquistas novas de uma DLC não a apagam.
+- **Limite aceito:** em jogo sem história, 100% também aparece como zerado. A pessoa pode trocar o estado.

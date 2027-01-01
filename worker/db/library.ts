@@ -172,6 +172,15 @@ export type ProgressResult = {
   found: PlayerAchievements | null;
 };
 
+/** Com menos conquistas que isso, 100% não prova nada: há jogo online com uma só. */
+const ENOUGH_ACHIEVEMENTS = 10;
+
+/** Quando chegou a 100%: a data da última. Zero sem data, e null quando ainda falta alguma. */
+const completedAt = ({ total, unlocked }: PlayerAchievements) =>
+  total >= ENOUGH_ACHIEVEMENTS && unlocked.length === total
+    ? Math.max(0, ...unlocked.map(([, at]) => at ?? 0))
+    : null;
+
 export async function saveProgress(
   db: D1Database,
   userId: number,
@@ -185,17 +194,20 @@ export async function saveProgress(
     found ? found.unlocked.length : null,
     found ? found.total : null,
     found ? JSON.stringify(found.unlocked) : null,
+    found ? completedAt(found) : null,
   ]);
   await db
     .prepare(
       `INSERT INTO player_progress
-         (user_id, app_id, minutes_seen, unlocked, total, items, checked_at)
-       SELECT ?1, value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, ?2
+         (user_id, app_id, minutes_seen, unlocked, total, items, completed_at, checked_at)
+       SELECT ?1, value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, value ->> 5, ?2
        FROM json_each(?3) WHERE true
        ON CONFLICT (user_id, app_id) DO UPDATE
        SET minutes_seen = excluded.minutes_seen, checked_at = excluded.checked_at,
            unlocked = COALESCE(excluded.unlocked, unlocked),
-           total = COALESCE(excluded.total, total), items = COALESCE(excluded.items, items)`,
+           total = COALESCE(excluded.total, total), items = COALESCE(excluded.items, items),
+           -- Conquistas novas em uma DLC não desfazem os 100% de antes.
+           completed_at = COALESCE(completed_at, excluded.completed_at)`,
     )
     .bind(userId, now, JSON.stringify(rows))
     .run();

@@ -73,7 +73,16 @@ export async function listPlayed(db: D1Database, userId: number, now: number) {
 }
 
 /**
- * Jogos finalizados, do último ao primeiro: marcados pela pessoa ou com a conquista que encerra a
+ * Quando a pessoa terminou a campanha: pela conquista que a encerra ou por ter chegado a 100%. Zero
+ * quando a Steam não informa a data; NULL quando não há prova. "r" é player_progress e "d",
+ * game_details.
+ */
+export const CAMPAIGN_ENDED = `COALESCE(
+  (SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
+   WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))), r.completed_at)`;
+
+/**
+ * Jogos finalizados, do último ao primeiro: marcados pela pessoa ou com prova do fim da
  * campanha. Não precisam de sessão: valem também os de antes do site.
  */
 export async function listFinished(db: D1Database, userId: number, limit: number) {
@@ -81,8 +90,7 @@ export async function listFinished(db: D1Database, userId: number, limit: number
     .prepare(
       `SELECT app_id AS appId FROM (
          SELECT COALESCE(r.app_id, u.app_id) AS app_id, u.status, u.updated_at AS chosen_at,
-                (SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
-                 WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))) AS ended_at
+                ${CAMPAIGN_ENDED} AS ended_at
          FROM (SELECT app_id FROM player_progress WHERE user_id = ?1 AND unlocked > 0
                UNION SELECT app_id FROM user_games WHERE user_id = ?1 AND status = 'finished') k
          LEFT JOIN player_progress r ON r.user_id = ?1 AND r.app_id = k.app_id
