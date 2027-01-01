@@ -40,6 +40,8 @@ const me = {
 const empty = {
   "/api/local": () => Response.json({ games: [], events: [] }),
   "/api/discover": () => Response.json({ banners: [], notGames: [], recommended: [], popular: [] }),
+  "/api/family": () => Response.json({ family: null, games: [] }),
+  "/api/shop/new": () => Response.json({ games: [], checkedAt: 1 }),
 };
 
 it("convida a entrar e explica por que a entrada falhou", async () => {

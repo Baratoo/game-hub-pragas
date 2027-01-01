@@ -28,8 +28,10 @@ export type ShelfItem = {
   rank?: number;
 };
 
-// Os mesmos tempos da prévia da visão geral.
+// Os mesmos tempos da prévia do Início.
 const OPEN_DELAY = 350;
+/** Com uma prévia já aberta, a pessoa está comparando: a próxima vem logo. */
+const SWITCH_DELAY = 150;
 const CLOSE_DELAY = 100;
 
 type Opened = {
@@ -175,7 +177,9 @@ function Card({
       onFocus={(event) => event.target.matches(":focus-visible") && onPoint(event.currentTarget)}
       className={cn(
         SHELF_ITEM,
-        "group/game relative rounded-sm outline-ring transition-[width] duration-250 ease-out has-[[data-game-link]:focus-visible]:outline-3",
+        // Aberta, ela já se destaca: o contorno da capa ficaria preso em volta do trailer.
+        !open && "group/game",
+        "relative rounded-sm outline-ring transition-[width] duration-250 ease-out has-[[data-game-link]:focus-visible]:outline-3",
       )}
     >
       <a
@@ -186,7 +190,10 @@ function Card({
         // Na capa aberta, este conteúdo fica por baixo da prévia e não cresce com ela.
         className="group flex max-w-(--shelf-item) flex-col gap-2 rounded-sm outline-none"
       >
-        <GameCover src={game.imageUrl} className="w-full" />
+        {/* O espaço não encolhe com a capa: nome e preço das vizinhas ficam parados. */}
+        <span className="flex h-[calc(var(--shelf-item)*215/460)] items-end">
+          <GameCover src={game.imageUrl} className="w-full" />
+        </span>
         <span className="flex min-w-0 gap-3 text-sm">
           {rank !== undefined && (
             <span className="text-4xl leading-none type-title text-muted-foreground tabular-nums">
@@ -215,7 +222,7 @@ function Card({
             if (!open && event.target === event.currentTarget) setKept(null);
           }}
           className={cn(
-            "absolute inset-0 overflow-hidden rounded-lg bg-popover text-popover-foreground transition-opacity duration-150 ease-out starting:opacity-0",
+            "absolute inset-0 overflow-hidden rounded-lg bg-popover text-popover-foreground transition-opacity duration-150 ease-out",
             !open && "opacity-0",
           )}
         >
@@ -231,9 +238,17 @@ function Card({
 /**
  * Fileira da Loja. Com o mouse parado ou o foco do teclado, a capa cresce para o lado, com trailer e
  * detalhes, e as vizinhas cedem espaço: nada fica coberto e a altura não muda. A altura mínima é a
- * que a prévia precisa. No toque, a capa é só um link, como na visão geral.
+ * que a prévia precisa. No toque, a capa é só um link, como no Início.
  */
-export function ShopShelf({ label, items }: { label: string; items: ShelfItem[] }) {
+export function ShopShelf({
+  label,
+  items,
+  half,
+}: {
+  label: string;
+  items: ShelfItem[];
+  half?: boolean;
+}) {
   const [opened, setOpened] = useState<Opened | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** A capa que vai abrir, se o mouse ou o foco continuar nela. */
@@ -255,7 +270,7 @@ export function ShopShelf({ label, items }: { label: string; items: ShelfItem[] 
       waiting.current = null;
       setOpened(plan(list, index));
     };
-    timer.current = setTimeout(open, OPEN_DELAY);
+    timer.current = setTimeout(open, opened ? SWITCH_DELAY : OPEN_DELAY);
   };
   const leave = () => {
     cancel();
@@ -283,6 +298,7 @@ export function ShopShelf({ label, items }: { label: string; items: ShelfItem[] 
   return (
     <Shelf
       label={label}
+      half={half}
       list={{
         className: "min-h-65 overflow-y-hidden",
         // O encaixe da rolagem escolheria outra capa quando as larguras mudam.

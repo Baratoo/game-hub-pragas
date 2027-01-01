@@ -1,3 +1,5 @@
+import { isEnding } from "./endings";
+
 // API oficial da Steam. A chave vai só no cabeçalho, nunca no endereço, que pode parar em registros.
 // Regras e limites: docs/RESEARCH.md.
 
@@ -235,6 +237,22 @@ export async function fetchGameAchievements(env: Env, appId: number): Promise<Ac
       Number.isFinite(percent) ? percent : null,
     ];
     return [row];
+  });
+}
+
+/** Nomes internos das conquistas que só saem para quem termina a campanha. Público, sem chave. */
+export async function fetchEndings(env: Env, appId: number): Promise<string[]> {
+  // Em inglês: é o texto do próprio estúdio, e as traduções variam demais para uma regra só.
+  const body = (await ask(
+    env,
+    "IPlayerService/GetGameAchievements/v1/",
+    { appid: appId, language: "english" },
+    false,
+  )) as { response?: { achievements?: unknown } } | null;
+  if (!body?.response) throw new SteamError("unavailable");
+  return list<Record<string, unknown>>(body.response.achievements).flatMap((item) => {
+    const id = text(item.internal_name, 200);
+    return id && isEnding(text(item.localized_desc, 500) ?? "") ? [id] : [];
   });
 }
 

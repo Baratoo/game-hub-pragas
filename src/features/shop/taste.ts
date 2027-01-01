@@ -1,5 +1,5 @@
 import { GENRES } from "@/features/games/catalog";
-import { lastPlayedAt, playedSeconds } from "@/features/games/library";
+import { lastPlayedAt, playedSeconds, statusOf } from "@/features/games/library";
 import type { LocalGame } from "@/features/games/types";
 
 import type { ShopGame } from "./data";
@@ -22,7 +22,7 @@ const MAIN_TAGS = 6;
 /** Conteúdo sexual e nudez. Sem relação com o gosto, só entra quando não é o assunto principal. */
 const SEXUAL = new Set([12095, 6650]);
 
-type Vector = Map<number, number>;
+export type Vector = Map<number, number>;
 export type Period = "now" | "history";
 type Signal = { game: LocalGame; vector: Vector; now: number; history: number };
 
@@ -37,19 +37,19 @@ export type Taste = {
 };
 
 /** Marcador que quase todo jogo tem, como "Um jogador", diz pouco sobre o gosto. */
-function rarityIn(pool: ShopGame[]) {
+export function rarityIn(pool: { tags: number[] }[]) {
   const seen = new Map<number, number>();
   for (const { tags } of pool) for (const tag of tags) seen.set(tag, (seen.get(tag) ?? 0) + 1);
   return (tag: number) => Math.log(1 + (pool.length + 1) / ((seen.get(tag) ?? 0) + 1));
 }
 
-function unit(vector: Vector): Vector {
+export function unit(vector: Vector): Vector {
   const size = Math.hypot(...vector.values());
   return size > 0 ? new Map([...vector].map(([tag, value]) => [tag, value / size])) : vector;
 }
 
 /** Os marcadores vêm em ordem de importância: o primeiro vale mais que o vigésimo. */
-const vectorOf = (tags: number[], rarity: Taste["rarity"]) =>
+export const vectorOf = (tags: number[], rarity: Taste["rarity"]) =>
   unit(new Map(tags.map((tag, index) => [tag, rarity(tag) / (1 + index / 5)])));
 
 function sum(parts: { vector: Vector; weight: number }[]): Vector {
@@ -61,7 +61,7 @@ function sum(parts: { vector: Vector; weight: number }[]): Vector {
   return unit(total);
 }
 
-function similarity(a: Vector, b: Vector) {
+export function similarity(a: Vector, b: Vector) {
   let total = 0;
   for (const [tag, value] of a) total += value * (b.get(tag) ?? 0);
   return total;
@@ -82,7 +82,7 @@ function nowWeight(game: LocalGame, now: number) {
 function historyWeight(game: LocalGame) {
   const hours = Math.log1p(playedSeconds(game) / HOUR);
   const wanted = game.status === "want" ? 0.7 : 0;
-  const liked = game.favorite ? 1.6 : game.status === "finished" ? 1.2 : 1;
+  const liked = game.favorite ? 1.6 : statusOf(game) === "finished" ? 1.2 : 1;
   return (hours + wanted) * liked + (game.favorite ? 0.7 : 0);
 }
 
@@ -149,12 +149,18 @@ export function searchesFor(taste: Taste): number[][] {
   return [...pairs.values()];
 }
 
+/** Par de gêneros de um jogo, para procurar parecidos na loja. */
+export function pairOf({ tags }: Pick<LocalGame, "tags">) {
+  const genres = tags.filter((tag) => tag in GENRES);
+  return (genres.length > 0 ? genres : tags).slice(0, 2).sort((a, b) => a - b);
+}
+
 // ---- Escolha dos jogos
 
 /** O jogo da pessoa que mais explica a sugestão. */
 export type Because = { game: LocalGame; period: Period };
-export type Pick = { game: ShopGame; because: Because | null };
-export type Banner = Pick & { kind: Period | "launch" | "deal" | "discovery" | "global" };
+export type Choice = { game: ShopGame; because: Because | null };
+export type Banner = Choice & { kind: Period | "launch" | "deal" | "discovery" | "global" };
 
 export type Lists = { new: ShopGame[]; deals: ShopGame[]; top: ShopGame[]; found: ShopGame[] };
 export type Known = {
@@ -176,7 +182,7 @@ export const baseName = (name: string) =>
     .trim();
 
 const quality = ({ reviews }: ShopGame) => (reviews ? reviews.positive / 100 : 0);
-const isGood = ({ reviews }: ShopGame) =>
+export const isWellRated = ({ reviews }: ShopGame) =>
   reviews !== null && reviews.positive >= 75 && reviews.count >= 200;
 /** Desconto vencido não é oferta: a lista guardada pode ter até algumas horas. */
 export const hasDeal = ({ price }: ShopGame, now: number) =>
@@ -189,7 +195,7 @@ const unique = (games: ShopGame[]) => [
   ...new Map(games.map((game) => [game.appId, game])).values(),
 ];
 
-const LIMITS = { recommended: 12, deals: 12, discoveries: 8, banners: 5 };
+const LIMITS = { recommended: 12, deals: 12, discoveries: 8, banners: 5, similar: 4 };
 
 const weightOf = (period: Period) => (signal: Signal) => signal[period];
 
@@ -211,19 +217,42 @@ function explain(taste: Taste, vector: Vector, period: Period): Because | null {
   return best && { game: best.game, period };
 }
 
-/** Monta as partes pessoais da página. Sem gosto conhecido, só os banners gerais. */
-export function chooseGames(taste: Taste | null, lists: Lists, known: Known, now: number) {
+/** O que a pessoa já tem, removeu ou pode jogar pela família, com outro número também. */
+function knownTo({ library, removed, shared }: Known) {
   const ids = new Set([
-    ...known.library.map(({ appId }) => appId),
-    ...known.removed,
-    ...known.shared.map(({ appId }) => appId),
+    ...library.map(({ appId }) => appId),
+    ...removed,
+    ...shared.map(({ appId }) => appId),
   ]);
   const names = new Set(
-    [...known.library, ...known.shared].flatMap(({ name }) => (name ? [baseName(name)] : [])),
+    [...library, ...shared].flatMap(({ name }) => (name ? [baseName(name)] : [])),
   );
+  return { ids, names };
+}
+
+/** Os mais parecidos com um jogo só, entre os achados na loja. "pool" diz o que é comum na Steam. */
+export function similarTo(game: LocalGame, found: ShopGame[], pool: ShopGame[], known: Known) {
+  const { ids, names } = knownTo({ ...known, library: [...known.library, game] });
+  const rarity = rarityIn(pool);
+  const target = vectorOf(game.tags, rarity);
+  return unique(found)
+    .filter((item) => !ids.has(item.appId) && !names.has(baseName(item.name)))
+    .filter((item) => isWellRated(item) && !isSexual(item))
+    .map((item) => ({
+      item,
+      value: similarity(vectorOf(item.tags, rarity), target) * (0.8 + 0.2 * quality(item)),
+    }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, LIMITS.similar)
+    .map(({ item }) => item);
+}
+
+/** Monta as partes pessoais da página. Sem gosto conhecido, só os banners gerais. */
+export function chooseGames(taste: Taste | null, lists: Lists, known: Known, now: number) {
+  const { ids, names } = knownTo(known);
   const isNew = (game: ShopGame) => !ids.has(game.appId) && !names.has(baseName(game.name));
   const pool = unique([...lists.found, ...lists.deals, ...lists.new, ...lists.top]).filter(
-    (game) => isNew(game) && isGood(game),
+    (game) => isNew(game) && isWellRated(game),
   );
 
   /** Cada jogo aparece uma vez só nas partes pessoais. */
@@ -241,7 +270,7 @@ export function chooseGames(taste: Taste | null, lists: Lists, known: Known, now
 
   if (!taste) {
     const wide = [...lists.new, ...lists.top].filter(
-      (game) => isGood(game) && !isSexual(game) && game.bannerUrl,
+      (game) => isWellRated(game) && !isSexual(game) && game.bannerUrl,
     );
     return {
       banners: take(unique(wide), LIMITS.banners).map((game): Banner => ({
@@ -332,7 +361,7 @@ export function chooseGames(taste: Taste | null, lists: Lists, known: Known, now
    */
   const mix = (limit: number, choose: (games: ShopGame[]) => ShopGame[]) => {
     const queues = { now: choose(fits.now), history: choose(fits.history) };
-    const picks: Pick[] = [];
+    const picks: Choice[] = [];
     let fromNow = 0;
     while (picks.length < limit) {
       const wanted: Period = fromNow < taste.nowShare * (picks.length + 1) ? "now" : "history";

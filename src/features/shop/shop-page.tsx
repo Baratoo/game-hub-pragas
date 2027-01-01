@@ -5,8 +5,6 @@ import { type ReactNode, useMemo, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useFamily } from "@/features/family/data";
-import { isShared, readGames } from "@/features/family/family";
 import { useLibrary } from "@/features/games/library";
 import { toDate } from "@/features/history/format";
 import { LoadError, SignedOut } from "@/features/history/messages";
@@ -15,17 +13,22 @@ import { Page, Section } from "@/features/shell/page";
 import {
   DealsProvider,
   NewProvider,
+  PlayedProvider,
   type ShopGame,
   TopProvider,
   useDeals,
   useNew,
+  usePlayed,
   useSearches,
   useTop,
 } from "./data";
 import { Highlights } from "./highlights";
+import { useKnown } from "./known";
+import { pickItem } from "./pick-item";
 import { PriceTag } from "./price";
 import { type ShelfItem, ShopShelf } from "./shop-shelf";
-import { chooseGames, type Pick, readTaste, reasonText, searchesFor } from "./taste";
+import { Similar } from "./similar";
+import { chooseGames, readTaste, searchesFor } from "./taste";
 
 const TRENDING = 12;
 const TOP = 10;
@@ -47,12 +50,12 @@ const Rating = ({ game }: { game: ShopGame }) =>
 /** Espera tudo o que muda a escolha: os destaques não podem trocar diante da pessoa. */
 function usePersonal(now: number) {
   const library = useLibrary();
-  const family = useFamily();
+  const { known, waiting: unknown } = useKnown();
   const fresh = useNew();
   const deals = useDeals();
   const top = useTop();
 
-  const waiting = [library, family, fresh, deals, top].some(({ status }) => status === "loading");
+  const waiting = unknown || [fresh, deals, top].some(({ status }) => status === "loading");
   const lists = useMemo(
     () => ({
       new: fresh.data?.games ?? [],
@@ -60,14 +63,6 @@ function usePersonal(now: number) {
       top: top.data?.games ?? [],
     }),
     [fresh.data, deals.data, top.data],
-  );
-  const known = useMemo(
-    () => ({
-      library: library.data?.games ?? [],
-      removed: library.data?.removed ?? [],
-      shared: family.data ? readGames(family.data).filter(isShared) : [],
-    }),
-    [library.data, family.data],
   );
   const taste = useMemo(
     () =>
@@ -83,26 +78,13 @@ function usePersonal(now: number) {
   return { library, known, choice, personal: taste !== null, playing: (taste?.nowShare ?? 0) > 0 };
 }
 
-/** Jogo escolhido para a pessoa, com o motivo. */
-function pickItem({ game, because }: Pick, now: number): ShelfItem {
-  const reason = because && reasonText(because, now);
-  return {
-    game,
-    price: <PriceTag game={game} now={now} />,
-    note: reason && (
-      <span className="line-clamp-2 text-muted-foreground" title={reason}>
-        {reason}
-      </span>
-    ),
-  };
-}
-
 function Shop() {
   const [now] = useState(() => Math.floor(Date.now() / 1000));
   const { library, known, choice, personal, playing } = usePersonal(now);
   const fresh = useNew();
   const deals = useDeals();
   const top = useTop();
+  const played = usePlayed();
 
   const mine = useMemo(
     () => ({
@@ -127,7 +109,12 @@ function Shop() {
     note: <Rating game={game} />,
   });
 
-  const lists = [fresh, deals, top];
+  const ranked = (games: ShopGame[], limit: number) =>
+    unique(games)
+      .slice(0, limit)
+      .map((game, index): ShelfItem => ({ game, price: status(game), rank: index + 1 }));
+
+  const lists = [fresh, deals, top, played];
   const retry = () => lists.filter((list) => list.status === "error").forEach((l) => l.retry());
   const checkedAt = Math.min(...lists.flatMap(({ data }) => data?.checkedAt ?? []));
   const unique = (games: ShopGame[]) => [
@@ -233,6 +220,8 @@ function Shop() {
         </Section>
       )}
 
+      <Similar />
+
       <Section
         id="em-alta"
         title="Em alta na Steam"
@@ -243,10 +232,21 @@ function Shop() {
           <LoadError title="A lista não carregou" onRetry={fresh.retry} />
         )}
         {fresh.data && (
-          <ShopShelf
-            label="Em alta na Steam"
-            items={unique(fresh.data.games).slice(0, TRENDING).map(publicItem)}
-          />
+          <ShopShelf label="Em alta na Steam" items={ranked(fresh.data.games, TRENDING)} />
+        )}
+      </Section>
+
+      <Section
+        id="mais-jogados"
+        title="Mais jogados"
+        about="Os jogos com mais gente jogando na Steam, no mundo todo."
+      >
+        {played.status === "loading" && <ShelfLoading />}
+        {played.status === "error" && (
+          <LoadError title="A lista não carregou" onRetry={played.retry} />
+        )}
+        {played.data && (
+          <ShopShelf label="Mais jogados" items={ranked(played.data.games, TRENDING)} />
         )}
       </Section>
 
@@ -267,14 +267,7 @@ function Shop() {
       >
         {top.status === "loading" && <ShelfLoading />}
         {top.status === "error" && <LoadError title="A lista não carregou" onRetry={top.retry} />}
-        {top.data && (
-          <ShopShelf
-            label="Mais vendidos"
-            items={unique(top.data.games)
-              .slice(0, TOP)
-              .map((game, index) => ({ game, price: status(game), rank: index + 1 }))}
-          />
-        )}
+        {top.data && <ShopShelf label="Mais vendidos" items={ranked(top.data.games, TOP)} />}
       </Section>
 
       {Number.isFinite(checkedAt) && (
@@ -293,7 +286,9 @@ export const ShopPage = () => (
   <NewProvider>
     <DealsProvider>
       <TopProvider>
-        <Shop />
+        <PlayedProvider>
+          <Shop />
+        </PlayedProvider>
       </TopProvider>
     </DealsProvider>
   </NewProvider>

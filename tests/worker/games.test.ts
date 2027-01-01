@@ -69,8 +69,8 @@ it("recomenda pelos gêneros do que se joga, sem repetir nem mostrar o que já �
   const data = await (await api.site(ana, "/api/discover")).json();
   // O jogo recente pesa mais que o antigo, e o programa não gera recomendação.
   expect(data.recommended.map((group: { because: object }) => group.because)).toEqual([
-    { appId: 70, name: "Jogo 70" },
-    { appId: 71, name: "Jogo 71" },
+    { appId: 70, name: "Jogo 70", finished: false },
+    { appId: 71, name: "Jogo 71", finished: false },
   ]);
   const ids = (games: { appId: number }[]) => games.map((item) => item.appId);
   expect(ids(data.recommended[0].games)).toEqual([7000, 7001]);
@@ -83,6 +83,16 @@ it("recomenda pelos gêneros do que se joga, sem repetir nem mostrar o que já �
     imageUrl:
       "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/b2/hero.jpg?t=1",
   });
+});
+
+it("o que a pessoa zerou vem antes do que ela mais joga", async () => {
+  await save(ana, 71, { favorite: false, status: "finished" });
+  const data = await (await api.site(ana, "/api/discover")).json();
+  expect(data.recommended.map((group: { because: object }) => group.because)).toEqual([
+    { appId: 71, name: "Jogo 71", finished: true },
+    { appId: 70, name: "Jogo 70", finished: false },
+  ]);
+  await save(ana, 71, { favorite: false, status: null });
 });
 
 it("detalha um jogo da loja, só para quem entrou e sem trailer explícito", async () => {

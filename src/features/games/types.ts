@@ -56,6 +56,11 @@ export type LocalGame = {
   /** Escolhas da própria pessoa no site. */
   favorite: boolean;
   status: GameStatus | null;
+  /**
+   * A conquista que encerra a campanha foi desbloqueada. null quando não foi ou quando não dá para
+   * saber. "counts": vale como "Finalizado", porque a pessoa não escolheu outro estado depois.
+   */
+  campaignEnd?: { at: number | null; counts: boolean } | null;
 };
 
 export type LocalEvent = {
@@ -109,5 +114,7 @@ export type AchievementsResponse = {
   player: { total: number; unlocked: [id: string, at: number | null][] } | null;
   playerCheckedAt: number | null;
   stats: [name: string, value: number][] | null;
+  /** Conquistas que só saem para quem termina a campanha. Vazia quando nenhuma diz isso. */
+  endings?: string[];
   problem: SyncState | null;
 };

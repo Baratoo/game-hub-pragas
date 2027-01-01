@@ -21,8 +21,11 @@ it("entrega ofertas com preço em centavos e descarta o que não serve", async (
     releasedAt: expect.any(Number),
     reviews: { positive: 90, count: 1000 },
     free: false,
+    familySharing: true,
     price: { now: 7497, before: 29990, percent: 75, endsAt: 2_000_000_000 },
   });
+  // Sem a marca da loja, o jogo não é dado como compartilhável.
+  expect(data.games[1]).toMatchObject({ appId: 8102, familySharing: false });
   expect(api.steam.state.queries[0]).toMatchObject({ price_filters: { min_discount_percent: 20 } });
 });
 
@@ -33,6 +36,15 @@ it("em alta traz só lançamentos recentes, e os mais vendidos seguem a ordem da
   expect(ids(top)).toEqual([8001, 8003]);
   // Sem preço informado não é o mesmo que grátis.
   expect(top.games[0]).toMatchObject({ free: true, price: null });
+});
+
+it("mais jogados seguem a ordem da Steam, e jogos bestas pedem humor ou festa em grupo", async () => {
+  // Fora: 8202, que é uma demonstração.
+  expect(ids(await list("played"))).toEqual([8201, 8203]);
+  expect(ids(await list("silly"))).toEqual([8100, 8102, 8104]);
+  expect(api.steam.state.queries[0]).toMatchObject({
+    tagids_must_match: [{ tagids: [4136] }, { tagids: [3843] }],
+  });
 });
 
 it("usa a lista guardada, renova a velha e continua no ar sem a Steam", async () => {
@@ -61,7 +73,7 @@ it("a tarefa periódica renova um pedaço por vez, sem apagar os nomes dos gêne
   await sql("INSERT INTO steam_sync SELECT id, 9999999999, 9999999999, 'ok', 'ok' FROM users");
   const saved = async () =>
     (await sql("SELECT kind FROM store_labels WHERE kind GLOB 'shop_*'")).results.length;
-  for (const total of [1, 2, 3, 4, 5, 6, 7, 7]) {
+  for (const total of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11]) {
     await pass();
     expect(await saved()).toBe(total);
   }

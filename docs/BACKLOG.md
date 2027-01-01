@@ -78,6 +78,13 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-079 | Loja: trailer nos destaques                     | P1         | Em revisão | GH-078                 |
 | GH-080 | Loja: novo visual dos destaques                 | P1         | Em revisão | GH-079                 |
 | GH-081 | Menos pausas por autorização                    | P1         | Em revisão | GH-005                 |
+| GH-082 | Fim da campanha pela conquista                  | P1         | Em revisão | GH-064                 |
+| GH-083 | Família, Jogos Bestas e família na Biblioteca   | P1         | Em revisão | GH-067, GH-071         |
+| GH-084 | Visão geral como central                        | P1         | Em revisão | GH-082                 |
+| GH-085 | Loja: rankings e acertos da interface           | P1         | Em revisão | GH-080                 |
+| GH-086 | Histórico enxuto                                | P1         | Em revisão | GH-084                 |
+| GH-087 | Início como vitrine das outras abas             | P1         | Em revisão | GH-083, GH-084, GH-086 |
+| GH-088 | Estado do jogo pelo botão direito               | P1         | Em revisão | GH-083                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -191,6 +198,86 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-005
 - [x] Nenhuma decisão ficou mais fraca, comparando as regras antiga e nova
 - [ ] Trecho com as liberações aplicado à mão por um dos responsáveis
 - [ ] Conferido em uma sessão nova nos dois computadores
+
+### GH-082: Fim da campanha pela conquista
+
+Finalizado passa a ser quem ganhou a conquista que encerra a campanha, e não quem tem 100% (D-036).
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-064
+
+- [x] Conquista do fim reconhecida pela descrição; na dúvida, o jogo fica sem classificação
+- [x] O estado escolhido pela pessoa vale mais, salvo se for anterior ao fim da campanha
+- [x] Biblioteca, filtros, página do jogo e Retomar usam a mesma regra
+- [ ] Migration `0010` aplicada no banco remoto, com autorização
+- [ ] Conferido com as contas reais
+
+### GH-083: Família, Jogos Bestas e família na Biblioteca
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-067, GH-071
+
+- [x] Gêneros e jogos em comum, próximos da família e jogos bons para comprar
+- [x] Só entra em compras o que a Steam marca como compatível com a Família Steam
+- [x] Jogos Bestas em área própria da página Família, fora das outras recomendações
+- [x] Lista da família dentro da Biblioteca: membros, números, cópias, donos, filtros, ordem e não compartilhados
+- [x] Links antigos da lista da família abrem o mesmo filtro na Biblioteca
+- [x] Um membro não vê horas, datas nem sessões de outro (D-037)
+- [ ] Conferido com a família real
+
+### GH-084: Visão geral como central
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-082
+
+- [x] Último jogo jogado, mesmo terminado ou aberto sem o coletor
+- [x] Retomar sem os que já chegaram ao fim da campanha
+- [x] Recomendações a partir do que a pessoa zerou
+- [x] Últimas sessões e ofertas, com caminho para o Histórico e a Loja
+- [ ] Conferida com as contas reais
+
+### GH-085: Loja, rankings e acertos da interface
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-080
+
+- [x] Fileira "Mais jogados" e posição numerada em "Em alta na Steam"
+- [x] Trocar de destaque não deixa o espaço vazio, e a escolha continua ao voltar
+- [x] Abrir uma prévia não move o nome e o preço das vizinhas
+- [ ] Conferida em um celular real
+
+### GH-086: Histórico enxuto
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-084
+
+- [x] Cada informação aparece uma vez: sem "Jogados recentemente", que repetia a lista
+- [x] Só o mês mais recente começa aberto; todas as sessões continuam ao alcance
+- [x] Um jogo por linha em cada dia; horário e origem de cada sessão ficam na página do jogo
+- [ ] Conferido com as contas reais
+
+### GH-087: Início como vitrine das outras abas
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-083, GH-084, GH-086
+
+A "Visão geral" passa a se chamar "Início" e leva às outras abas. Substitui a organização da GH-084.
+
+- [x] Destaque principal: continuar o último jogo. Se já foi zerado, jogos parecidos e o caminho da Loja
+- [x] Topo dividido ao meio com os lançamentos da Loja, que têm trailer; dois jogos embaixo de cada lado e mais dois nas setas
+- [x] Família: jogos bons para comprar e os que ela tem e ninguém jogou
+- [x] Biblioteca: jogos para retomar. Histórico: horas de 30 dias e últimos jogos, cada um uma vez
+- [x] Sugestões pelo que a pessoa zerou passam para a Loja
+- [x] Saem ofertas, favoritos e descobrir, que já existem na Loja e no filtro da Biblioteca
+- [ ] Conferido com as contas reais
+- [ ] `popular`, em `/api/discover`, ficou sem uso na tela: tirar do servidor em outra mudança
+
+### GH-088: Estado do jogo pelo botão direito
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-083
+
+Na Biblioteca e no Início, o estado só ocupa espaço quando existe.
+
+- [x] Jogo sem estado não mostra nada; o botão direito, a tecla de menu ou o dedo parado abre as opções
+- [x] Jogo com estado ganha uma faixa no pé da capa, com ícone e cor próprios
+- [x] A prévia do Início fecha quando o menu abre
+- [x] Página do jogo continua com a lista visível
+- [x] Falha ao guardar desfaz e avisa
+- [ ] Conferido em um celular de verdade
 
 ### GH-009: Validar no segundo computador
 

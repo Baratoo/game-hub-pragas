@@ -47,6 +47,8 @@ export async function startFakeSteam() {
     queries: [] as Record<string, unknown>[],
     /** Jogos em que a consulta de conquistas falha. */
     broken: [] as number[],
+    /** Jogos em que a conquista A diz que a campanha terminou. */
+    campaigns: [] as number[],
   };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://steam");
@@ -56,10 +58,13 @@ export async function startFakeSteam() {
       void response.writeHead(status).end(JSON.stringify(body));
     const appid = Number(url.searchParams.get("appid"));
     if (url.pathname === "/api/IPlayerService/GetGameAchievements/v1/") {
+      const english = url.searchParams.get("language") === "english";
+      const ends = english && state.campaigns.includes(appid);
       const item = (internal_name: string, percent: string, hidden = false) => ({
         internal_name,
         localized_name: `Conquista ${internal_name}`,
-        localized_desc: hidden ? "" : "Descrição",
+        localized_desc:
+          ends && internal_name === "A" ? "Complete the game." : hidden ? "" : "Descrição",
         icon: `${"a".repeat(40)}.jpg`,
         icon_gray: "../fora.jpg",
         hidden,
@@ -203,6 +208,14 @@ export async function startFakeSteam() {
       ];
       return send({ response: { ranks } });
     }
+    if (url.pathname === "/played") {
+      const ranks = [
+        { rank: 1, item: shopItem(8201, { is_free: true }) },
+        { rank: 2, item: shopItem(8202, { type: 1 }) },
+        { rank: 3, item: shopItem(8203) },
+      ];
+      return send({ response: { ranks } });
+    }
     if (url.pathname === "/tags") {
       const tags = [{ tagid: 5, name: "Ação" }, { tagid: 6, name: "Aventura" }]; // prettier-ignore
       return void response.end(JSON.stringify({ response: { tags } }));
@@ -228,7 +241,7 @@ export async function startFakeSteam() {
       ];
       const first = 8100 + (query?.start ?? 0);
       const shop_items = [
-        shopItem(first),
+        shopItem(first, { categories: { feature_categoryids: [22, 62] } }),
         shopItem(first + 1, { content_descriptorids: [3] }),
         shopItem(first + 2, { release: { steam_release_date: 1_506_693_600 } }),
         shopItem(first + 3, {
@@ -298,6 +311,7 @@ export async function startApi({ key = true } = {}) {
           STEAM_API_URL: `${steam.base}/api/`,
           STEAM_APP_URL: `${steam.base}/app`,
           STEAM_TOP_URL: `${steam.base}/top`,
+          STEAM_PLAYED_URL: `${steam.base}/played`,
           STEAM_TAGS_URL: `${steam.base}/tags`,
         },
         secrets: { ALLOWED_STEAM_IDS: `${ANA}, ${BIA}`, ...(key && { STEAM_API_KEY: KEY }) },

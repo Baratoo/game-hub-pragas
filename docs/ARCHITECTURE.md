@@ -14,7 +14,7 @@ API e loja da Steam ────────────────────
 - **Coletor:** recupera sessões antigas, acompanha as novas, guarda em SQLite e envia quando houver internet.
 - **API:** um Cloudflare Worker em TypeScript, única porta de entrada para o banco.
 - **Site:** Next.js gerado como arquivos estáticos (`output: "export"`), servidos pelo mesmo Worker. Os dados chegam pela API.
-- **Cron Trigger:** a cada dez minutos, faz um pouco do que falta: biblioteca de quem está há mais de seis horas sem leitura, conquistas, capas, listas da aba Loja (D-032), e apaga acessos vencidos (D-029).
+- **Cron Trigger:** a cada dez minutos, faz um pouco do que falta: biblioteca de quem está há mais de seis horas sem leitura, conquistas, a conquista do fim da campanha (D-036), capas, listas da aba Loja (D-032), e apaga acessos vencidos (D-029).
 
 ## Por que o site é estático
 

@@ -466,3 +466,13 @@ Não confirmado: se a chave pessoal dá acesso ao Valorant, até onde vai o hist
 - **Edições:** a Steam trata "Enhanced" e o jogo original como números diferentes. Quem tem um pode ver o outro como novidade.
 - **Cache da Cloudflare:** a [documentação](https://developers.cloudflare.com/r2/examples/cache-api/) diz que ele não tem efeito em `workers.dev`. Por isso as listas ficam no D1.
 - **Não verificado:** limite de consultas da Steam nestes endereços e o processamento na Cloudflare.
+
+## Família em grupo, mais jogados e fim da campanha (GH-082 a GH-085)
+
+01/01/2027 · Testado sem chave. Endereços sem garantia de continuidade, como os da aba Loja.
+
+- **Compatível com a Família Steam:** a loja traz a categoria 62 em cada jogo. Conferido com jogos conhecidos: Terraria e Stardew Valley têm; Red Dead Redemption 2, GTA V, EA SPORTS FC 27 e Counter-Strike 2 não têm.
+- **Mais jogados:** `ISteamChartsService/GetMostPlayedGames` devolve 100 posições, com os dados do jogo junto.
+- **Jogos Bestas:** três buscas por pares de marcadores (4136 e 3843, 4136 e 3859, 7178 e 3859), só com boas avaliações. Quanto mais no começo da lista o marcador aparece, mais o jogo sobe.
+- **Fim da campanha:** em cerca de 106 jogos reais, a descrição em inglês identificou a conquista em cerca de 55. Portal, Skyrim, Celeste, God of War e Red Dead Redemption 2 ficaram sem classificação de propósito, porque a descrição não deixa claro. É observação nossa, não informação da Steam.
+- **Não verificado:** processamento na Cloudflare e resultado com as contas reais.

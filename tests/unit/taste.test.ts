@@ -7,9 +7,11 @@ import {
   chooseGames,
   type Known,
   type Lists,
+  pairOf,
   readTaste,
   reasonText,
   searchesFor,
+  similarTo,
 } from "@/features/shop/taste";
 
 // Pessoas e jogos fictícios.
@@ -235,4 +237,35 @@ it("reconhece o mesmo jogo em outra edição", () => {
   expect(baseName("Grand Theft Auto V™ Enhanced")).toBe(baseName("Grand Theft Auto V"));
   expect(baseName("Pokéfake: Definitive Edition")).toBe("pokefake");
   expect(baseName("DARK SOULS II")).not.toBe(baseName("DARK SOULS III"));
+});
+
+it("parecidos com um jogo: os mais próximos dele, sem o que a pessoa já conhece", () => {
+  const ended = played("Zerado", [SOLO, RPG, FANTASY, CARDS], 60);
+  // Os gêneros vêm antes de marcadores gerais, como "Um jogador".
+  expect(pairOf(ended)).not.toContain(SOLO);
+  expect(pairOf({ tags: [SOLO] })).toEqual([SOLO]);
+  expect(pairOf({ tags: [] })).toEqual([]);
+
+  const owned = offer("Já tenho", [SOLO, RPG, FANTASY, CARDS]);
+  const family = offer("Na família", [SOLO, RPG, FANTASY, CARDS]);
+  const removed = offer("Removido", [SOLO, RPG, FANTASY, CARDS]);
+  const near = offer("Próximo", [SOLO, RPG, FANTASY, CARDS]);
+  const far = offer("Distante", [RACING, CARS, SOLO]);
+  const found = [
+    far,
+    owned,
+    family,
+    removed,
+    offer("Zerado Enhanced Edition", ended.tags),
+    offer("Mal avaliado", ended.tags, { reviews: { positive: 40, count: 5000 } }),
+    near,
+    near,
+  ];
+  const known: Known = {
+    library: [played("Já tenho", RACE, 1, { appId: owned.appId })],
+    removed: [removed.appId],
+    shared: [{ appId: family.appId, name: family.name }],
+  };
+  expect(similarTo(ended, found, many("Comum", RACE), known)).toEqual([near, far]);
+  expect(similarTo(ended, [], [], known)).toEqual([]);
 });

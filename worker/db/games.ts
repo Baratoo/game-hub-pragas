@@ -72,6 +72,33 @@ export async function listPlayed(db: D1Database, userId: number, now: number) {
   return results;
 }
 
+/**
+ * Jogos finalizados, do último ao primeiro: marcados pela pessoa ou com a conquista que encerra a
+ * campanha. Não precisam de sessão: valem também os de antes do site.
+ */
+export async function listFinished(db: D1Database, userId: number, limit: number) {
+  const { results } = await db
+    .prepare(
+      `SELECT app_id AS appId FROM (
+         SELECT COALESCE(r.app_id, u.app_id) AS app_id, u.status, u.updated_at AS chosen_at,
+                (SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
+                 WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))) AS ended_at
+         FROM (SELECT app_id FROM player_progress WHERE user_id = ?1 AND unlocked > 0
+               UNION SELECT app_id FROM user_games WHERE user_id = ?1 AND status = 'finished') k
+         LEFT JOIN player_progress r ON r.user_id = ?1 AND r.app_id = k.app_id
+         LEFT JOIN user_games u ON u.user_id = ?1 AND u.app_id = k.app_id
+         LEFT JOIN game_details d ON d.app_id = k.app_id
+       )
+       WHERE app_id NOT IN (SELECT app_id FROM removed_games WHERE user_id = ?1)
+         AND (status = 'finished' OR (ended_at IS NOT NULL
+           AND (status IS NULL OR (status <> 'dropped' AND ended_at > chosen_at))))
+       ORDER BY COALESCE(NULLIF(ended_at, 0), chosen_at, 0) DESC, app_id LIMIT ?2`,
+    )
+    .bind(userId, limit)
+    .all<{ appId: number }>();
+  return results.map(({ appId }) => appId);
+}
+
 /** Inclui os removidos: jogo que a pessoa tirou da biblioteca não volta como sugestão. */
 export async function listKnownIds(db: D1Database, userId: number) {
   const answers = await db.batch<{ app_id: number }>([

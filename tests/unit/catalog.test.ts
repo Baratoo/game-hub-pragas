@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import {
   buildCatalog,
+  fromFamilyLink,
   INITIAL_VIEW,
   isNeverPlayed,
   readView,
@@ -11,6 +12,7 @@ import {
   writeView,
 } from "@/features/games/catalog";
 import { mergeAchievements } from "@/features/games/game-achievements";
+import { statusOf, unfinished } from "@/features/games/library";
 import type { LocalGame } from "@/features/games/types";
 import { readGames } from "@/features/family/family";
 import type { PlaySession } from "@/lib/api";
@@ -95,6 +97,20 @@ it("combina favorito e estado, sem oferecer escolha a jogo que o servidor não c
   expect(ids({ status: ["nenhum"] })).toEqual([1, 3, 4]);
   expect(games.find((game) => game.appId === 2)?.canChoose).toBe(true);
   expect(games.find((game) => game.appId === 4)?.canChoose).toBe(false);
+});
+
+it("o fim da campanha vale como finalizado quando a pessoa não escolheu outro estado", () => {
+  const ended = (appId: number, counts: boolean, status: LocalGame["status"] = null) =>
+    local(appId, `Jogo ${appId}`, { status, campaignEnd: { at: 50, counts } });
+  const list = [ended(1, true), ended(2, false, "paused"), local(3, "Sem prova"), ended(4, true, "playing")]; // prettier-ignore
+  expect(list.map(statusOf)).toEqual(["finished", "paused", null, "finished"]);
+  expect(unfinished(list).map((game) => game.appId)).toEqual([2, 3]);
+  const catalog = buildCatalog(list, []);
+  const found = (status: string) =>
+    selectGames(catalog, { ...all, status: [status] as View["status"] }).map((game) => game.appId);
+  expect(found("finished")).toEqual([1, 4]);
+  expect(found("nenhum")).toEqual([3]);
+  expect(summarizeLibrary(catalog)).toMatchObject({ finished: 2 });
 });
 
 const steamApi = (minutes: number | null, recentMinutes: number | null = null) => ({
@@ -277,4 +293,31 @@ it("junta a família pelo número do jogo, sem duplicar nem somar", () => {
   const only = selectGames(merged, { ...INITIAL_VIEW, origin: ["familia"] });
   expect(only.map((game) => game.appId)).toContain(2);
   expect(only.map((game) => game.appId)).not.toContain(1);
+
+  const ids = (view: Partial<View>) =>
+    selectGames(merged, { ...INITIAL_VIEW, order: "nome", ...view }).map(({ appId }) => appId);
+  // O não compartilhado só aparece no filtro dele; o retirado pela pessoa, em nenhum.
+  expect(ids({})).toEqual([2, 1]);
+  expect(ids({ search: "4" })).toEqual([]);
+  expect(ids({ family: ["bloqueados"] })).toEqual([4]);
+  expect(ids({ family: ["compartilhados"] })).toEqual([2, 1]);
+  expect(ids({ family: ["repetidos"] })).toEqual([1]);
+  expect(ids({ owner: "1" })).toEqual([1]);
+  expect(ids({ owner: "2" })).toEqual([2, 1]);
+  expect(ids({ owner: "2", family: ["bloqueados"] })).toEqual([4]);
+  expect(ids({ order: "copias" })).toEqual([1, 2]);
+});
+
+it("leva os links antigos da lista da família para a Biblioteca", () => {
+  const moved = (query: string) => fromFamilyLink(new URLSearchParams(query));
+  expect(moved("")).toBeNull();
+  expect(moved("utm=x")).toBeNull();
+  expect(moved("dono=2")).toBe("/biblioteca?dono=2&familia=compartilhados&ordem=nome");
+  expect(moved("mostrar=emprestados&busca=a")).toBe(
+    "/biblioteca?busca=a&origem=familia&ordem=nome",
+  );
+  expect(moved("mostrar=jogados&ordem=copias")).toBe(
+    "/biblioteca?estado=jogados&familia=compartilhados&ordem=copias",
+  );
+  expect(moved("mostrar=toString")).toBeNull();
 });

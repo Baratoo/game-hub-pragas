@@ -52,9 +52,12 @@ export function measure(list: HTMLElement) {
 export function Shelf({
   label,
   list: { className, onScroll, ...props } = {},
+  half = false,
   children,
 }: {
   label: string;
+  /** Em meia página cabem duas capas, e as setas ficam embaixo: ao lado, cairiam sobre a outra metade. */
+  half?: boolean;
   /** Extras da lista, para quem precisa reagir ao mouse sobre a fileira inteira. */
   list?: Omit<ComponentProps<"ul">, "ref" | "id" | "aria-label" | "children">;
   children: ReactNode;
@@ -106,18 +109,24 @@ export function Shelf({
             ? "cursor-default text-muted-foreground/40"
             : "hover:bg-secondary motion-safe:active:scale-[0.97]",
           // No computador, as setas ficam nas margens da página, na altura das capas.
-          "lg:absolute lg:top-0 lg:h-[calc(var(--shelf-item)*215/460)] lg:w-9",
-          direction === 1 ? "lg:-right-10" : "lg:-left-10",
+          !half && "lg:absolute lg:top-0 lg:h-[calc(var(--shelf-item)*215/460)] lg:w-9",
+          !half && (direction === 1 ? "lg:-right-10" : "lg:-left-10"),
         )}
       >
-        <Icon aria-hidden className="size-6 lg:size-9" />
+        <Icon aria-hidden className={cn("size-6", !half && "lg:size-9")} />
       </button>
     );
   };
 
   return (
     <div className="@container relative min-w-0">
-      <div className="[--shelf-count:1.25] [--shelf-item:calc((100cqw-(var(--shelf-count)-1)*1.25rem)/var(--shelf-count))] sm:[--shelf-count:2] md:[--shelf-count:3] xl:[--shelf-count:4] 2xl:[--shelf-count:5] 3xl:[--shelf-count:6] 4xl:[--shelf-count:8] 5xl:[--shelf-count:10]">
+      <div
+        className={cn(
+          "[--shelf-count:1.25] [--shelf-item:calc((100cqw-(var(--shelf-count)-1)*1.25rem)/var(--shelf-count))] sm:[--shelf-count:2]",
+          !half &&
+            "md:[--shelf-count:3] xl:[--shelf-count:4] 2xl:[--shelf-count:5] 3xl:[--shelf-count:6] 4xl:[--shelf-count:8] 5xl:[--shelf-count:10]",
+        )}
+      >
         <ul
           id={id}
           ref={list}

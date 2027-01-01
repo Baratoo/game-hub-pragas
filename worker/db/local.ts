@@ -190,7 +190,11 @@ export async function listLocalGames(db: D1Database, userId: number) {
                 o.app_id IS NOT NULL AS owned, o.first_seen_at AS addedAt, d.kind, d.capsule_url AS capsuleUrl, d.tags,
                 r.unlocked, r.total,
                 f.first_used_at AS familyFirstAt, f.last_used_at AS familyLastAt,
-                COALESCE(u.favorite, 0) AS favorite, u.status
+                COALESCE(u.favorite, 0) AS favorite, u.status, u.updated_at AS chosenAt,
+                -- Data da conquista que encerra a campanha: zero quando a Steam não a informa e
+                -- NULL quando a pessoa não a tem ou quando não se sabe qual é.
+                (SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
+                 WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))) AS campaignEndedAt
          FROM known k JOIN games g ON g.app_id = k.app_id
          LEFT JOIN game_totals t
            ON t.user_id = ?1 AND t.app_id = k.app_id AND t.source = 'steam_local'
@@ -240,7 +244,7 @@ export async function listLocalGames(db: D1Database, userId: number) {
   };
 }
 
-type LocalGameRow = {
+export type LocalGameRow = {
   appId: number;
   name: string | null;
   imageUrl: string | null;
@@ -263,6 +267,8 @@ type LocalGameRow = {
   sessionLastAt: number | null;
   favorite: number;
   status: GameStatus | null;
+  chosenAt: number | null;
+  campaignEndedAt: number | null;
   familyFirstAt: number | null;
   familyLastAt: number | null;
 };

@@ -99,9 +99,27 @@ async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) 
       "/sessions": { items: [], next: null },
       "/local": { games, removed: [], events: [], sync },
       "/family": { family: null, games: [] },
+      "/discover": {
+        banners: [],
+        notGames: [],
+        recommended: [
+          {
+            because: { appId: 2, name: "Dragão fictício", finished: true },
+            games: [
+              {
+                appId: 950,
+                name: "Gruta fictícia",
+                imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
+                positive: 95,
+              },
+            ],
+          },
+        ],
+      },
       "/shop/new": list(many(500, "Novidade", 6, [RACING, CARS])),
       "/shop/deals": list(many(600, "Promoção", 6, [RACING, CARS], 75)),
       "/shop/top": list(TOP),
+      "/shop/played": list([offer(1, "Reino fictício"), ...many(750, "Jogado", 9, [RACING])]),
     };
     return route.fulfill({ json: answers[path] ?? {} });
   });
@@ -140,6 +158,111 @@ test("mostra sugestões pessoais com motivo, preço e desconto", async ({ page }
     page.getByText("Este site não tem vínculo com a Valve", { exact: false }),
   ).toBeVisible();
   expect(await overflow(page)).toBe(0);
+});
+
+test("sugere parecidos com o que a pessoa zerou", async ({ page, isMobile }) => {
+  await open(page);
+  const similar = page.getByRole("region", { name: "Parecidos com os seus jogos" });
+  await expect(similar.getByText("Porque você zerou Dragão fictício")).toBeVisible();
+  const game = similar.getByRole("link", { name: /Gruta fictícia/ });
+  await expect(game).toHaveAttribute("href", "https://store.steampowered.com/app/950");
+  test.skip(isMobile, "No toque, a capa é só um link.");
+  await game.hover();
+  const showcase = page.locator('[data-slot="showcase"]');
+  await expect(showcase).toContainText("Sinopse do jogo 950.");
+  await expect(showcase.getByRole("link", { name: "Ver na Steam" })).toHaveAttribute(
+    "href",
+    "https://store.steampowered.com/app/950",
+  );
+  await page.keyboard.press("Escape");
+  await expect(showcase).toHaveCount(0);
+});
+
+test("rankings numeram em alta, mais jogados e mais vendidos", async ({ page }) => {
+  await open(page);
+  for (const [name, total] of [
+    ["Em alta na Steam", 6],
+    ["Mais jogados", 10],
+    ["Mais vendidos", 10],
+  ] as const) {
+    const items = shelf(page, name);
+    await expect(items).toHaveCount(total);
+    await expect(items.first()).toContainText("1º lugar");
+    await expect(items.nth(1)).toContainText("2º lugar");
+  }
+  await expect(shelf(page, "Mais jogados").first()).toContainText("Na sua biblioteca");
+});
+
+test("o destaque escolhido nunca deixa o banner vazio e continua ao voltar para a Loja", async ({
+  page,
+  isMobile,
+}) => {
+  await open(page);
+  const area = page.getByRole("region", { name: "Destaques para você" });
+  const covers = area.locator("button[aria-pressed]");
+  await expect(covers).toHaveCount(5);
+  // A medição começa com a primeira arte já à vista: o que importa é a troca.
+  await expect(area.locator('[data-slot="highlight-art"]')).toHaveCSS("opacity", "1");
+  // Conta, quadro a quadro, se em algum momento nenhuma arte está inteira à vista.
+  await page.evaluate(() => {
+    const state = window as unknown as { empty: number; frames: number };
+    state.empty = state.frames = 0;
+    const look = () => {
+      const arts = [...document.querySelectorAll('[data-slot="highlight-art"]')];
+      state.frames += 1;
+      if (!arts.some((art) => getComputedStyle(art).opacity === "1")) state.empty += 1;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  for (const index of [2, 4, 1, 3]) {
+    await covers.nth(index).click();
+    await expect(covers.nth(index)).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(area.locator('[data-slot="highlight-art"]')).toHaveCount(1);
+  const seen = await page.evaluate(() => {
+    const { empty, frames } = window as unknown as { empty: number; frames: number };
+    return { empty, frames };
+  });
+  expect(seen.frames).toBeGreaterThan(10);
+  expect(seen.empty).toBe(0);
+
+  const chosen = await area.getByRole("heading", { level: 3 }).textContent();
+  const visit = async (name: string) => {
+    if (isMobile) await page.getByRole("button", { name: "Abrir o menu" }).click();
+    await page.getByRole("link", { name, exact: true }).click();
+  };
+  await visit("Computadores");
+  await expect(page.getByRole("heading", { level: 1, name: "Computadores" })).toBeVisible();
+  await visit("Loja");
+  await expect(area.getByRole("heading", { level: 3 })).toHaveText(chosen!);
+});
+
+test("ao abrir uma prévia, o texto das vizinhas não sai do lugar na vertical", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "No toque, a capa é só um link.");
+  await open(page);
+  // Só as capas: a prévia aberta também tem uma lista, a de gêneros.
+  const items = page
+    .getByRole("list", { name: "Ofertas que combinam com você", exact: true })
+    .locator("> li");
+  await items.first().scrollIntoViewIfNeeded();
+  const textTop = () =>
+    items.nth(1).evaluate((item) => {
+      const text = item.querySelector("[title]")!.getBoundingClientRect();
+      return Math.round(text.top - item.getBoundingClientRect().top);
+    });
+  const before = await textTop();
+  await items.first().hover();
+  await expect(items.first().locator('[data-slot="shop-preview"]')).toBeVisible();
+  for (let frame = 0; frame < 6; frame++) {
+    expect(await textTop()).toBe(before);
+    await page.waitForTimeout(50);
+  }
+  // Aberta, a capa não mantém o contorno de quando era só capa.
+  await expect(items.first()).not.toHaveClass(/group\/game/);
 });
 
 test("os destaques trocam só pela pessoa, também com o teclado", async ({ page }) => {
@@ -186,6 +309,20 @@ test("o destaque toca o trailer no banner, um por vez e só com o mouse ou o foc
   await expect(page.locator("video")).toHaveCount(1);
   expect(await height()).toBe(before);
 
+  // Depois do clique, sair dali não para o trailer: só chegar às fileiras de baixo.
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(600);
+  await expect(area.locator("video")).toHaveCount(1);
+  const recommended = page.getByRole("region", { name: "Recomendados para você" });
+  await recommended.getByRole("heading", { level: 2 }).hover();
+  await expect(page.locator("video")).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(600);
+  await expect(page.locator("video")).toHaveCount(0);
+
+  // Sem clique, continua só com o mouse em cima.
+  await area.getByRole("heading", { level: 3 }).hover();
+  await expect(area.locator("video")).toHaveCount(1);
   await page.mouse.move(0, 0);
   await expect(page.locator("video")).toHaveCount(0);
   await page.keyboard.press("Tab");
@@ -258,7 +395,7 @@ test("falha de uma lista não derruba as outras", async ({ page }) => {
 });
 
 test("sem a Steam, explica o que fazer", async ({ page }) => {
-  await open(page, { broken: ["/shop/new", "/shop/deals", "/shop/top"] });
+  await open(page, { broken: ["/shop/new", "/shop/deals", "/shop/top", "/shop/played"] });
   await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
 });

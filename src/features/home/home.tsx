@@ -1,29 +1,34 @@
 "use client";
 
 import { PlayIcon } from "lucide-react";
-import Link from "next/link";
 
-import { GameBanner } from "@/components/game-banner";
-import { heroImage } from "@/components/steam-image";
-import { GameLink, gamePath, gameTitle } from "@/components/game-link";
+import { GameLink, gamePath } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, formatDuration, formatHours } from "@/features/history/format";
+import { GroupProvider } from "@/features/family/data";
+import { GameCard } from "@/features/games/game-card";
+import { lastPlayedAt, statusOf, unfinished, useLibrary } from "@/features/games/library";
+import type { LocalGame } from "@/features/games/types";
 import { LoadError, NoSessions, SignedOut } from "@/features/history/messages";
 import { useSessions } from "@/features/history/sessions";
-import { GameCard, GameChoices } from "@/features/games/game-card";
-import { playedSeconds, unfinished, useLibrary } from "@/features/games/library";
-import type { LocalGame } from "@/features/games/types";
 import { Page, Section } from "@/features/shell/page";
-import type { PlaySession } from "@/lib/api";
+import { DealsProvider, NewProvider, SillyProvider, TopProvider } from "@/features/shop/data";
 import { playUrl } from "@/lib/links";
-import { cn } from "@/lib/utils";
 
-import { type StoreGame, useDiscover } from "./discover";
-import { Shelf, SHELF_ITEM, StoreCard } from "./shelf";
-import { Showcase, Tags, useStoreDetails } from "./showcase";
+import { Continue } from "./continue";
+import { useDiscover } from "./discover";
+import { FamilyPicks } from "./family-picks";
+import { GoTo } from "./go-to";
+import { HALF_ITEMS, Halves } from "./halves";
+import { HistorySummary } from "./history-summary";
+import { Part } from "./part";
+import { Shelf, SHELF_ITEM } from "./shelf";
+import { Showcase } from "./showcase";
+import { StoreNews } from "./store-news";
 
 const RESUME = 12;
+/** A data da Steam e o fim da sessão diferem por instantes: só vale como mais novo depois disto. */
+const MARGIN = 10 * 60;
 
 /** Jogo da pessoa em uma fileira: a capa se expande com o mouse. */
 function ShelfGame({ game }: { game: LocalGame }) {
@@ -49,82 +54,23 @@ function ShelfGame({ game }: { game: LocalGame }) {
   );
 }
 
-function Continue({
-  session,
-  game,
-  banner,
-}: {
-  session: PlaySession;
-  game: LocalGame | undefined;
-  banner: string | undefined;
-}) {
-  const title = gameTitle(session);
-  const details = useStoreDetails(session.appId);
-  return (
-    <section
-      aria-labelledby="continuar"
-      className={cn(
-        "relative overflow-hidden rounded-lg bg-card",
-        // Em tela muito larga, o texto vai para o lado: em cima, o banner tomaria a tela toda.
-        "3xl:grid 3xl:grid-cols-[65%_35%]",
-      )}
-    >
-      <GameBanner
-        game={session}
-        // O endereço conhecido não espera a loja; o dela cobre os jogos novos.
-        sources={[heroImage(session.appId), banner]}
-        className="aspect-460/215 w-full sm:aspect-1920/620 3xl:h-full"
-      />
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 p-5 sm:p-6 lg:px-8 3xl:content-center">
-        <div className="flex min-w-0 flex-col gap-2 3xl:w-full">
-          <h2 id="continuar" className="text-sm text-brand-text">
-            Continuar jogando
-          </h2>
-          <p className="text-3xl leading-none type-title wrap-anywhere xl:text-5xl">
-            <GameLink game={session} className="focus-visible:after:ring-inset" />
-          </p>
-          <p className="text-muted-foreground">
-            Última sessão em {formatDate(session.startedAt)}, por{" "}
-            {formatDuration(session.endedAt - session.startedAt)}
-          </p>
-          {game && playedSeconds(game) > 0 && (
-            <p className="text-muted-foreground">{formatHours(playedSeconds(game))} no total</p>
-          )}
-        </div>
-        <div className="relative z-10 flex flex-wrap items-start gap-3">
-          <a href={playUrl(session.appId)} className={buttonVariants({ size: "lg" })}>
-            <PlayIcon aria-hidden />
-            Jogar<span className="sr-only"> {title} pela Steam</span>
-          </a>
-          {game && <GameChoices game={game} className="w-56 pt-1" />}
-        </div>
-        {/* Por último: a sinopse não pode empurrar o botão Jogar para fora da primeira tela. */}
-        {details && (
-          <div className="flex w-full flex-col gap-3">
-            <Tags tags={details.tags} />
-            {details.about && <p className="max-w-[70ch] text-pretty">{details.about}</p>}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-const Suggestion = ({ game }: { game: StoreGame }) => (
-  <StoreCard game={game}>
-    <span className="text-muted-foreground">{game.positive}% de avaliações positivas</span>
-  </StoreCard>
+/** Jogos começados e parados. Em meia página, só os primeiros. */
+const Resume = ({ games, half }: { games: LocalGame[]; half?: boolean }) => (
+  <Part id="retomar" title="Retomar">
+    {games.length > 0 ? (
+      <Shelf label="Jogos para retomar" half={half}>
+        {games.map((game) => (
+          <ShelfGame key={game.appId} game={game} />
+        ))}
+      </Shelf>
+    ) : (
+      <p className="text-muted-foreground">Nenhum outro jogo começado para retomar.</p>
+    )}
+  </Part>
 );
 
-const ShelfSkeleton = () => (
-  <div role="status">
-    <span className="sr-only">Carregando jogos…</span>
-    <Skeleton className="h-52" />
-  </div>
-);
-
-/** O que jogar, continuar e descobrir. Os números ficam no Histórico. */
-export function Home() {
+/** O último jogo e as novidades lado a lado; abaixo, uma vitrine das outras abas. */
+function Overview() {
   const sessions = useSessions();
   const library = useLibrary();
   const discover = useDiscover();
@@ -135,131 +81,111 @@ export function Home() {
     ...(discover.data?.notGames ?? []),
     ...games.filter((game) => game.program).map((game) => game.appId),
   ]);
-  const closed = (appId: number) => {
-    const status = byId.get(appId)?.status;
-    return status === "finished" || status === "dropped";
-  };
-  const last = sessions.items.find(({ appId }) => !programs.has(appId) && !closed(appId));
+  const played = sessions.items.filter(({ appId }) => !programs.has(appId));
+  const [session] = played;
+  const latest = games
+    .filter((game) => !programs.has(game.appId) && lastPlayedAt(game) > 0)
+    .reduce<LocalGame | undefined>(
+      (best, game) => (!best || lastPlayedAt(game) > lastPlayedAt(best) ? game : best),
+      undefined,
+    );
+  // Jogado em um computador sem o coletor: não há sessão, mas a Steam sabe a data.
+  const elsewhere =
+    latest && lastPlayedAt(latest) > (session?.endedAt ?? 0) + MARGIN ? latest : undefined;
+  const last = elsewhere ?? session;
+  const lastSession = elsewhere ? undefined : session;
+  const lastGame = last && byId.get(last.appId);
+  const finished = lastGame !== undefined && statusOf(lastGame) === "finished";
   // Espera a biblioteca e a loja para o destaque não trocar de jogo diante da pessoa.
   const deciding =
     library.status === "loading" ||
     discover.status === "loading" ||
-    (!last && sessions.status === "loading");
+    // A data da biblioteca chega antes das sessões: sem esperar, o destaque trocaria depois.
+    (!session && sessions.status === "loading");
   const resume = unfinished(games)
     .filter(({ appId }) => appId !== last?.appId && !programs.has(appId))
     .slice(0, RESUME);
-  const favorites = games.filter((game) => game.favorite);
+  /** Nada jogado até agora: o primeiro passo é instalar o coletor. */
+  const empty = sessions.status === "ready" && !last && !deciding;
 
+  if (library.status === "out") {
+    return (
+      <Page title="Início">
+        <SignedOut />
+      </Page>
+    );
+  }
   return (
-    <Page title="Visão geral" hideTitle>
-      {sessions.status === "ready" && sessions.items.length === 0 ? (
-        <NoSessions />
-      ) : sessions.status === "error" && sessions.items.length === 0 ? (
-        <LoadError title="Não foi possível carregar o último jogo" onRetry={sessions.retry} />
-      ) : deciding ? (
-        <div role="status">
-          <span className="sr-only">Carregando o último jogo…</span>
-          <Skeleton className="h-80 lg:h-120" />
-        </div>
-      ) : (
-        last && (
+    <Page title="Início" hideTitle>
+      <Halves>
+        {last && !deciding ? (
           <Continue
-            session={last}
-            game={byId.get(last.appId)}
+            played={last}
+            session={lastSession}
+            game={lastGame}
             banner={discover.data?.banners.find(({ appId }) => appId === last.appId)?.imageUrl}
-          />
-        )
-      )}
-
-      {library.status === "out" && <SignedOut />}
-      {library.status === "error" && (
-        <LoadError title="Não foi possível carregar seus jogos" onRetry={library.retry} />
-      )}
-      {library.status === "loading" && <ShelfSkeleton />}
-      {library.status === "ready" && resume.length > 0 && (
-        <Section
-          id="retomar"
-          title="Retomar"
-          about="Jogos começados que você não marcou como finalizados ou abandonados."
-          action={
-            <Link
-              href="/biblioteca"
-              prefetch={false}
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              Ver a biblioteca
-            </Link>
-          }
-        >
-          <Shelf label="Jogos para retomar">
-            {resume.map((game) => (
-              <ShelfGame key={game.appId} game={game} />
-            ))}
-          </Shelf>
-        </Section>
-      )}
-
-      {discover.status === "loading" && <ShelfSkeleton />}
-      {discover.data && discover.data.recommended.length > 0 && (
-        <Section
-          id="recomendados"
-          title="Recomendados para você"
-          about="Da loja da Steam, com os mesmos gêneros do que você mais joga ultimamente."
-        >
-          <div className="flex flex-col gap-6">
-            {discover.data.recommended.map(({ because, games: similar }) => (
-              <div key={because.appId} className="flex min-w-0 flex-col gap-3">
-                <h3 className="text-muted-foreground">
-                  Porque você jogou{" "}
-                  <span className="relative inline-block font-semibold text-foreground">
-                    <GameLink game={because} />
-                  </span>
-                </h3>
-                <Shelf label={`Parecidos com ${because.name}`}>
-                  {similar.map((game) => (
-                    <Suggestion key={game.appId} game={game} />
-                  ))}
-                </Shelf>
+          >
+            {library.status === "error" ? (
+              <LoadError title="Não foi possível carregar seus jogos" onRetry={library.retry} />
+            ) : (
+              <Resume half games={resume.slice(0, HALF_ITEMS)} />
+            )}
+          </Continue>
+        ) : (
+          <div className="min-w-0 lg:row-span-3">
+            {empty ? (
+              <NoSessions />
+            ) : sessions.status === "error" ? (
+              <LoadError title="Não foi possível carregar o último jogo" onRetry={sessions.retry} />
+            ) : (
+              <div role="status" className="h-full">
+                <span className="sr-only">Carregando o último jogo…</span>
+                <Skeleton className="h-96 lg:h-full lg:min-h-160" />
               </div>
-            ))}
+            )}
           </div>
-        </Section>
-      )}
+        )}
+        <StoreNews />
+      </Halves>
+      <FamilyPicks />
 
-      {library.status === "ready" && games.length > 0 && (
-        <Section id="favoritos" title="Favoritos">
-          {favorites.length > 0 ? (
-            <Shelf label="Jogos favoritos">
-              {favorites.map((game) => (
-                <ShelfGame key={game.appId} game={game} />
-              ))}
-            </Shelf>
-          ) : (
-            <p className="text-muted-foreground">
-              Nenhum favorito ainda. Toque na estrela de um jogo, aqui ou na Biblioteca.
-            </p>
-          )}
-        </Section>
-      )}
-
-      {discover.status === "error" && (
-        <LoadError title="A loja da Steam não respondeu" onRetry={discover.retry}>
-          Sem ela não há recomendações. O resto da página continua valendo.
-        </LoadError>
-      )}
-      {discover.data && discover.data.popular.length > 0 && (
+      {/* Sem jogo zerado, o que retomar e o caminho da Biblioteca já estão no topo. */}
+      {finished && (
         <Section
-          id="descobrir"
-          title="Descobrir"
-          about="Os mais procurados da Steam que não aparecem nos seus jogos."
+          id="biblioteca"
+          title="Na sua Biblioteca"
+          action={<GoTo href="/biblioteca">Abrir a Biblioteca</GoTo>}
         >
-          <Shelf label="Jogos para descobrir">
-            {discover.data.popular.map((game) => (
-              <Suggestion key={game.appId} game={game} />
-            ))}
-          </Shelf>
+          <Resume games={resume} />
         </Section>
+      )}
+
+      {played.length > 0 ? (
+        <HistorySummary sessions={played} complete={sessions.status === "ready"} />
+      ) : (
+        // Sem nenhum jogo, estes avisos já estão mais acima.
+        last &&
+        !deciding &&
+        (sessions.status === "error" ? (
+          <LoadError title="Não foi possível carregar as sessões" onRetry={sessions.retry} />
+        ) : (
+          <NoSessions />
+        ))
       )}
     </Page>
   );
 }
+
+export const Home = () => (
+  <NewProvider>
+    <DealsProvider>
+      <TopProvider>
+        <SillyProvider>
+          <GroupProvider>
+            <Overview />
+          </GroupProvider>
+        </SillyProvider>
+      </TopProvider>
+    </DealsProvider>
+  </NewProvider>
+);

@@ -28,9 +28,9 @@ export function Avatar({ member, className }: { member: Member; className?: stri
 export const ownersText = (owners: Member[]) =>
   new Intl.ListFormat("pt-BR").format(owners.map(memberName));
 
-/** De quem é cada cópia do jogo. */
-export function Owners({ owners }: { owners: Member[] }) {
-  const text = ownersText(owners);
+/** De quem é cada cópia do jogo. "borrowed" quando nenhuma é da própria pessoa. */
+export function Owners({ owners, borrowed }: { owners: Member[]; borrowed: boolean }) {
+  const text = `${borrowed ? "Da família" : "Cópias"}: ${ownersText(owners)}`;
   return (
     <p className="flex min-w-0 items-center gap-2" title={text}>
       <span className="flex shrink-0 -space-x-1">
@@ -38,11 +38,8 @@ export function Owners({ owners }: { owners: Member[] }) {
           <Avatar key={owner.steamId} member={owner} className="size-5 ring-1 ring-background" />
         ))}
       </span>
-      <span className={cn("truncate", owners.length > 1 && "sr-only")}>
-        <span className="sr-only">Cópia de </span>
-        {text}
-      </span>
-      {owners.length > 1 && <span className="shrink-0">{owners.length} cópias</span>}
+      <span className={cn("truncate", owners.length > 1 && "sr-only")}>{text}</span>
+      {owners.length > 1 && <span className="truncate">{owners.length} cópias</span>}
     </p>
   );
 }

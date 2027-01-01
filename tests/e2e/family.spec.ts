@@ -34,6 +34,50 @@ const FAMILY = {
     game(1, "Aventura emprestada", ["2"], { minutes: 120, lastPlayedAt: now - 86400 }),
     game(2, "Corrida de todos", ["1", "2", "3"]),
     game(3, "Desafio bloqueado", ["2"], { excluded: 1 }),
+    game(4, "Cozinha maluca", ["1", "2"], { tags: [4136, 1685] }),
+    game(5, "Um nome de jogo muito comprido ".repeat(4), ["2", "3"], { tags: [19, 122, 1685] }),
+  ],
+};
+
+const [ACTION, RPG, COOP, FUNNY] = [19, 122, 1685, 4136];
+const offer = (appId: number, name: string, tags: number[], change = {}) => ({
+  appId,
+  name,
+  imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
+  bannerUrl: null,
+  tags,
+  releasedAt: now - 9e7,
+  reviews: { positive: 95, count: 5000 },
+  free: false,
+  familySharing: true,
+  price: { now: 5000, before: 10_000, percent: 50, endsAt: now + 86_400 },
+  ...change,
+});
+const SHOP: Record<string, object[]> = {
+  deals: [
+    offer(50, "Compartilhável", [ACTION, RPG, COOP]),
+    offer(51, "Não compartilhável", [ACTION, RPG], { familySharing: false }),
+    offer(1, "Aventura emprestada", [ACTION, RPG]),
+  ],
+  silly: [
+    offer(60, "Besta à venda", [FUNNY, COOP]),
+    offer(61, "Besta de graça", [FUNNY, COOP], { free: true, price: null }),
+    offer(62, "Besta sem família", [FUNNY, COOP], { familySharing: false }),
+  ],
+};
+const person = (steamId: string, tags: [number, number][]) => ({ steamId, games: 9, tags });
+const GROUP = {
+  people: [person("1", [[ACTION, 1], [RPG, 0.8]]), person("2", [[RPG, 1], [ACTION, 0.7]])], // prettier-ignore
+  games: [
+    {
+      appId: 2,
+      name: "Corrida de todos",
+      imageUrl: null,
+      tags: [],
+      owners: ["1", "2"],
+      players: ["1", "2"],
+      finished: [],
+    },
   ],
 };
 
@@ -83,27 +127,168 @@ async function open(
       json: { list: [], player: null, playerCheckedAt: null, stats: null, problem: null },
     }),
   );
+  await page.route("**/api/shop/**", (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").at(-1)!;
+    return route.fulfill({ json: { games: SHOP[name] ?? [], checkedAt: now } });
+  });
+  await page.route("**/api/discover", (route) =>
+    route.fulfill({ json: { banners: [], notGames: [], recommended: [] } }),
+  );
+  await page.route("**/api/family/group", (route) => route.fulfill({ json: GROUP }));
   await page.route("**/api/family", (route) =>
     route.fulfill({ status, json: family ?? { family: null, games: [] } }),
   );
   await page.goto(path);
 }
-const names = (page: Page, list = "Jogos da família") =>
+const names = (page: Page, list = "Jogos") =>
   page.getByRole("list", { name: list }).getByRole("heading", { level: 3 });
 
-test("mostra a família, filtra por dono e guarda no endereço", async ({ page }) => {
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const row = (page: Page, list: string) =>
+  page.getByRole("list", { name: list, exact: true }).getByRole("listitem");
+
+test("gosto comum, próximos jogos e compras só compatíveis, em uma página", async ({ page }) => {
   await open(page, "/familia");
-  await expect(page.getByRole("heading", { level: 1, name: "Família Steam" })).toBeVisible();
-  await expect(names(page)).toHaveText(["Aventura emprestada", "Corrida de todos"]);
+  await expect(page.getByRole("heading", { level: 1, name: "Família", exact: true })).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "O gosto da família",
+    "Jogos em comum",
+    "Próximos para jogar",
+    "Jogos bons para comprar",
+    "Jogos Bestas",
+  ]);
+  const people = page.getByRole("list", { name: "Quem está na conta" });
+  await expect(people.getByRole("listitem")).toHaveText([/Você/, /Bia/]);
+  // Caio não usa o site: aparece como fora da conta, sem gosto inventado.
+  await expect(page.getByText(/Fora da conta por enquanto: Caio/)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Gêneros" }).first()).toContainText("RPG");
+
+  await expect(row(page, "Jogos em comum").first()).toContainText("Todos já jogaram");
+  const next = row(page, "Próximos para jogar");
+  await expect(next).toHaveCount(1);
+  await expect(next).toContainText("2 cópias: até 2 jogam juntos");
+
+  const buy = row(page, "Jogos bons para comprar");
+  await expect(buy).toHaveCount(1);
+  await expect(buy).toContainText("Compartilhável");
+  await expect(buy).toContainText("que todos jogam");
+  // Os bestas ficam só na área deles.
+  for (const list of ["Próximos para jogar", "Jogos bons para comprar"]) {
+    await expect(row(page, list).filter({ hasText: /Cozinha maluca|Besta/ })).toHaveCount(0);
+  }
+  await expect(page.getByRole("link", { name: "Ver na Biblioteca" })).toHaveAttribute(
+    "href",
+    "/biblioteca?familia=compartilhados",
+  );
+  expect(await overflow(page)).toBe(0);
+});
+
+test("o Início mostra o que a família pode comprar e o que está parado", async ({ page }) => {
+  await open(page, "/");
+  const family = page.getByRole("region", { name: "Na sua Família" });
+  await expect(family.getByRole("link", { name: "Abrir a Família" })).toHaveAttribute(
+    "href",
+    "/familia",
+  );
+  const buy = row(page, "Jogos bons para comprar");
+  await expect(buy).toHaveCount(1);
+  await expect(buy).toContainText("Compartilhável");
+  // Sem o que alguém já jogou, o bloqueado nem os bestas.
+  const parked = row(page, "Vocês têm e ainda não jogaram");
+  await expect(parked).toHaveCount(1);
+  await expect(parked).toContainText("Bia e Caio têm");
+  await expect(parked).toContainText("2 cópias");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("uma falha da família não derruba o Início", async ({ page }) => {
+  await open(page, "/", FAMILY, 500);
+  await expect(page.getByText("A família não carregou")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Novidades da Loja" })).toBeVisible();
+});
+
+test("Jogos Bestas têm área própria na página da família", async ({ page }) => {
+  await open(page, "/familia");
+  await expect(page.getByRole("region", { name: "Jogos Bestas", exact: true })).toBeVisible();
+  await expect(row(page, "Jogos Bestas da família")).toContainText(["Cozinha maluca"]);
+  await expect(
+    page.getByRole("heading", { level: 3, name: "Jogos Bestas para comprar" }),
+  ).toBeVisible();
+  await expect(row(page, "Jogos Bestas para comprar")).toHaveCount(1);
+  await expect(row(page, "Jogos Bestas para comprar")).toContainText("Besta à venda");
+  await expect(row(page, "Jogos Bestas de graça")).toContainText(["Besta de graça"]);
+  await expect(page.getByText("Besta sem família")).toHaveCount(0);
+  expect(await overflow(page)).toBe(0);
+});
+
+test("uma falha no grupo ou na loja não derruba o resto da família", async ({ page }) => {
+  await open(page, "/familia");
+  await page.route("**/api/shop/**", (route) => route.fulfill({ status: 502, json: {} }));
+  await page.reload();
+  // Uma vez em cada lugar que depende dela: compras e Jogos Bestas.
+  await expect(page.getByText(/A loja da Steam não respondeu/)).toHaveCount(2);
+  await expect(row(page, "Próximos para jogar")).toHaveCount(1);
+  await expect(row(page, "Jogos Bestas da família")).toHaveCount(1);
+  await page.route("**/api/family/group", (route) => route.fulfill({ status: 500, json: {} }));
+  await page.reload();
+  await expect(page.getByText("Não foi possível juntar os gostos")).toBeVisible();
+  await page.goto("/biblioteca");
+  await expect(names(page)).toHaveCount(4);
+});
+
+test("com uma pessoa só no site, explica o que falta", async ({ page }) => {
+  await open(page, "/familia");
+  await page.route("**/api/family/group", (route) =>
+    route.fulfill({ json: { people: GROUP.people.slice(0, 1), games: [] } }),
+  );
+  await page.reload();
+  await expect(page.getByText(/Ainda falta gente para falar em gosto da família/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Jogos bons para comprar" })).toHaveCount(0);
+});
+
+/** Marca uma opção no painel de filtros e o fecha. */
+async function mark(page: Page, option: string) {
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await page.getByRole("dialog", { name: "Filtros" }).getByText(option, { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Filtros" })).toBeHidden();
+}
+
+test("a Biblioteca mostra a família, filtra por dono e guarda no endereço", async ({ page }) => {
+  await open(page, "/biblioteca?ordem=nome");
+  const family = page.getByRole("region", { name: "Na sua família" });
+  await expect(family).toContainText("4 jogos compartilhados, com 8 cópias somando todos");
+  await expect(family).toContainText("2 que você não tem e 3 com mais de uma cópia");
+  await expect(family).toContainText("Fora dessa conta, 1 não é compartilhado");
+  await expect(family.getByRole("button", { name: /Bia/ })).toContainText("4 jogos1 exclusivo");
+  await expect(names(page)).toHaveText([
+    "Aventura emprestada",
+    "Corrida de todos",
+    "Cozinha maluca",
+    /^Um nome de jogo/,
+  ]);
   await expect(page.getByText("3 cópias", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: /Caio/ }).click();
-  await expect(names(page)).toHaveText(["Corrida de todos"]);
-  await expect(page).toHaveURL(/dono=3/);
+  const caio = family.getByRole("button", { name: /Caio/ });
+  await caio.click();
+  await expect(caio).toHaveAttribute("aria-pressed", "true");
+  await expect(names(page)).toHaveText(["Corrida de todos", /^Um nome de jogo/]);
+  await expect(page).toHaveURL(/dono=3&ordem=nome/);
+  await page.reload();
+  await expect(names(page)).toHaveText(["Corrida de todos", /^Um nome de jogo/]);
+  await page.getByRole("button", { name: "Tirar o filtro Família Steam: Jogos de Caio" }).click();
+  await expect(names(page)).toHaveCount(4);
+
+  await mark(page, "Mais de uma cópia");
+  await expect(names(page)).toHaveCount(3);
   await page.getByRole("button", { name: "Limpar filtros" }).click();
-  await page.getByLabel("Mostrar").selectOption("bloqueados");
+  // O que a Steam não empresta só aparece aqui, com o motivo e sem o botão de jogar.
+  await mark(page, "Não compartilhados");
   await expect(names(page)).toHaveText(["Desafio bloqueado"]);
   await expect(page.getByText("A distribuidora não permite compartilhar")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Jogar Desafio bloqueado" })).toBeHidden();
 
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -111,10 +296,26 @@ test("mostra a família, filtra por dono e guarda no endereço", async ({ page }
   expect(extra).toBe(0);
 });
 
+test("link antigo da lista da família abre o mesmo na Biblioteca", async ({ page }) => {
+  await open(page, "/familia?dono=3");
+  await expect(page).toHaveURL(/\/biblioteca\?dono=3&familia=compartilhados&ordem=nome$/);
+  await expect(names(page)).toHaveText(["Corrida de todos", /^Um nome de jogo/]);
+  await page.goto("/biblioteca?dono=999");
+  await expect(names(page)).toHaveCount(4);
+});
+
+test("sem família conectada, a Biblioteca não mostra a parte dela", async ({ page }) => {
+  await open(page, "/biblioteca", null);
+  await expect(page.getByRole("heading", { level: 1, name: "Biblioteca" })).toBeVisible();
+  await expect(page.getByText("Nenhuma sessão ainda")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Na sua família" })).toHaveCount(0);
+});
+
 test("os jogos da família entram na Biblioteca e têm página", async ({ page }) => {
   await open(page, "/biblioteca");
-  await expect(names(page, "Jogos")).toHaveText(["Aventura emprestada", "Corrida de todos"]);
-  await expect(page.getByText("Da família: Bia")).toBeVisible();
+  await expect(names(page, "Jogos").first()).toHaveText("Aventura emprestada");
+  await expect(names(page, "Jogos")).toHaveCount(4);
+  await expect(page.getByText("Da família: Bia", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Aventura emprestada", exact: true }).click();
   await expect(page.getByText("Compartilhado pela família, por Bia")).toBeVisible();
   await expect(page.getByText("Uma cópia: só uma pessoa joga por vez.")).toBeVisible();

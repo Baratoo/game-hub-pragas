@@ -244,6 +244,47 @@ export async function readSync(db: D1Database, userId: number, retryBefore: numb
   };
 }
 
+// ---- Fim da campanha
+
+/**
+ * Jogos em que alguém tem conquistas e ainda não se sabe quais delas encerram a campanha, dos lidos
+ * por último em diante. A lista muda pouco: volta a ser lida depois de alguns meses.
+ */
+export async function gamesWithoutEndings(db: D1Database, before: number, limit: number) {
+  const { results } = await db
+    .prepare(
+      `SELECT p.app_id AS appId FROM player_progress p
+       LEFT JOIN game_details d ON d.app_id = p.app_id
+       WHERE p.unlocked > 0 AND COALESCE(d.endings_checked_at, 0) < ?1
+       GROUP BY p.app_id ORDER BY d.endings_checked_at IS NOT NULL, MAX(p.checked_at) DESC, p.app_id
+       LIMIT ?2`,
+    )
+    .bind(before, limit)
+    .all<{ appId: number }>();
+  return results.map((row) => row.appId);
+}
+
+/** "endings" é null quando a Steam falhou: mantém o que já se sabia. */
+export async function saveEndings(
+  db: D1Database,
+  results: { appId: number; endings: string[] | null; checkedAt: number }[],
+) {
+  const rows = results.map(({ appId, endings, checkedAt }) => [
+    appId,
+    endings && JSON.stringify(endings),
+    checkedAt,
+  ]);
+  await db
+    .prepare(
+      `INSERT INTO game_details (app_id, checked_at, endings, endings_checked_at)
+       SELECT value ->> 0, 0, value ->> 1, value ->> 2 FROM json_each(?1) WHERE true
+       ON CONFLICT (app_id) DO UPDATE SET endings = COALESCE(excluded.endings, endings),
+         endings_checked_at = excluded.endings_checked_at`,
+    )
+    .bind(JSON.stringify(rows))
+    .run();
+}
+
 // ---- Catálogo público, igual para todos
 
 const DAY = 24 * 60 * 60;
@@ -361,7 +402,7 @@ export async function saveLabels(
 export async function readAchievements(db: D1Database, userId: number, appId: number) {
   const row = await db
     .prepare(
-      `SELECT d.achievements AS list, d.achievements_checked_at AS listCheckedAt,
+      `SELECT d.achievements AS list, d.achievements_checked_at AS listCheckedAt, d.endings,
               p.unlocked, p.total, p.items, p.checked_at AS checkedAt, p.minutes_seen AS minutesSeen,
               p.stats, p.stats_checked_at AS statsCheckedAt,
               (SELECT MAX(minutes) FROM game_totals WHERE user_id = ?1 AND app_id = ?2) AS minutes,
@@ -374,6 +415,7 @@ export async function readAchievements(db: D1Database, userId: number, appId: nu
     .first<{
       list: string | null;
       listCheckedAt: number | null;
+      endings: string | null;
       unlocked: number | null;
       total: number | null;
       items: string | null;

@@ -23,7 +23,7 @@ import { api, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const MAIN = [
-  { href: "/", label: "Visão geral", icon: HouseIcon },
+  { href: "/", label: "Início", icon: HouseIcon },
   { href: "/historico", label: "Histórico", icon: HistoryIcon },
   { href: "/biblioteca", label: "Biblioteca", icon: LibraryBigIcon },
   { href: "/familia", label: "Família", icon: UsersIcon },
