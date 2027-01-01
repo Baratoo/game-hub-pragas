@@ -476,4 +476,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 
 - **Feito:** a versão do Início preparada em paralelo foi comparada com a `main`, que já cobre o pedido. Dela ficou só uma correção: favoritar ou marcar um jogo refazia o cálculo de gosto na hora e trocava as novidades diante da pessoa. Agora o gosto novo vale na próxima visita à página.
 - **Não comprovado:** o uso com contas reais.
-- **Próximo passo:** publicar, com autorização. Sem migration.
+- **Publicado depois:** site 0.1.99, versão `5cffd013`, com autorização e sem migration. Páginas no ar e API fechada sem entrada; nenhuma conta foi usada.
+- **Próximo passo:** favoritar um jogo no Início com uma conta real e conferir que as novidades ficam no lugar.
