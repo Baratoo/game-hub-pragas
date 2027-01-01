@@ -189,6 +189,17 @@ export async function syncLocal(request: Request, env: Env, ctx: ExecutionContex
   return json({ received: items.length });
 }
 
+/**
+ * Fim da campanha, provado por uma conquista. "counts" diz se ele vale como estado do jogo: a escolha
+ * da pessoa vem sempre antes, menos quando ela é anterior a ter terminado.
+ */
+function campaignOf({ campaignEndedAt, chosenAt, status }: db.LocalGameRow) {
+  if (campaignEndedAt === null) return null;
+  const outdated =
+    status !== "finished" && status !== "dropped" && campaignEndedAt > (chosenAt ?? 0);
+  return { at: campaignEndedAt || null, counts: status === null || outdated };
+}
+
 export async function getLocal(env: Env, user: User) {
   const [{ games, installed, workshop, events }, removed, sync] = await Promise.all([
     db.listLocalGames(env.DB, user.id),
@@ -242,6 +253,7 @@ export async function getLocal(env: Env, user: User) {
       workshop: mods.get(game.appId) ?? null,
       favorite: game.favorite === 1,
       status: game.status,
+      campaignEnd: campaignOf(game),
     })),
     events,
     /** Jogos que a pessoa tirou da biblioteca: a aba Loja não os sugere de novo. */

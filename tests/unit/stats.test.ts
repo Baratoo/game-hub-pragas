@@ -1,14 +1,7 @@
 import { expect, it } from "vitest";
 
 import { dayPosition, formatHours } from "@/features/history/format";
-import {
-  activity,
-  hourTicks,
-  inPeriod,
-  recentGames,
-  summarize,
-  topGames,
-} from "@/features/history/stats";
+import { activity, hourTicks, inPeriod, summarize, topGames } from "@/features/history/stats";
 import type { PlaySession } from "@/lib/api";
 
 // Quinta-feira, no horário local, para o teste valer em qualquer fuso.
@@ -60,11 +53,6 @@ it("ordena os jogos pelo tempo e respeita o limite", () => {
     [1, 14_400, 2],
     [3, 14_400, 1],
   ]);
-});
-
-it("lista cada jogo uma vez, pela sessão mais recente", () => {
-  expect(recentGames(all, 6)).toEqual([today, sunday, old]);
-  expect(recentGames(all, 1)).toEqual([today]);
 });
 
 it("usa marcas redondas no eixo de horas", () => {

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "./test";
+import { expect, type Locator, type Page, test } from "./test";
 
 const start = new Date(2026, 4, 3, 20, 14).getTime() / 1000;
 const item = (id: number, change = {}) => ({
@@ -23,7 +23,8 @@ const game = (appId: number) => ({
   tags: [],
   achievements: null,
   steamApi: null,
-  steamLocal: { minutes: 90, lastPlayedAt: start - appId, observedAt: start },
+  // O fim da sessão do mesmo jogo, como na Steam de verdade.
+  steamLocal: { minutes: 90, lastPlayedAt: start - (appId - 10) * 90_000 + 5_400, observedAt: start }, // prettier-ignore
   collector: null,
   family: null,
   installed: [],
@@ -44,6 +45,18 @@ const store = (appId: number, name: string) => ({
   name,
   imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
   positive: 95,
+});
+
+const launch = (appId: number) => ({
+  appId,
+  name: `Lançamento ${appId}`,
+  imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
+  bannerUrl: "https://shared.akamai.steamstatic.com/b.jpg",
+  tags: [],
+  releasedAt: Math.floor(Date.now() / 1000) - 10 * 86_400,
+  reviews: { positive: 95, count: 5000 },
+  free: false,
+  price: { now: 10_000, before: 10_000, percent: 0, endsAt: null },
 });
 
 /** Simula a API: os testes do navegador nunca usam contas reais. */
@@ -78,9 +91,20 @@ async function signedIn(page: Page) {
         recommended: [
           { because: { appId: 12, name: "Jogo fictício 12" }, games: [store(500, "Parecido 500")] },
         ],
-        popular: Array.from({ length: 12 }, (_, i) => store(600 + i, `Popular ${600 + i}`)),
+        popular: [],
       },
     }),
+  );
+  await page.route("**/api/shop/**", (route) =>
+    route.fulfill({
+      json: {
+        checkedAt: start,
+        games: route.request().url().endsWith("/new") ? [800, 801, 802].map(launch) : [],
+      },
+    }),
+  );
+  await page.route("**/api/family/group", (route) =>
+    route.fulfill({ json: { people: [], games: [] } }),
   );
   await page.route("**/api/family", (route) =>
     route.fulfill({ json: { family: null, games: [] } }),
@@ -100,7 +124,10 @@ async function signedIn(page: Page) {
   await page.route("**/api/sessions*", (route) =>
     route.fulfill({
       json: route.request().url().includes("before=")
-        ? { items: [item(2, { endApprox: true, source: "history" })], next: null }
+        ? {
+            items: [item(2, { endApprox: true, source: "history" })],
+            next: null,
+          }
         : {
             items: [item(0), item(1, { name: "Um nome de jogo muito comprido ".repeat(4) })],
             next: "1-1",
@@ -132,14 +159,44 @@ test("o site publicado leva as proteções do navegador", async ({ page }) => {
   expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 });
 
-test("a visão geral mostra o que continuar, retomar e descobrir", async ({ page }) => {
+test("o Início destaca o último jogo, mostra um pouco de cada aba e leva até ela", async ({
+  page,
+}) => {
   await signedIn(page);
+  await page.route("**/api/sessions?before=*", (route) =>
+    route.fulfill({
+      // O mesmo jogo de novo: aqui, conta uma vez.
+      json: { items: [item(2), item(3, { appId: 12, name: "Jogo fictício 2" })], next: null },
+    }),
+  );
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Início");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Continuar jogando",
+    "Novidades da Loja",
+    "Na sua Família",
+    "No seu Histórico",
+  ]);
+  for (const [region, link, href] of [
+    ["Novidades da Loja", "Abrir a Loja", "/loja"],
+    ["Na sua Família", "Conectar a Família", "/familia"],
+    ["Continuar jogando", "Abrir a Biblioteca", "/biblioteca"],
+    ["No seu Histórico", "Abrir o Histórico", "/historico"],
+  ] as const) {
+    await expect(
+      page.getByRole("region", { name: region }).getByRole("link", { name: link, exact: true }),
+    ).toHaveAttribute("href", href);
+  }
+  const news = page.getByRole("region", { name: "Novidades da Loja" });
+  await expect(news.getByRole("heading", { name: "Lançamento 800" })).toBeVisible();
+  await expect(news.getByText(/^Lançado em/).first()).toBeVisible();
+  const more = news.getByRole("list", { name: "Mais lançamentos" }).getByRole("listitem");
+  await expect(more).toHaveCount(2);
 
   // O programa (10) foi o último aberto, mas o destaque é o último jogo.
   const last = page.getByRole("region", { name: "Continuar jogando" });
   await expect(last.getByText("Um nome de jogo muito comprido").first()).toBeVisible();
-  await expect(last.getByRole("link", { name: /^Jogar/ })).toHaveAttribute(
+  await expect(last.getByRole("link", { name: /^Jogar .* pela Steam$/ })).toHaveAttribute(
     "href",
     "steam://run/11",
   );
@@ -151,24 +208,200 @@ test("a visão geral mostra o que continuar, retomar e descobrir", async ({ page
     "/jogo?id=12",
   );
 
-  const similar = page.getByRole("list", { name: "Parecidos com Jogo fictício 12" });
-  await expect(similar.getByRole("link")).toHaveAttribute(
-    "href",
-    "https://store.steampowered.com/app/500",
-  );
-  await expect(page.getByRole("region", { name: "Descobrir" })).toContainText("Popular 600");
-  // Números de sessões ficam no Histórico.
+  // Uma fileira que cabe inteira não mostra setas.
+  await expect(page.getByRole("button", { name: /Jogos para retomar/ })).toHaveCount(0);
+
+  const history = page.getByRole("region", { name: "No seu Histórico" });
+  // O programa fica de fora.
+  await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(history.getByText(/nos últimos 30 dias/)).toBeVisible();
+  // Gráficos e listas completas ficam nas outras abas.
   await expect(page.getByRole("region", { name: "Atividade" })).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
+test("o último jogo e as novidades dividem a tela ao meio, com dois jogos embaixo", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "No celular, um fica embaixo do outro.");
+  await signedIn(page);
+  await page.route("**/api/local", (route) =>
+    route.fulfill({
+      json: { games: Array.from({ length: 8 }, (_, i) => game(11 + i)), events: [], sync },
+    }),
+  );
+  await page.route("**/api/shop/new", (route) =>
+    route.fulfill({
+      json: { checkedAt: start, games: [800, 801, 802, 803, 804].map(launch) },
+    }),
+  );
+  const box = async (name: string, level: "region" | "list" = "region") =>
+    (await page.getByRole(level, { name, exact: true }).boundingBox())!;
+  await page.goto("/");
+  for (const width of [1100, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [region, list] of [
+      ["Continuar jogando", "Jogos para retomar"],
+      ["Novidades da Loja", "Mais lançamentos"],
+    ] as const) {
+      const shelf = page.getByRole("region", { name: region, exact: true });
+      const items = shelf.getByRole("list", { name: list }).getByRole("listitem");
+      await expect(items).toHaveCount(4);
+      // Dois à vista, e as setas trazem os outros dois.
+      await expect(shelf.getByText("Página 1 de 2")).toBeAttached();
+      await shelf.getByRole("button", { name: `Avançar: ${list}` }).click();
+      await expect(shelf.getByText("Página 2 de 2")).toBeAttached();
+      await shelf.getByRole("button", { name: `Voltar: ${list}` }).click();
+      await expect(shelf.getByText("Página 1 de 2")).toBeAttached();
+    }
+    const [left, right] = [await box("Continuar jogando"), await box("Novidades da Loja")];
+    expect(Math.abs(left.width - right.width)).toBeLessThan(2);
+    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+    expect(right.x).toBeGreaterThan(left.x + left.width);
+    const rows = [await box("Jogos para retomar", "list"), await box("Mais lançamentos", "list")];
+    expect(Math.abs(rows[0]!.y - rows[1]!.y)).toBeLessThan(2);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  }
+});
+
+/** Marca o estado pelo menu do botão direito. */
+async function mark(link: Locator, status: string) {
+  await link.click({ button: "right" });
+  await link.page().getByRole("menuitemradio", { name: status }).click();
+}
+
+test("com o último jogo zerado, o destaque indica parecidos e leva à Loja", async ({ page }) => {
+  await signedIn(page);
+  const searches: string[] = [];
+  await page.route("**/api/shop/search*", (route) => {
+    searches.push(new URL(route.request().url()).search);
+    // O 12 já é da pessoa: não pode ser indicado.
+    const games = [900, 901, 12].map((appId) => ({ ...launch(appId), name: `Parecido ${appId}` }));
+    return route.fulfill({ json: { checkedAt: start, games } });
+  });
+  const ended = { at: start, counts: true };
+  await page.route("**/api/local", (route) =>
+    route.fulfill({
+      json: {
+        games: [game(11), game(12), { ...game(13), campaignEnd: ended }, game(14)].map((item) =>
+          item.appId === 11 ? { ...item, tags: [4182, 122, 21], campaignEnd: ended } : item,
+        ),
+        events: [],
+        sync,
+      },
+    }),
+  );
+  await page.route("**/api/discover", (route) =>
+    route.fulfill({
+      json: {
+        banners: [],
+        notGames: [10],
+        recommended: [
+          {
+            because: { appId: 13, name: "Jogo fictício 13", finished: true },
+            games: [store(500, "Parecido 500")],
+          },
+        ],
+        popular: [],
+      },
+    }),
+  );
+  await page.goto("/");
+  const last = page.getByRole("region", { name: "Você zerou" });
+  await expect(page.getByRole("region", { name: "Continuar jogando" })).toHaveCount(0);
+  await expect(last.getByRole("link", { name: "Ver mais na Loja" })).toHaveAttribute(
+    "href",
+    "/loja",
+  );
+  await expect(last.getByRole("link", { name: /^Jogar de novo/ })).toHaveAttribute(
+    "href",
+    "steam://run/11",
+  );
+  await expect(last).toContainText("Estado: Zerado");
+  const similar = last.getByRole("list", { name: "Parecidos com Jogo fictício 11" });
+  await expect(similar.getByRole("listitem")).toHaveCount(2);
+  await expect(similar.getByRole("link", { name: /Parecido 900/ })).toHaveAttribute(
+    "href",
+    /store\.steampowered\.com\/app\/900/,
+  );
+  // Procura pelos gêneros do próprio jogo.
+  expect(searches.every((search) => search.startsWith("?tags=21,122"))).toBe(true);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  const resume = page.getByRole("region", { name: "Retomar" }).getByRole("listitem");
+  await expect(resume).toHaveCount(2);
+});
+
+test("marcar o destaque como zerado troca para os parecidos na hora", async ({ page }) => {
+  await signedIn(page);
+  await page.route("**/api/games/11", (route) => route.fulfill({ status: 204 }));
+  await page.route("**/api/shop/search*", (route) =>
+    route.fulfill({ status: 502, json: { error: "steam_unavailable" } }),
+  );
+  await page.goto("/");
+  const last = page.getByRole("region", { name: "Continuar jogando" });
+  await expect(last).not.toContainText("Estado");
+  await mark(last.getByRole("heading", { level: 3 }).getByRole("link").first(), "Finalizado");
+  const ended = page.getByRole("region", { name: "Você zerou" });
+  // Sem resposta da Steam, o caminho para a Loja continua.
+  await expect(ended.getByText(/Nenhum jogo parecido apareceu agora/)).toBeVisible();
+  await expect(ended.getByRole("link", { name: "Ver mais na Loja" })).toBeVisible();
+});
+
+test("jogo aberto sem o coletor também vale como o último", async ({ page }) => {
+  await signedIn(page);
+  await page.route("**/api/local", (route) =>
+    route.fulfill({
+      json: {
+        games: [
+          game(11),
+          { ...game(15), steamApi: { minutes: 60, recentMinutes: 60, lastPlayedAt: start + 9000 } },
+        ],
+        events: [],
+        sync,
+      },
+    }),
+  );
+  await page.goto("/");
+  const last = page.getByRole("region", { name: "Continuar jogando" });
+  await expect(last.getByRole("link", { name: /^Jogar .* pela Steam$/ })).toHaveAttribute(
+    "href",
+    "steam://run/15",
+  );
+  await expect(last).toContainText("Última vez em 3 de mai. de 2026");
+});
+
+test("o destaque não troca de jogo enquanto as sessões carregam", async ({ page }) => {
+  await signedIn(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/sessions*", async (route) => {
+    await held;
+    await route.fulfill({ json: { items: [item(1)], next: null } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Mais lançamentos" })).toBeVisible();
+  await expect(page.getByText("Carregando o último jogo…")).toBeAttached();
+  await expect(page.getByRole("region", { name: "Continuar jogando" })).toHaveCount(0);
+  release();
+  await expect(page.getByRole("region", { name: "Continuar jogando" })).toContainText(
+    "Última sessão em 2 de mai. de 2026",
+  );
+});
+
 test("as setas passam a fileira de jogos e param no fim", async ({ page }) => {
   await signedIn(page);
+  await page.route("**/api/local", (route) =>
+    route.fulfill({
+      json: { games: Array.from({ length: 13 }, (_, i) => game(11 + i)), events: [], sync },
+    }),
+  );
   await page.goto("/");
-  const shelf = page.getByRole("region", { name: "Descobrir" });
-  const next = shelf.getByRole("button", { name: "Avançar: Jogos para descobrir" });
-  const back = shelf.getByRole("button", { name: "Voltar: Jogos para descobrir" });
-  const last = shelf.getByRole("link", { name: /Popular 611/ });
+  const shelf = page.getByRole("region", { name: "Retomar" });
+  const next = shelf.getByRole("button", { name: "Avançar: Jogos para retomar" });
+  const back = shelf.getByRole("button", { name: "Voltar: Jogos para retomar" });
+  const last = shelf.getByRole("link", { name: "Jogo fictício 15", exact: true });
   await expect(back).toHaveAttribute("aria-disabled", "true");
   await expect(last).not.toBeInViewport();
 
@@ -185,16 +418,12 @@ test("as setas passam a fileira de jogos e param no fim", async ({ page }) => {
   await expect(shelf.getByText(`Página ${pages - 1} de ${pages}`)).toBeAttached();
   await expect(next).toHaveAttribute("aria-disabled", "false");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
-
-  // Uma fileira que cabe inteira não mostra setas.
-  await expect(page.getByRole("button", { name: /Parecidos com/ })).toHaveCount(0);
 });
 
 test("a capa se expande com o mouse e mostra sinopse e gêneros", async ({ page, isMobile }) => {
   await signedIn(page);
   await page.goto("/");
   const hero = page.getByRole("region", { name: "Continuar jogando" });
-  await expect(hero.getByText("Sinopse do jogo 11.")).toBeVisible();
   await expect(hero.getByRole("list", { name: "Gêneros" })).toContainText("Mundo Aberto");
   test.skip(isMobile, "No toque, a capa é só um link.");
 
@@ -211,16 +440,39 @@ test("a capa se expande com o mouse e mostra sinopse e gêneros", async ({ page,
   await page.mouse.move(0, 0);
   await expect(showcase).toHaveCount(0);
 
-  // Na sugestão da loja, a capa expandida leva ao mesmo lugar que o link.
-  await page.getByRole("link", { name: /Parecido 500/ }).hover();
-  await expect(showcase).toContainText("Sinopse do jogo 500.");
-  await expect(showcase.getByRole("link", { name: "Ver na Steam" })).toHaveAttribute(
-    "href",
-    "https://store.steampowered.com/app/500",
-  );
+  await resume.getByRole("link", { name: "Jogo fictício 12", exact: true }).hover();
+  await expect(showcase).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(showcase).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("o menu do botão direito fecha a prévia e não fica embaixo dela", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "A prévia só abre com o mouse");
+  await signedIn(page);
+  await page.goto("/");
+  const resume = page.getByRole("region", { name: "Retomar" });
+  const link = resume.getByRole("link", { name: "Jogo fictício 12", exact: true });
+  const showcase = page.locator('[data-slot="showcase"]');
+  const menu = page.getByRole("menu");
+  await link.hover();
+  await expect(showcase).toHaveCount(1);
+  // Com a prévia aberta, o clique cai nela.
+  await showcase.click({ button: "right", position: { x: 60, y: 60 } });
+  await expect(menu).toContainText("Jogo fictício 12");
+  await expect(showcase).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+
+  // Antes de a prévia abrir: com o menu aberto, ela não aparece.
+  await page.mouse.move(0, 0);
+  await link.click({ button: "right" });
+  await expect(menu).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(showcase).toHaveCount(0);
 });
 
 test("favorita e finaliza um jogo, e desfaz quando o servidor recusa", async ({ page }) => {
@@ -233,54 +485,62 @@ test("favorita e finaliza um jogo, e desfaz quando o servidor recusa", async ({ 
     return route.fulfill({ status: 204 });
   });
   await page.goto("/");
-  await expect(page.getByText("Nenhum favorito ainda")).toBeVisible();
-
   const resume = page.getByRole("region", { name: "Retomar" });
   await resume.getByRole("button", { name: "Favoritar Jogo fictício 12" }).click();
-  const favorites = page.getByRole("region", { name: "Favoritos" });
-  await expect(favorites.getByRole("heading", { name: "Jogo fictício 12" })).toBeVisible();
+  await expect(
+    resume.getByRole("button", { name: /Jogo fictício 12/, pressed: true }),
+  ).toBeVisible();
 
   online = false;
-  await resume.getByLabel("Estado de Jogo fictício 12").selectOption("paused");
+  const link = resume.getByRole("link", { name: "Jogo fictício 12", exact: true });
+  await mark(link, "Pausado");
   await expect(resume.getByRole("alert")).toHaveText("Não foi salvo. Tente de novo.");
-  await expect(resume.getByLabel("Estado de Jogo fictício 12")).toHaveValue("");
+  await expect(resume).not.toContainText("Estado");
 
   online = true;
-  await resume.getByLabel("Estado de Jogo fictício 12").selectOption("finished");
-  await expect(resume).toHaveCount(0);
-  await expect(favorites.getByLabel("Estado de Jogo fictício 12")).toHaveValue("finished");
+  await mark(link, "Finalizado");
+  await expect(resume.getByRole("listitem")).toHaveCount(0);
+  await expect(resume.getByText(/Nenhum outro jogo começado/)).toBeVisible();
   expect(saved).toEqual([
     { favorite: true, status: null },
     { favorite: true, status: "finished" },
   ]);
 });
 
-test("sem a loja da Steam, o resto da visão geral continua", async ({ page }) => {
+test("sem a loja da Steam, o resto do Início continua", async ({ page }) => {
   await signedIn(page);
-  await page.route("**/api/discover", (route) =>
-    route.fulfill({ status: 502, json: { error: "steam_unavailable" } }),
-  );
+  for (const path of ["**/api/discover", "**/api/shop/**"]) {
+    await page.route(path, (route) =>
+      route.fulfill({ status: 502, json: { error: "steam_unavailable" } }),
+    );
+  }
   await page.goto("/");
   await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
   await expect(page.getByRole("region", { name: "Continuar jogando" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Retomar" })).toBeVisible();
 });
 
-test("o histórico reúne indicadores, gráfico, mais jogados e recentes", async ({ page }) => {
+test("o histórico reúne indicadores, gráfico e mais jogados", async ({ page }) => {
   await signedIn(page);
   await page.goto("/historico");
 
   const summary = page.getByRole("region", { name: "Atividade" });
   await page.getByRole("button", { name: "Todo o período" }).click();
   await expect(summary.getByText("5 h", { exact: true })).toBeVisible();
-  await expect(summary.getByText("jogos registrados")).toBeVisible();
+  await expect(summary.getByText("jogos", { exact: true })).toBeVisible();
   const chart = summary.getByRole("group", { name: /Horas jogadas por mês/ });
   await chart.focus();
   await page.keyboard.press("Home");
   await expect(chart).toContainText(/3 sessões/);
-  for (const name of ["Mais jogados", "Jogados recentemente"]) {
-    await expect(page.getByRole("region", { name }).getByRole("listitem")).toHaveCount(3);
-  }
+  await expect(
+    page.getByRole("region", { name: "Mais jogados" }).getByRole("listitem"),
+  ).toHaveCount(3);
+  // A lista de sessões já mostra os recentes: uma vez só na página.
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Atividade",
+    "Mais jogados",
+    "Sessões",
+  ]);
   await expect(page.getByRole("button", { name: "90 dias" })).toBeVisible();
   await expect(page.getByRole("button", { name: "12 meses" })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -300,16 +560,23 @@ test("não mostra números parciais quando o histórico falha no meio", async ({
   await expect(page.getByRole("region", { name: "Atividade" })).toBeVisible();
 });
 
-test("mostra o histórico e continua a lista", async ({ page }) => {
+test("o histórico abre só o mês mais recente, e cada jogo ocupa uma linha por dia", async ({
+  page,
+}) => {
   const problems: string[] = [];
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   await signedIn(page);
   await page.route("**/api/sessions?before=*", (route) =>
     route.fulfill({
       json: {
-        items: Array.from({ length: 40 }, (_, index) =>
-          item(index + 2, index === 39 ? { endApprox: true, source: "history" } : {}),
-        ),
+        items: [
+          // O mesmo jogo, duas vezes no mesmo dia.
+          item(2),
+          item(50, { appId: 12, name: "Jogo fictício 2", startedAt: start - 187_200, endedAt: start - 185_400 }), // prettier-ignore
+          ...Array.from({ length: 39 }, (_, index) =>
+            item(index + 3, index === 38 ? { endApprox: true, source: "history" } : {}),
+          ),
+        ],
         next: null,
       },
     }),
@@ -325,9 +592,25 @@ test("mostra o histórico e continua a lista", async ({ page }) => {
   const row = sessions.getByRole("listitem").filter({ hasText: "Jogo fictício 0" });
   expect((await row.boundingBox())!.height).toBeLessThan(80);
 
-  await expect(page.getByText(/histórico da Steam, com fim aproximado/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Mostrar sessões mais antigas" }).click();
-  await expect(page.getByText(/histórico da Steam, com fim aproximado/)).toBeVisible();
+  const twice = sessions.getByRole("listitem").filter({ hasText: "Jogo fictício 2" });
+  await expect(twice).toHaveCount(1);
+  await expect(twice).toContainText("2 sessões");
+  await expect(twice).toContainText("2 h");
+
+  // Os meses anteriores ficam fechados, só com o total.
+  await expect(sessions.getByRole("listitem")).toHaveCount(3);
+  const march = sessions.getByRole("region", { name: "março de 2026" });
+  const toggle = march.getByRole("button", { name: /março de 2026/ });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toContainText(/\d+ h/);
+  await toggle.click();
+  await expect(march.getByRole("listitem")).toHaveCount(7);
+  await expect(march.getByText(/até cerca de/)).toHaveCount(0);
+  await march.getByRole("button", { name: /Mostrar mais \d+ dias/ }).click();
+  await expect(march.getByText(/até cerca de/)).toBeVisible();
+  await toggle.click();
+  await expect(march.getByRole("listitem")).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(problems).toEqual([]);
 });
 
@@ -375,7 +658,9 @@ test("a página acompanha monitores maiores que o Full HD", async ({ page, isMob
     // As margens continuam do mesmo tamanho: o espaço a mais vai para o conteúdo.
     const margin = async () => Math.round(((await hero.boundingBox())?.x ?? 0) / 10) * 10;
     await expect.poll(margin).toBe(170);
-    await expect(hero.getByRole("link", { name: /Jogar/ })).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByRole("link", { name: /^Jogar .* pela Steam$/ })).toBeInViewport({
+      ratio: 1,
+    });
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   }
 });

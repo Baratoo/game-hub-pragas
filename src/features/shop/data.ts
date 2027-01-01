@@ -26,6 +26,8 @@ export type ShopGame = {
   releasedAt: number | null;
   reviews: { positive: number; count: number } | null;
   free: boolean;
+  /** A Steam deixa compartilhar na família. Falta nas listas guardadas antes de o site ler isto. */
+  familySharing?: boolean;
   /** null quando a loja não informa; nunca significa grátis. */
   price: Price | null;
 };
@@ -36,6 +38,8 @@ export type ShopList = { games: ShopGame[]; checkedAt: number };
 export const [NewProvider, useNew] = createResource<ShopList>("/shop/new");
 export const [DealsProvider, useDeals] = createResource<ShopList>("/shop/deals");
 export const [TopProvider, useTop] = createResource<ShopList>("/shop/top");
+export const [PlayedProvider, usePlayed] = createResource<ShopList>("/shop/played");
+export const [SillyProvider, useSilly] = createResource<ShopList>("/shop/silly");
 
 /**
  * Procura na loja cada par de gêneros, com e sem desconto. null enquanto espera; sem resposta, segue

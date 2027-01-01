@@ -35,11 +35,14 @@ export type Achievement = {
   /** null quando não se sabe se a pessoa tem. */
   unlocked: boolean | null;
   unlockedAt: number | null;
+  /** Só sai para quem termina a campanha. */
+  ending: boolean;
 };
 
 /** Junta a lista do jogo com o que a pessoa desbloqueou. Primeiro as mais novas, depois as comuns. */
 export function mergeAchievements(appId: number, data: AchievementsResponse): Achievement[] {
   const mine = new Map(data.player?.unlocked);
+  const endings = new Set(data.endings);
   return (data.list ?? [])
     .map(([id, name, description, icon, iconGray, hidden, percent]) => {
       const unlocked = data.player ? mine.has(id) : null;
@@ -53,6 +56,8 @@ export function mergeAchievements(appId: number, data: AchievementsResponse): Ac
         percent,
         unlocked,
         unlockedAt: mine.get(id) ?? null,
+        // Da secreta ainda não desbloqueada, nem isto se conta.
+        ending: endings.has(id) && !(hidden === 1 && !unlocked),
       };
     })
     .sort(
@@ -98,6 +103,7 @@ export function AchievementRow({ item }: { item: Achievement }) {
             : (item.description ?? "Sem descrição")}
         </p>
         <p className="flex flex-wrap gap-x-4 pt-1">
+          {item.ending && <span className="font-semibold">Fim da campanha</span>}
           {item.unlocked && (
             <span className="text-brand-text">
               {item.unlockedAt

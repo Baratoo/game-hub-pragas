@@ -446,3 +446,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** as regras antiga e nova foram comparadas em 610 chamadas reais e nos exemplos dos testes, e nenhuma ficou mais fraca. O trecho manual foi testado em uma cópia.
 - **Não comprovado:** o efeito em uma sessão nova, no outro computador e fora do modo automático.
 - **Próximo passo:** aplicar o trecho e conferir nos dois computadores.
+
+## 01/01/2027: Volta ao produto
+
+- **Feito:** fim da campanha pela conquista (GH-082), página Família com Jogos Bestas e a lista da família dentro da Biblioteca (GH-083), Histórico enxuto (GH-086), visão geral como central (GH-084), depois trocada pelo Início como vitrine das outras abas (GH-087), estado do jogo pelo botão direito na Biblioteca e no Início (GH-088), rankings da Loja e acertos dos destaques e das ofertas (GH-085).
+- **Validações:** lint, formatação, typecheck, testes unitários e do servidor, build e testes e2e em computador e celular. Telas conferidas em 390, 1440 e 2560 px, com lojas reais e uma família fictícia.
+- **Decisões:** D-036 e D-037. A D-037 espera a confirmação dos dois.
+- **Não comprovado:** contas e família reais, e o processamento na Cloudflare.
+- **Próximo passo:** os dois confirmarem a D-037 e, com autorização, aplicar a migration `0010` e publicar.

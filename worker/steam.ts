@@ -398,6 +398,8 @@ export type ShopGame = {
   /** null quando ainda não há avaliações suficientes para a Steam informar. */
   reviews: { positive: number; count: number } | null;
   free: boolean;
+  /** A loja marca o jogo com "Compartilhamento em família". */
+  familySharing: boolean;
   /** Em centavos de real. null quando a loja não informa; nunca significa grátis. */
   price: { now: number; before: number; percent: number; endsAt: number | null } | null;
 };
@@ -425,6 +427,9 @@ function priceOf(option: StoreItem["best_purchase_option"]): ShopGame["price"] {
   return { now: amount, before, percent, endsAt: typeof endsAt === "number" ? endsAt : null };
 }
 
+/** Categoria "Compartilhamento em família" da loja. Sem ela, a Steam não empresta o jogo. */
+const FAMILY_SHARING = 62;
+
 /** Marcador Hentai: alguns jogos o têm sem declarar conteúdo explícito. */
 const HENTAI = 9130;
 
@@ -450,6 +455,7 @@ function shopGameOf(item: StoreItem): ShopGame[] {
           ? { positive, count }
           : null,
       free: item.is_free === true,
+      familySharing: numbers(item.categories?.feature_categoryids).includes(FAMILY_SHARING),
       price: priceOf(item.best_purchase_option),
     },
   ];
@@ -478,6 +484,15 @@ export async function queryShop(
     data_request: SHOP_DATA,
   });
   return items.flatMap(shopGameOf);
+}
+
+/** Jogos com mais gente jogando no mundo, na ordem da Steam. */
+export async function fetchMostPlayed(playedUrl: string, count: number) {
+  const answer = await callStore<{ ranks?: { item?: StoreItem }[] }>(playedUrl, {
+    data_request: SHOP_DATA,
+  });
+  if (!Array.isArray(answer?.ranks)) throw new Error("loja respondeu sem os mais jogados");
+  return answer.ranks.flatMap(({ item }) => (item ? shopGameOf(item) : [])).slice(0, count);
 }
 
 /** Mais vendidos da semana no Brasil, na ordem da Steam. */

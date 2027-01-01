@@ -39,4 +39,26 @@ export type FamilyResponse = {
   games: FamilyGame[];
 };
 
+// Resposta de GET /api/family/group: o que os membros que usam o site têm em comum.
+export type GroupResponse = {
+  people: {
+    steamId: string;
+    /** Jogos com mais de uma hora. */
+    games: number;
+    /** Marcadores que a pessoa mais joga, de 0 a 1. */
+    tags: [tag: number, value: number][];
+  }[];
+  games: {
+    appId: number;
+    name: string | null;
+    imageUrl: string | null;
+    tags: number[];
+    /** SteamID de quem tem, de quem passou de uma hora e de quem terminou. */
+    owners: string[];
+    players: string[];
+    finished: string[];
+  }[];
+};
+
+export const [GroupProvider, useGroup] = createResource<GroupResponse>("/family/group");
 export const [FamilyProvider, useFamily] = createResource<FamilyResponse>("/family");

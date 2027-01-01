@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 
-import { formatDuration, formatRange, groupByDay } from "@/features/history/format";
+import {
+  formatDay,
+  formatDuration,
+  formatRange,
+  gamesOfDay,
+  groupByDay,
+  groupByMonth,
+} from "@/features/history/format";
 import { readRequest } from "@/features/pairing/request";
 import type { PlaySession } from "@/lib/api";
 
@@ -39,6 +46,23 @@ it("agrupa pelo dia do início e soma o tempo", () => {
     ["2026-05-04", 3600, 1],
     ["2026-05-03", 10800, 2],
   ]);
+});
+
+it("soma por mês e junta as sessões do mesmo jogo no dia", () => {
+  const other = { ...session(at(3, 12), at(3, 13)), appId: 2 };
+  const last = session(at(3, 20), at(3, 21));
+  const months = groupByMonth(
+    groupByDay([last, other, session(at(3, 8), at(3, 10)), session(at(-2, 8), at(-2, 9))]),
+  );
+  expect(months.map((month) => [month.key, month.seconds, month.days.length])).toEqual([
+    ["2026-05", 14_400, 1],
+    ["2026-04", 3600, 1],
+  ]);
+  expect(gamesOfDay(months[0]!.days[0]!)).toEqual([
+    { last, sessions: 2, seconds: 10_800 },
+    { last: other, sessions: 1, seconds: 3600 },
+  ]);
+  expect(formatDay(last.startedAt)).toBe("3 mai");
 });
 
 it("só devolve o código para este computador", () => {

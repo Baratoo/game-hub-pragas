@@ -14,11 +14,14 @@ import { useFirstImage } from "./use-first-image";
 export function GameBanner({
   game,
   sources,
+  onLoad,
   className,
 }: {
   game: { appId: number; imageUrl: string | null };
   /** Do preferido ao último. A capa horizontal entra sempre no fim. */
   sources: (string | null | undefined)[];
+  /** A imagem chegou, seja a preferida ou uma das outras. */
+  onLoad?: () => void;
   className?: string;
 }) {
   const cover = game.imageUrl ?? directImage(game.appId, "header.jpg");
@@ -38,6 +41,7 @@ export function GameBanner({
       <img
         {...props}
         alt=""
+        onLoad={onLoad}
         onError={next}
         className={cn("size-full object-cover", image === cover && "sm:scale-110 sm:blur-xl")}
       />

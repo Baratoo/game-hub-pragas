@@ -60,16 +60,6 @@ export function topGames(sessions: PlaySession[], limit: number): TopGame[] {
   return [...games.values()].sort((a, b) => b.seconds - a.seconds).slice(0, limit);
 }
 
-/** A última sessão de cada jogo, do mais recente ao mais antigo. */
-export function recentGames(sessions: PlaySession[], limit: number): PlaySession[] {
-  const last = new Map<number, PlaySession>();
-  for (const session of sessions) {
-    if (!last.has(session.appId)) last.set(session.appId, session);
-    if (last.size === limit) break;
-  }
-  return [...last.values()];
-}
-
 /**
  * Tempo por dia (90 dias), semana (12 meses) ou mês (tudo). Os intervalos sem jogo também
  * entram: buraco no gráfico é informação. A sessão conta inteira no dia em que começou.

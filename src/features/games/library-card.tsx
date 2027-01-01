@@ -1,16 +1,23 @@
 "use client";
 
-import { HardDriveIcon, PlayIcon } from "lucide-react";
+import { HardDriveIcon } from "lucide-react";
 
 import { GameCapsule } from "@/components/game-capsule";
 import { GameLink, gameTitle } from "@/components/game-link";
-import { buttonVariants } from "@/components/ui/button";
-import { ownersText } from "@/features/family/owners";
+import { isShared, reasonText } from "@/features/family/family";
+import { Owners } from "@/features/family/owners";
 import { formatDate, formatHours } from "@/features/history/format";
-import { playUrl } from "@/lib/links";
 
-import { type Game, isBorrowable, isNeverPlayed, knownSeconds, progressOf } from "./catalog";
-import { GameChoices } from "./game-card";
+import {
+  type Game,
+  isBorrowable,
+  isLocked,
+  isNeverPlayed,
+  knownSeconds,
+  progressOf,
+} from "./catalog";
+import { ChoiceFailed, GameActions, useChoice } from "./game-card";
+import { StatusBand, StatusMenu } from "./game-status";
 import { ProgressBar } from "./progress-bar";
 
 function timeText(game: Game) {
@@ -23,20 +30,40 @@ function timeText(game: Game) {
 function originText(game: Game) {
   if (game.program) return "Programa";
   if (game.owned === true) return null;
-  if (isBorrowable(game)) return `Da família: ${ownersText(game.shared!.owners)}`;
   if (game.family) return "Aberto pela família";
   return game.owned === false ? "Fora da sua conta" : null;
 }
 
-/** Jogo na biblioteca, com a capa vertical. */
-export function LibraryCard({ game, priority }: { game: Game; priority: boolean }) {
+/** Jogo na biblioteca, com a capa vertical. O estado muda pelo menu do botão direito. */
+export function LibraryCard({
+  game,
+  priority,
+  explain,
+}: {
+  game: Game;
+  priority: boolean;
+  /** Diz por que a Steam não compartilha o jogo. Só interessa na lista dos não compartilhados. */
+  explain: boolean;
+}) {
+  const { failed, choose } = useChoice(game);
   const title = gameTitle(game);
   const progress = progressOf(game);
-  const origin = originText(game);
-  return (
-    <li className="flex min-w-0 flex-col gap-2">
+  const { shared } = game;
+  const locked = isLocked(game);
+  const borrowed = isBorrowable(game) || locked;
+  // Cópia única da própria pessoa é o esperado: não precisa de aviso.
+  const copies = !game.program && shared && (borrowed || shared.owners.length > 1) ? shared : null;
+  const origin = copies && borrowed ? null : originText(game);
+  // Sem cópia que a pessoa possa usar, não há o que jogar nem acompanhar.
+  const canChoose = game.canChoose && !locked;
+  const className = "flex min-w-0 flex-col gap-2";
+  const content = (
+    <>
       <div className="group/game relative flex flex-1 flex-col gap-2">
-        <GameCapsule game={game} priority={priority} className="w-full" />
+        <div className="relative">
+          <GameCapsule game={game} priority={priority} className="w-full" />
+          {canChoose && <StatusBand game={game} />}
+        </div>
         <div className="flex min-w-0 flex-1 flex-col text-sm text-muted-foreground">
           <h3 className="truncate text-base font-semibold text-foreground" title={title}>
             <GameLink game={game} />
@@ -51,6 +78,8 @@ export function LibraryCard({ game, priority }: { game: Game; priority: boolean 
             )}
           </p>
           {game.lastPlayedAt && <p className="truncate">Última: {formatDate(game.lastPlayedAt)}</p>}
+          {copies && <Owners owners={copies.owners} borrowed={borrowed} />}
+          {explain && shared && !isShared(shared) && <p>{reasonText(shared.excluded)}</p>}
           {origin && (
             <p className="truncate" title={origin}>
               {origin}
@@ -67,17 +96,20 @@ export function LibraryCard({ game, priority }: { game: Game; priority: boolean 
           )}
         </div>
       </div>
-      <div className="flex items-start gap-1">
-        {game.canChoose && <GameChoices game={game} className="min-w-0 flex-1" />}
-        <a
-          href={playUrl(game.appId)}
-          aria-label={`Jogar ${title}`}
-          title="Jogar pela Steam"
-          className={buttonVariants({ variant: "secondary", size: "icon-lg" })}
-        >
-          <PlayIcon aria-hidden />
-        </a>
-      </div>
-    </li>
+      {!locked && (
+        <GameActions
+          game={game}
+          onFavorite={canChoose ? () => choose({ favorite: !game.favorite }) : undefined}
+        />
+      )}
+      {failed && <ChoiceFailed />}
+    </>
+  );
+  return canChoose ? (
+    <StatusMenu game={game} onChoose={(status) => choose({ status })} className={className}>
+      {content}
+    </StatusMenu>
+  ) : (
+    <li className={className}>{content}</li>
   );
 }

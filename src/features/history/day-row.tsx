@@ -1,9 +1,7 @@
-import { GameCover } from "@/components/game-cover";
-import { GameLink } from "@/components/game-link";
 import type { PlaySession } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-import { type Day, dayPosition, formatDuration, formatRange, toDate } from "./format";
+import { type Day, dayPosition, formatDay, formatDuration, formatRange, toDate } from "./format";
 
 const SOURCE = { history: "Recuperada do histórico da Steam", live: "Registrada pelo coletor" };
 const HOURS = [0, 6, 12, 18, 24];
@@ -55,9 +53,9 @@ function DayStrip({ sessions }: { sessions: PlaySession[] }) {
   );
 }
 
-function Source({ session, className }: { session: PlaySession; className?: string }) {
+function Source({ session }: { session: PlaySession }) {
   return (
-    <p className={cn("text-sm text-muted-foreground", className)}>
+    <p className="text-sm text-muted-foreground">
       {SOURCE[session.source]}
       {session.endApprox && ", com fim aproximado"}
     </p>
@@ -66,33 +64,8 @@ function Source({ session, className }: { session: PlaySession; className?: stri
 
 const lengthOf = (session: PlaySession) => formatDuration(session.endedAt - session.startedAt);
 
-// Áreas: linha/coluna/linha final/coluna final. No celular, três linhas ao lado da capa.
+/** Na página do jogo, capa e nome já estão no topo: a linha traz só a sessão. */
 function SessionItem({ session }: { session: PlaySession }) {
-  return (
-    <li className="relative grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-x-4 xl:grid-cols-[7rem_minmax(0,1fr)_minmax(0,18rem)_7rem]">
-      <GameCover
-        src={session.imageUrl}
-        className="w-full [grid-area:1/1/4/2] xl:[grid-area:1/1/3/2]"
-      />
-      <h5 className="truncate font-semibold [grid-area:1/2] xl:self-end">
-        <GameLink game={session} />
-      </h5>
-      <p className="text-right font-semibold tabular-nums [grid-area:1/3] xl:[grid-area:1/4/3/5]">
-        {lengthOf(session)}
-      </p>
-      <p className="text-sm tabular-nums [grid-area:2/2/3/4] xl:text-base xl:[grid-area:1/3/3/4]">
-        {formatRange(session)}
-      </p>
-      <Source
-        session={session}
-        className="[grid-area:3/2/4/4] xl:self-start xl:[grid-area:2/2/3/3]"
-      />
-    </li>
-  );
-}
-
-/** Na página de um jogo, capa e nome já estão no topo: a linha traz só a sessão. */
-function PlainSessionItem({ session }: { session: PlaySession }) {
   return (
     <li className="flex items-baseline justify-between gap-4">
       <div>
@@ -104,18 +77,14 @@ function PlainSessionItem({ session }: { session: PlaySession }) {
   );
 }
 
-export function DayRow({ day, showGame = true }: { day: Day; showGame?: boolean }) {
-  const Item = showGame ? SessionItem : PlainSessionItem;
-  const date = toDate(day.sessions[0]!.startedAt);
-  const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString("pt-BR", options);
+export function DayRow({ day }: { day: Day }) {
+  const { startedAt } = day.sessions[0]!;
   return (
     <section aria-label={day.label} className={cn(GRID, "border-t py-5")}>
       <header className="flex items-baseline justify-between gap-3 md:block">
-        <h4 className="text-lg leading-tight type-title">
-          {part({ day: "numeric", month: "short" }).replace(" de ", " ").replace(".", "")}
-        </h4>
+        <h4 className="text-lg leading-tight type-title">{formatDay(startedAt)}</h4>
         <p className="text-sm text-muted-foreground">
-          {part({ weekday: "long" })}
+          {toDate(startedAt).toLocaleDateString("pt-BR", { weekday: "long" })}
           <span className="md:hidden">, </span>
           <span className="whitespace-nowrap md:block">{formatDuration(day.seconds)}</span>
         </p>
@@ -124,7 +93,7 @@ export function DayRow({ day, showGame = true }: { day: Day; showGame?: boolean 
         <DayStrip sessions={day.sessions} />
         <ul className="flex flex-col gap-3">
           {day.sessions.map((session) => (
-            <Item key={session.id} session={session} />
+            <SessionItem key={session.id} session={session} />
           ))}
         </ul>
       </div>

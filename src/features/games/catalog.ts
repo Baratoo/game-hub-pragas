@@ -2,7 +2,7 @@ import { gameTitle } from "@/components/game-link";
 import { isShared, type SharedGame } from "@/features/family/family";
 import type { PlaySession } from "@/lib/api";
 
-import { lastPlayedAt, steamMinutes } from "./library";
+import { lastPlayedAt, statusOf, steamMinutes } from "./library";
 import type { GameStatus, LocalEvent, LocalGame } from "./types";
 
 export type Game = LocalGame & {
@@ -140,6 +140,13 @@ export const isNeverPlayed = (game: Game) => game.steamSeconds === 0 && !isPlaye
 export const isBorrowable = (game: Game) =>
   game.owned !== true && game.shared !== null && isShared(game.shared);
 
+/**
+ * Está na família, mas a Steam não empresta e a pessoa não tem. Só aparece em "Não compartilhados":
+ * misturado aos outros, pareceria um jogo que dá para abrir.
+ */
+export const isLocked = (game: Game) =>
+  game.hidden && game.shared !== null && !game.shared.removed && !isShared(game.shared);
+
 /** De 0 a 1. null quando o jogo não tem conquistas ou ainda não se sabe. */
 export const progressOf = ({ achievements }: Game) =>
   achievements && achievements.total > 0 ? achievements.unlocked / achievements.total : null;
@@ -215,9 +222,9 @@ export const GROUPS = {
       jogados: { label: "Já jogado", test: isPlayed },
       ...mapValues<string, Option>(STATUS_LABEL, (label, status) => ({
         label,
-        test: (game) => game.status === status,
+        test: (game) => statusOf(game) === status,
       })),
-      nenhum: { label: "Sem estado", test: (game) => !game.status },
+      nenhum: { label: "Sem estado", test: (game) => !statusOf(game) },
     },
   },
   hours: {
@@ -278,6 +285,29 @@ export const GROUPS = {
       programas: { label: "Programas", test: (game) => game.program },
     },
   },
+  family: {
+    title: "Família Steam",
+    param: "familia",
+    every: false,
+    options: {
+      compartilhados: {
+        label: "Compartilhados",
+        test: (game) => !game.program && game.shared !== null && isShared(game.shared),
+      },
+      repetidos: {
+        label: "Mais de uma cópia",
+        test: (game) =>
+          !game.program &&
+          game.shared !== null &&
+          isShared(game.shared) &&
+          game.shared.owners.length > 1,
+      },
+      bloqueados: {
+        label: "Não compartilhados",
+        test: (game) => !game.program && game.shared !== null && !isShared(game.shared),
+      },
+    },
+  },
 } satisfies Record<
   string,
   { title: string; param: string; every: boolean; options: Record<string, Option> }
@@ -294,13 +324,18 @@ export const ORDERS = {
   adicionados: "Adicionados recentemente",
   quinzena: "Mais horas em 2 semanas",
   conquistas: "Mais conquistas",
+  copias: "Mais cópias na família",
 } as const;
 export type Order = keyof typeof ORDERS;
 
-/** Em cada categoria, as opções marcadas. Lista vazia não filtra. */
-export type View = { search: string; order: Order } & Record<GroupKey, string[]>;
+/**
+ * Em cada categoria, as opções marcadas. Lista vazia não filtra. "owner" é o número Steam de quem tem
+ * a cópia, ou vazio.
+ */
+export type View = { search: string; order: Order; owner: string } & Record<GroupKey, string[]>;
 export const INITIAL_VIEW: View = {
   search: "",
+  owner: "",
   order: "recentes",
   genre: [],
   status: [],
@@ -308,6 +343,7 @@ export const INITIAL_VIEW: View = {
   progress: [],
   only: [],
   origin: [],
+  family: [],
 };
 
 /** Escolhas de links antigos que mudaram de nome ou de categoria. */
@@ -325,6 +361,7 @@ export function readView(params: URLSearchParams): View {
   const view: View = {
     ...INITIAL_VIEW,
     search: params.get("busca") ?? "",
+    owner: params.get("dono") ?? "",
     order: Object.hasOwn(ORDERS, order) ? (order as Order) : INITIAL_VIEW.order,
   };
   for (const key of GROUP_KEYS) {
@@ -345,12 +382,41 @@ export function readView(params: URLSearchParams): View {
 export function writeView(view: View): string {
   const query = new URLSearchParams();
   if (view.search) query.set("busca", view.search);
+  if (view.owner) query.set("dono", view.owner);
   for (const key of GROUP_KEYS) {
     if (view[key].length > 0) query.set(GROUPS[key].param, view[key].join(","));
   }
   if (view.order !== INITIAL_VIEW.order) query.set("ordem", view.order);
   // A vírgula é válida no endereço e fica mais legível que "%2C".
   return query.toString().replaceAll("%2C", ",");
+}
+
+/** O que "mostrar" queria dizer quando a lista da família ficava na aba Família. */
+const OLD_FAMILY: Record<string, Partial<View>> = {
+  todos: { family: ["compartilhados"] },
+  emprestados: { origin: ["familia"] },
+  meus: { family: ["compartilhados"], origin: ["conta"] },
+  repetidos: { family: ["repetidos"] },
+  jogados: { family: ["compartilhados"], status: ["jogados"] },
+  bloqueados: { family: ["bloqueados"] },
+};
+
+/** Endereço na Biblioteca de um link antigo da lista da família. null quando o link é da própria aba. */
+export function fromFamilyLink(params: URLSearchParams): string | null {
+  const show = params.get("mostrar") ?? "";
+  const { search, owner, order } = readView(params);
+  const ordered = Object.hasOwn(ORDERS, params.get("ordem") ?? "");
+  const asked = Object.hasOwn(OLD_FAMILY, show);
+  if (!search && !owner && !ordered && !asked && params.get("aba") !== "biblioteca") return null;
+  const view: View = {
+    ...INITIAL_VIEW,
+    ...OLD_FAMILY[asked ? show : "todos"],
+    search,
+    owner,
+    // Lá, a ordem inicial era pelo nome.
+    order: ordered ? order : "nome",
+  };
+  return `/biblioteca?${writeView(view)}`;
 }
 
 const plain = (text: string) =>
@@ -373,6 +439,7 @@ const COMPARE: Record<Order, (a: Game, b: Game) => number> = {
   quinzena: (a, b) =>
     (b.steamApi?.recentMinutes ?? 0) - (a.steamApi?.recentMinutes ?? 0) || byName(a, b),
   conquistas: (a, b) => (progressOf(b) ?? -1) - (progressOf(a) ?? -1) || byName(a, b),
+  copias: (a, b) => (b.shared?.owners.length ?? 0) - (a.shared?.owners.length ?? 0) || byName(a, b),
 };
 
 /** Busca sem diferenciar acentos nem maiúsculas. Programas só aparecem na busca ou no filtro deles. */
@@ -385,10 +452,18 @@ export function selectGames(games: Game[], view: View): Game[] {
       GROUPS[key].every ? tests.every((test) => test(game)) : tests.some((test) => test(game));
   });
   const showPrograms = wanted !== "" || view.origin.includes("programas");
+  const showLocked = view.family.includes("bloqueados");
+  /** Os mesmos jogos da conta mostrada ao lado do nome da pessoa. */
+  const isFrom = ({ shared }: Game) =>
+    shared !== null &&
+    (showLocked || isShared(shared)) &&
+    shared.owners.some(({ steamId }) => steamId === view.owner);
   return games
     .filter(
       (game) =>
         (showPrograms || !game.program) &&
+        (!game.hidden || (showLocked && isLocked(game))) &&
+        (!view.owner || isFrom(game)) &&
         plain(gameTitle(game)).includes(wanted) &&
         checks.every((check) => check(game)),
     )
@@ -406,6 +481,7 @@ export function summarizeLibrary(all: Game[]) {
     outside: games.filter((game) => !game.owned && !isBorrowable(game)).length,
     owned: games.filter((game) => game.owned).length,
     played: games.filter(isPlayed).length,
+    finished: games.filter((game) => statusOf(game) === "finished").length,
     never: games.filter(isNeverPlayed).length,
     seconds: games.reduce((sum, game) => sum + knownSeconds(game), 0),
     unlocked: withProgress.reduce((sum, game) => sum + game.achievements!.unlocked, 0),

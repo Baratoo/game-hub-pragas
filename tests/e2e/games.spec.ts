@@ -54,6 +54,21 @@ async function signedIn(page: Page, items: unknown[] = []) {
   await page.route("**/api/family", (route) =>
     route.fulfill({ json: { family: null, games: [] } }),
   );
+  await page.route("**/api/shop/**", (route) =>
+    route.fulfill({ json: { games: [], checkedAt: 1 } }),
+  );
+  await page.route("**/api/store/*", (route) =>
+    route.fulfill({
+      json: {
+        about: null,
+        tags: [],
+        developer: null,
+        releasedAt: null,
+        reviews: null,
+        trailer: [],
+      },
+    }),
+  );
   await page.route("**/api/me", (route) => route.fulfill({ json: me }));
   await page.route("**/api/sessions*", (route) => route.fulfill({ json: { items, next: null } }));
   await page.route("https://*.steamstatic.com/**", (route) =>
@@ -124,6 +139,100 @@ test("lista os jogos, busca, filtra e mantém a escolha ao voltar", async ({ pag
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await page.getByLabel("Buscar jogo").fill("nada disso");
   await expect(page.getByText("Nenhum jogo encontrado")).toBeVisible();
+});
+
+test("a conquista do fim da campanha conta como finalizado, e 100% sozinho não", async ({
+  page,
+}) => {
+  await signedIn(page);
+  const all = { unlocked: 10, total: 10, checkedAt: at };
+  await reply(page, {
+    games: [
+      game(1, { campaignEnd: { at, counts: true } }),
+      game(2, { achievements: all, campaignEnd: null }),
+      game(3, { status: "paused", campaignEnd: { at, counts: false } }),
+    ],
+    events: [],
+  });
+  await page.goto("/biblioteca");
+  const list = page.getByRole("list", { name: "Jogos" });
+  const card = (id: number) =>
+    list.getByRole("listitem").filter({ hasText: `Jogo fictício ${id}` });
+  await expect(card(1)).toContainText("Estado: Zerado");
+  await expect(card(2)).not.toContainText("Estado");
+  await expect(card(3)).toContainText("Estado: Pausado");
+  await mark(page, "Finalizado");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list).toContainText("Jogo fictício 1");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("na Biblioteca, o estado só aparece marcado e muda pelo botão direito", async ({ page }) => {
+  await signedIn(page);
+  await reply(page, { games: [game(1), game(2)], events: [] });
+  const saved: unknown[] = [];
+  let status = 204;
+  await page.route("**/api/games/1", (route) => {
+    saved.push(route.request().postDataJSON());
+    return route.fulfill({ status });
+  });
+  await page.goto("/biblioteca");
+  const list = page.getByRole("list", { name: "Jogos" });
+  const card = list.getByRole("listitem").filter({ hasText: "Jogo fictício 1" });
+  const open = () => card.getByRole("link", { name: "Jogo fictício 1", exact: true });
+  const menu = page.getByRole("menu");
+  await expect(card).toBeVisible();
+  await expect(list.getByRole("combobox")).toHaveCount(0);
+  await expect(list).not.toContainText("Estado");
+
+  await open().click({ button: "right" });
+  await expect(menu).toContainText("Jogo fictício 1");
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(5);
+  await expect(menu.getByRole("menuitem", { name: "Tirar marcação" })).toHaveCount(0);
+  await menu.getByRole("menuitemradio", { name: "Em andamento" }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(card).toContainText("Estado: Em andamento");
+
+  // Pelo teclado, e com o escolhido marcado no menu.
+  await open().click({ button: "right" });
+  await expect(menu.getByRole("menuitemradio", { name: "Em andamento" })).toBeChecked();
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(card).not.toContainText("Estado");
+
+  // Falha ao guardar: volta ao que era e avisa.
+  status = 500;
+  await open().click({ button: "right" });
+  await menu.getByRole("menuitemradio", { name: "Abandonado" }).click();
+  await expect(card.getByRole("alert")).toHaveText("Não foi salvo. Tente de novo.");
+  await expect(card).not.toContainText("Estado");
+  expect(saved).toEqual(
+    ["playing", null, "dropped"].map((value) => ({ favorite: false, status: value })),
+  );
+  await expect(page).toHaveURL(/\/biblioteca$/);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("no celular, segurar o dedo abre o menu de estado sem abrir o jogo", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Só com toque");
+  await signedIn(page);
+  await reply(page, { games: [game(1)], events: [] });
+  await page.goto("/biblioteca");
+  const link = page.getByRole("link", { name: "Jogo fictício 1", exact: true });
+  await link.scrollIntoViewIfNeeded();
+  const box = (await link.boundingBox())!;
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(menu).toBeVisible();
+  await expect(page).toHaveURL(/\/biblioteca$/);
 });
 
 test("filtra pelo estado e guarda as escolhas também na página do jogo", async ({ page }) => {
@@ -200,13 +309,12 @@ test("a página do jogo traz só o que é dele", async ({ page }) => {
   }
 });
 
-test("abre o jogo a partir da visão geral e do histórico", async ({ page }) => {
+test("abre o jogo a partir do início e do histórico", async ({ page }) => {
   await signedIn(page, [session(0, 1)]);
   await reply(page, library);
   for (const [path, region] of [
     ["/", "Continuar jogando"],
     ["/historico", "Mais jogados"],
-    ["/historico", "Jogados recentemente"],
     ["/historico", "maio de 2026"],
   ] as const) {
     await page.goto(path);
@@ -234,7 +342,7 @@ test("orienta quem não entrou, quem não tem dados e quem está sem conexão", 
   await expect(page.getByText("Nenhuma sessão ainda")).toBeVisible();
 });
 
-test("vai da visão geral à biblioteca e ao histórico, sem erros", async ({ page, isMobile }) => {
+test("vai do início à biblioteca e ao histórico, sem erros", async ({ page, isMobile }) => {
   const missing: string[] = [];
   page.on("response", (response) => response.status() >= 400 && missing.push(response.url()));
   await signedIn(page);

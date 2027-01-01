@@ -18,6 +18,14 @@ export async function refreshProfiles(env: Env, user: User) {
   }
 }
 
+/** O grupo formado pelos membros da família que usam o site. Vazio para quem não tem família. */
+export async function getFamilyGroup(env: Env, user: User) {
+  const { people, games } = await db.readGroup(env.DB, user);
+  return new Response(`{"people":${people},"games":${games}}`, {
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
 export async function getFamily(env: Env, user: User, ctx: ExecutionContext) {
   const family = await db.readFamily(env.DB, user);
   if (!family) return json({ family: null, games: [] });

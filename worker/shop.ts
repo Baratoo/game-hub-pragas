@@ -1,6 +1,6 @@
 import * as db from "./db/shop";
 import { HttpError, json, now } from "./http";
-import { fetchTopSellers, queryShop, type ShopGame, SORT } from "./steam";
+import { fetchMostPlayed, fetchTopSellers, queryShop, type ShopGame, SORT } from "./steam";
 
 // Dados públicos da aba Loja, iguais para todos. Quem escolhe o que combina com a pessoa é o
 // navegador dela, com a biblioteca que ele já tem: nada pessoal passa por aqui.
@@ -12,6 +12,16 @@ const SEARCH_COUNT = 50;
 
 const isGood = ({ reviews }: ShopGame) =>
   reviews !== null && reviews.positive >= 75 && reviews.count >= 200;
+
+/**
+ * Jogos descontraídos para jogar em grupo: engraçado com cooperativo ou multijogador pela internet, e
+ * jogos de festa. Números dos marcadores da loja.
+ */
+const SILLY = [
+  [4136, 3843],
+  [4136, 3859],
+  [7178, 3859],
+];
 
 type Piece = { kind: string; load: (env: Env) => Promise<ShopGame[]> };
 const pieces = (
@@ -45,6 +55,14 @@ const LISTS: Record<string, Piece[]> = {
     return games.filter((game) => isGood(game) && (game.price?.percent ?? 0) > 0);
   }),
   top: pieces("top", 1, (env) => fetchTopSellers(env.STEAM_TOP_URL, 30)),
+  played: pieces("played", 1, (env) => fetchMostPlayed(env.STEAM_PLAYED_URL, 30)),
+  silly: SILLY.map((tags, index) => ({
+    kind: `shop_silly_${index}`,
+    load: async (env) =>
+      (await queryShop(env.STEAM_QUERY_URL, { sort: SORT.wanted, count: PER_PIECE, tags })).filter(
+        isGood,
+      ),
+  })),
 };
 
 async function refresh(env: Env, { kind, load }: Piece) {

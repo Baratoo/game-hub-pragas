@@ -1,27 +1,49 @@
 "use client";
 
+import { useMemo, useState } from "react";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { Page, Section } from "@/features/shell/page";
+import { cn } from "@/lib/utils";
 
 import { Activity } from "./activity";
 import { LoadError, NoSessions } from "./messages";
-import { SessionMonths } from "./session-months";
+import { SessionList } from "./session-list";
 import { useSessions } from "./sessions";
+import { inPeriod, type Period, topGames } from "./stats";
+import { TopGames } from "./top-games";
+
+const TOP_GAMES = 5;
 
 export function History() {
   const { items, status, retry } = useSessions();
+  const [period, setPeriod] = useState<Period>("12m");
+  const [now] = useState(() => new Date());
+  const selected = useMemo(() => inPeriod(items, period, now), [items, period, now]);
+  // Números e ranking só com todas as sessões: parciais sairiam errados.
+  const complete = status === "ready" && items.length > 0;
+  const ranked = complete && selected.length > 0;
   return (
     <Page title="Histórico">
       {status === "ready" && items.length === 0 && <NoSessions />}
-      {status === "ready" && items.length > 0 && <Activity sessions={items} />}
+      {complete && <Activity sessions={selected} period={period} now={now} onPeriod={setPeriod} />}
       {items.length > 0 && (
-        <Section
-          id="sessoes"
-          title="Sessões"
-          about="Cada faixa é um dia, da meia-noite à meia-noite. O roxo marca quando você jogou."
+        <div
+          className={cn("grid gap-10 lg:gap-16", ranked && "lg:grid-cols-[18rem_minmax(0,1fr)]")}
         >
-          <SessionMonths sessions={items} complete={status === "ready"} />
-        </Section>
+          {ranked && (
+            <Section id="mais-jogados" title="Mais jogados">
+              <TopGames games={topGames(selected, TOP_GAMES)} />
+            </Section>
+          )}
+          <Section
+            id="sessoes"
+            title="Sessões"
+            about="Abra um jogo para ver cada sessão dele, com a origem do registro."
+          >
+            <SessionList sessions={items} complete={status === "ready"} />
+          </Section>
+        </div>
       )}
       {status === "loading" && (
         <div role="status" className="flex flex-col gap-4">

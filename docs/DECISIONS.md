@@ -242,3 +242,23 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Brechas fechadas:** listar as variáveis do computador é bloqueado. `playwright install`, mover por cima de outro arquivo e scripts com nome de publicação ou migration pedem autorização.
 - **Continua perguntando:** deploy, banco remoto, dependências, inclusive `pnpm install --frozen-lockfile`, exclusões e o que pode descartar trabalho.
 - **O Claude não afrouxa o próprio hook.** Liberações são preparadas e testadas por ele, mas aplicadas à mão por um dos responsáveis e revisadas em Pull Request.
+
+## D-036: Finalizado é o fim da campanha, não 100%
+
+01/01/2027 · Pedida por um dos responsáveis.
+
+- **Regra:** o jogo conta como finalizado quando a pessoa ganhou a conquista que encerra a campanha. Ter todas as conquistas, sozinho, não basta.
+- **Como a conquista é reconhecida:** pela descrição em inglês na Steam, com uma lista curta de expressões, como terminar o jogo ou a história principal. Capítulo, ato, ilha ou parte de uma coletânea não conta. Ninguém escolhe à mão.
+- **Na dúvida, nada é classificado.** Muitos jogos não têm essa conquista ou a escondem. Neles, a pessoa marca "Finalizado".
+- **A escolha da pessoa vale mais**, exceto quando é mais antiga que o fim da campanha: quem marcou "Em andamento" e depois zerou aparece como "Zerado". "Abandonado" sempre vale.
+- **Onde fica:** os números das conquistas do fim vão em `game_details`, iguais para todos. A data de cada pessoa continua só no progresso dela.
+
+## D-037: O que a família vê de cada um
+
+01/01/2027 · Consequência do pedido de recomendações em grupo; a confirmar pelos dois responsáveis.
+
+- **Compartilhado:** o peso de cada gênero no gosto da pessoa, quais jogos da família ela jogou por mais de uma hora e quais finalizou.
+- **Nunca compartilhado:** horas, datas, sessões e jogos dela que não estão na família nem na conta de quem pergunta.
+- **Quem vê:** só membros atuais da mesma Família Steam. Quem não usa o site aparece como fora da conta, sem gosto inventado.
+- **Compras:** só jogos com a categoria "Compartilhamento em família" na loja. Sem essa informação, o jogo não entra.
+- **Nada é gravado:** o grupo é calculado na hora, a partir dos históricos individuais, que não mudam.

@@ -2,11 +2,12 @@
 
 import { PreviewCard } from "@base-ui/react/preview-card";
 import Link from "next/link";
-import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, use, useEffect, useRef, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { gameTitle } from "@/components/game-link";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MenuOpen } from "@/features/games/game-status";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -187,6 +188,10 @@ export function Showcase({
   children: ReactElement;
 }) {
   const trigger = useRef<HTMLAnchorElement>(null);
+  const [open, setOpen] = useState(false);
+  // O menu do botão direito fecha a prévia, e ela não abre por cima dele.
+  const menuOpen = use(MenuOpen);
+  if (menuOpen && open) setOpen(false);
   // Cobre o cartão inteiro: quem clicar na capa expandida vai para o mesmo lugar.
   const link = external ? (
     <a href={href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0">
@@ -198,7 +203,7 @@ export function Showcase({
     </Link>
   );
   return (
-    <PreviewCard.Root>
+    <PreviewCard.Root open={open} onOpenChange={(next) => setOpen(next && !menuOpen)}>
       <PreviewCard.Trigger ref={trigger} delay={350} closeDelay={100} render={children} />
       <PreviewCard.Portal>
         <PreviewCard.Positioner

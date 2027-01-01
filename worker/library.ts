@@ -19,6 +19,9 @@ const PERIODIC_WAIT = HOUR;
 // juntas, e os lotes são pequenos: 50 jogos da loja de uma vez já mediram 12 ms.
 const PROGRESS_PER_RUN = 8;
 const GAMES_PER_CHECK = 25;
+const ENDINGS_PER_RUN = 4;
+const ENDINGS_AGE = 90 * DAY;
+const ENDINGS_RETRY = DAY / 4;
 const PAGE_AGE = 7 * DAY;
 const DLCS_SHOWN = 40;
 
@@ -99,11 +102,13 @@ export async function requestProgress(env: Env, user: User) {
 
 /**
  * Uma passagem da tarefa periódica faz um só tipo de trabalho: jogos sem dados da loja, a biblioteca
- * de uma pessoa, algumas conquistas ou, sem nada disso na fila, um pedaço das listas da aba Loja.
+ * de uma pessoa, algumas conquistas, o fim da campanha de alguns jogos ou, sem nada disso na fila, um
+ * pedaço das listas da aba Loja.
  */
 export async function syncPeriodically(env: Env) {
   if (await completeGames(env)) return;
   if (steam.isConfigured(env) && (await syncSomeone(env))) return;
+  if (await findEndings(env)) return;
   await refreshShop(env);
 }
 
@@ -124,6 +129,25 @@ async function syncSomeone(env: Env) {
     if ((await syncProgress(env, user)) > 0) return true;
   }
   return false;
+}
+
+/** Descobre quais conquistas encerram a campanha de alguns jogos. Devolve se havia o que fazer. */
+async function findEndings(env: Env) {
+  const time = now();
+  const pending = await db.gamesWithoutEndings(env.DB, time - ENDINGS_AGE, ENDINGS_PER_RUN);
+  if (pending.length === 0) return false;
+  const results = await Promise.all(
+    pending.map(async (appId) => {
+      const endings = await steam.fetchEndings(env, appId).catch((error: unknown) => {
+        warn("Fim da campanha indisponível", error);
+        return null;
+      });
+      // Um jogo com falha volta à fila em algumas horas, sem travar os outros.
+      return { appId, endings, checkedAt: endings ? time : time - ENDINGS_AGE + ENDINGS_RETRY };
+    }),
+  );
+  await db.saveEndings(env.DB, results);
+  return true;
 }
 
 // ---- Dados públicos da loja
@@ -285,5 +309,6 @@ export async function getGameAchievements(env: Env, user: User, appId: number) {
     warn("Conquistas indisponíveis", listed.reason);
     if (!player) throw new HttpError(502, "steam_unavailable");
   }
-  return json({ list, player, playerCheckedAt, stats, problem });
+  const endings = JSON.parse(saved.endings ?? "[]") as string[];
+  return json({ list, player, playerCheckedAt, stats, endings, problem });
 }

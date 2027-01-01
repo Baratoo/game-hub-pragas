@@ -1,7 +1,7 @@
 import { finishLogin, isAdmin, logout, requireUser, startLogin } from "./auth";
 import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
-import { getFamily } from "./family";
+import { getFamily, getFamilyGroup } from "./family";
 import { getDiscover, getShowcase, updateGame } from "./games";
 import { HttpError, json, now, requireSameOrigin } from "./http";
 import { getLocal, syncLocal } from "./local";
@@ -75,6 +75,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   if (key === "GET /api/local") return getLocal(env, user);
   if (key === "GET /api/family") return getFamily(env, user, ctx);
+  if (key === "GET /api/family/group") return getFamilyGroup(env, user);
   if (key === "GET /api/discover") return getDiscover(env, user);
   if (key === "POST /api/library/sync") return requestSync(env, user);
   if (key === "POST /api/library/achievements") return requestProgress(env, user);

@@ -1,5 +1,3 @@
-import { gameTitle } from "@/components/game-link";
-
 import type { FamilyGame, FamilyResponse, Member } from "./data";
 
 const PROGRAM = 6;
@@ -25,7 +23,7 @@ export function readGames({ family, games }: FamilyResponse): SharedGame[] {
     .filter((game) => game.owners.length > 0);
 }
 
-const isGame = (game: SharedGame) => game.kind !== PROGRAM;
+export const isGame = (game: SharedGame) => game.kind !== PROGRAM;
 export const isShared = (game: SharedGame) => game.excluded === 0;
 
 /** Por que a Steam não empresta o jogo (docs/RESEARCH.md). */
@@ -58,80 +56,4 @@ export function summarizeFamily(items: SharedGame[]) {
     blocked: all.length - shared.length,
     byOwner,
   };
-}
-
-export const SHOW = {
-  todos: "Todos os compartilhados",
-  emprestados: "Que eu não tenho",
-  meus: "Que eu tenho",
-  repetidos: "Com mais de uma cópia",
-  jogados: "Que eu já joguei",
-  bloqueados: "Não compartilhados",
-} as const;
-export const ORDERS = {
-  nome: "Nome",
-  copias: "Mais cópias",
-  horas: "Mais jogados por mim",
-  recentes: "Jogados por mim por último",
-} as const;
-export type FamilyView = {
-  search: string;
-  owner: string;
-  show: keyof typeof SHOW;
-  order: keyof typeof ORDERS;
-};
-export const INITIAL_VIEW: FamilyView = { search: "", owner: "", show: "todos", order: "nome" };
-
-const known = <T extends object>(options: T, value: string | null, initial: keyof T) =>
-  value !== null && Object.hasOwn(options, value) ? (value as keyof T) : initial;
-
-export const readView = (params: URLSearchParams): FamilyView => ({
-  search: params.get("busca") ?? "",
-  owner: params.get("dono") ?? "",
-  show: known(SHOW, params.get("mostrar"), INITIAL_VIEW.show),
-  order: known(ORDERS, params.get("ordem"), INITIAL_VIEW.order),
-});
-export function writeView(view: FamilyView) {
-  const query = new URLSearchParams();
-  if (view.search) query.set("busca", view.search);
-  if (view.owner) query.set("dono", view.owner);
-  if (view.show !== INITIAL_VIEW.show) query.set("mostrar", view.show);
-  if (view.order !== INITIAL_VIEW.order) query.set("ordem", view.order);
-  return query.toString();
-}
-
-const plain = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-const byName = (a: SharedGame, b: SharedGame) =>
-  gameTitle(a).localeCompare(gameTitle(b), "pt-BR", { ignorePunctuation: true });
-
-const TESTS: Record<FamilyView["show"], (game: SharedGame) => boolean> = {
-  todos: isShared,
-  emprestados: (game) => isShared(game) && !game.mine,
-  meus: (game) => isShared(game) && game.mine,
-  repetidos: (game) => isShared(game) && game.owners.length > 1,
-  jogados: (game) => isShared(game) && (game.minutes ?? 0) > 0,
-  bloqueados: (game) => !isShared(game),
-};
-const COMPARE: Record<FamilyView["order"], (a: SharedGame, b: SharedGame) => number> = {
-  nome: byName,
-  copias: (a, b) => b.owners.length - a.owners.length || byName(a, b),
-  horas: (a, b) => (b.minutes ?? 0) - (a.minutes ?? 0) || byName(a, b),
-  recentes: (a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0) || byName(a, b),
-};
-
-export function selectGames(games: SharedGame[], view: FamilyView) {
-  const wanted = plain(view.search.trim());
-  return games
-    .filter(
-      (game) =>
-        isGame(game) &&
-        TESTS[view.show](game) &&
-        (!view.owner || game.owners.some((owner) => owner.steamId === view.owner)) &&
-        plain(gameTitle(game)).includes(wanted),
-    )
-    .sort(COMPARE[view.order]);
 }

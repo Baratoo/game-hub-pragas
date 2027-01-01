@@ -1,8 +1,10 @@
 # Situação atual
 
-Atualizado em 31/12/2026.
+Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
+
+**Prontos e testados no computador, ainda sem publicação** (GH-082 a GH-088): fim da campanha pela conquista, página Família com o gosto em comum e os Jogos Bestas, lista da família dentro da Biblioteca, Histórico enxuto, Início como vitrine das outras abas, estado do jogo pelo botão direito na Biblioteca e no Início e rankings da Loja. Publicar exige a migration `0010`, com autorização. Falta conferir com as contas reais.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2 ou mais novo**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
@@ -62,6 +64,6 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 - A API da Família Steam é interna e pode mudar sem aviso. A sessão vale cerca de 7 meses; o coletor avisa quando for preciso ler outro QR Code.
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
-- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Os envios em si ficam em até 5,3 ms. Os picos, de até 14,7 ms e sem erro, coincidem com a consulta à loja da Steam feita junto do envio; só ocorrem quando há jogos novos sem capa. A tarefa periódica ficou entre 4 e 11 ms em 31/12/2026, sem erro: pouca folga, a vigiar.
+- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Os envios em si ficam em até 5,3 ms. Os picos, de até 14,7 ms e sem erro, coincidem com a consulta à loja da Steam feita junto do envio; só ocorrem quando há jogos novos sem capa. A tarefa periódica ficou entre 4 e 11 ms em 31/12/2026, sem erro: pouca folga, a vigiar. Nova medição no mesmo dia: 6 a 8 ms na tarefa periódica, com pico de 11 ms; até 6 ms em `/api/store` e 7 ms em `/api/discover`. As tarefas novas da GH-082 e da GH-083 ainda não foram medidas na Cloudflare.
 - Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa periódica (GH-054). Publicado em 31/12/2026: 308 de 324 jogos com capa.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).

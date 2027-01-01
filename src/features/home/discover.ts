@@ -13,8 +13,11 @@ export type Discover = {
   banners: { appId: number; imageUrl: string }[];
   /** Programas com sessão, como o Wallpaper Engine. */
   notGames: number[];
-  recommended: { because: { appId: number; name: string }; games: StoreGame[] }[];
-  popular: StoreGame[];
+  recommended: {
+    /** O jogo da pessoa que explica as sugestões; "finished" quando ela já o zerou. */
+    because: { appId: number; name: string; finished?: boolean };
+    games: StoreGame[];
+  }[];
 };
 
 export const [DiscoverProvider, useDiscover] = createResource<Discover>("/discover");

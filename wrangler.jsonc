@@ -32,6 +32,7 @@
     "STEAM_APP_URL": "https://store.steampowered.com/api/appdetails",
     "STEAM_QUERY_URL": "https://api.steampowered.com/IStoreQueryService/Query/v1/",
     "STEAM_TOP_URL": "https://api.steampowered.com/IStoreTopSellersService/GetWeeklyTopSellers/v1/",
+    "STEAM_PLAYED_URL": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
     "STEAM_TAGS_URL": "https://api.steampowered.com/IStoreService/GetTagList/v1/",
   },
   // SteamIDs que podem entrar, separados por vírgula. Fica só na Cloudflare, assim como a chave

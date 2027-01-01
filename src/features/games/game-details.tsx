@@ -408,7 +408,7 @@ function Loaded({
             <>
               <Activity sessions={sessions} />
               <Section id="sessoes" title="Sessões">
-                <SessionMonths sessions={sessions} showGame={false} />
+                <SessionMonths sessions={sessions} />
               </Section>
             </>
           ) : (

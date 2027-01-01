@@ -196,6 +196,91 @@ export async function readFamily(db: D1Database, user: User) {
   };
 }
 
+/** Uma hora: menos que isso não diz se a pessoa gostou. */
+const PLAYED = 60;
+
+/**
+ * O que os membros com conta no site têm em comum. De cada um saem só os marcadores que ele mais
+ * joga, somados, e os jogos da família (ou de quem pergunta) em que passou de uma hora: nunca horas,
+ * datas nem sessões. Tudo é somado no banco e já sai como texto JSON.
+ */
+export async function readGroup(db: D1Database, user: User) {
+  const history = `people AS (
+      SELECT u.id, m.steam_id FROM family_members m JOIN users u ON u.steam_id = m.steam_id
+      WHERE m.family_id = ${MINE}
+    ), history AS MATERIALIZED (
+      SELECT p.steam_id, t.app_id, d.tags,
+             -- Faixas em vez de horas: 800 horas em um jogo não podem decidir pelo grupo.
+             CASE WHEN t.minutes < 300 THEN 1 WHEN t.minutes < 1200 THEN 2
+                  WHEN t.minutes < 3000 THEN 3 WHEN t.minutes < 9000 THEN 4 ELSE 5 END
+               * IIF(u.favorite = 1, 1.5, 1) AS weight,
+             u.status IS 'finished' OR COALESCE(
+               (u.status IS NULL OR u.status <> 'finished') AND (
+                 SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
+                 WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))
+               ) > IIF(u.status IS NULL, -1, u.updated_at), 0) AS finished
+      FROM (
+        SELECT user_id, app_id, MAX(minutes) AS minutes FROM (
+          SELECT user_id, app_id, minutes FROM game_totals
+          UNION ALL SELECT user_id, app_id, minutes FROM family_playtime
+        ) WHERE user_id IN (SELECT id FROM people) GROUP BY user_id, app_id
+      ) t JOIN people p ON p.id = t.user_id
+      LEFT JOIN game_details d ON d.app_id = t.app_id
+      LEFT JOIN user_games u ON u.user_id = t.user_id AND u.app_id = t.app_id
+      LEFT JOIN player_progress r ON r.user_id = t.user_id AND r.app_id = t.app_id
+      WHERE t.minutes >= ${PLAYED} AND COALESCE(d.kind, 0) = 0 AND u.status IS NOT 'dropped'
+        AND NOT EXISTS (
+          SELECT 1 FROM removed_games x WHERE x.user_id = t.user_id AND x.app_id = t.app_id)
+    )`;
+  const [people, games] = await db.batch<{ items: string }>([
+    db
+      .prepare(
+        `WITH ${history}, liked AS (
+           SELECT h.steam_id, j.value AS tag, SUM(h.weight / (1 + j.key / 5.0)) AS total
+           FROM history h JOIN json_each(h.tags) j WHERE j.key < 12 GROUP BY h.steam_id, j.value
+         ), ranked AS (
+           SELECT steam_id, tag, ROUND(total / MAX(total) OVER (PARTITION BY steam_id), 3) AS value,
+                  ROW_NUMBER() OVER (PARTITION BY steam_id ORDER BY total DESC, tag) AS place
+           FROM liked
+         )
+         SELECT COALESCE(json_group_array(json_object(
+                  'steamId', p.steam_id,
+                  'games', (SELECT COUNT(*) FROM history h WHERE h.steam_id = p.steam_id),
+                  'tags', json((SELECT json_group_array(json_array(tag, value)) FROM ranked r
+                                WHERE r.steam_id = p.steam_id AND place <= 40)))), '[]') AS items
+         FROM people p`,
+      )
+      .bind(user.steamId),
+    db
+      .prepare(
+        `WITH ${history}, visible AS (
+           SELECT app_id FROM family_apps WHERE family_id = ${MINE}
+           UNION SELECT app_id FROM owned_games WHERE user_id = ?2
+         ), owners AS (
+           SELECT o.app_id, json_group_array(p.steam_id) AS ids, COUNT(*) AS total
+           FROM owned_games o JOIN people p ON p.id = o.user_id GROUP BY o.app_id
+         ), players AS (
+           SELECT app_id, json_group_array(steam_id) AS ids,
+                  json_group_array(steam_id) FILTER (WHERE finished) AS finished
+           FROM history GROUP BY app_id
+         )
+         SELECT COALESCE(json_group_array(json_object(
+                  'appId', v.app_id, 'name', g.name, 'imageUrl', g.image_url,
+                  'tags', json(COALESCE(d.tags, '[]')), 'owners', json(COALESCE(o.ids, '[]')),
+                  'players', json(COALESCE(p.ids, '[]')),
+                  'finished', json(COALESCE(p.finished, '[]')))), '[]') AS items
+         FROM visible v JOIN games g ON g.app_id = v.app_id
+         LEFT JOIN game_details d ON d.app_id = v.app_id
+         LEFT JOIN owners o ON o.app_id = v.app_id
+         LEFT JOIN players p ON p.app_id = v.app_id
+         WHERE COALESCE(d.kind, 0) = 0 AND (p.ids IS NOT NULL OR o.total > 1)
+           AND EXISTS (SELECT 1 FROM people)`,
+      )
+      .bind(user.steamId, user.id),
+  ]);
+  return { people: people?.results[0]?.items ?? "[]", games: games?.results[0]?.items ?? "[]" };
+}
+
 /** Membros de famílias sem nome recente. Reserva a vez: dois pedidos juntos não repetem a consulta. */
 export async function claimProfiles(db: D1Database, user: User, now: number, wait: number) {
   const claimed = await db

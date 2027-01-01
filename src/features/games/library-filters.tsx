@@ -14,6 +14,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { Member } from "@/features/family/data";
+import { memberName } from "@/features/family/family";
 import { cn } from "@/lib/utils";
 
 import {
@@ -22,6 +24,7 @@ import {
   type GroupKey,
   GROUPS,
   INITIAL_VIEW,
+  isLocked,
   optionsOf,
   type Order,
   ORDERS,
@@ -52,26 +55,33 @@ function Group({
 export function LibraryFilters({
   games,
   view,
+  owner,
   found,
   onChange,
 }: {
   games: Game[];
   view: View;
+  /** A pessoa da família escolhida em "dono". */
+  owner: Member | undefined;
   found: number;
   onChange: (part: Partial<View>) => void;
 }) {
-  // Gênero e origem que nenhum jogo tem só ocupariam espaço. Opção marcada nunca some.
+  // Opção que nenhum jogo tem só ocuparia espaço. Opção marcada nunca some.
   const present = useMemo(() => {
-    const used = (key: GroupKey) =>
-      Object.entries(optionsOf(key)).filter(([, { test }]) => games.some(test));
+    const open = games.filter((game) => !isLocked(game));
+    const used = (key: GroupKey) => {
+      const among = key === "family" ? games : open;
+      return Object.entries(optionsOf(key)).filter(([, { test }]) => among.some(test));
+    };
     return {
       genre: used("genre").sort(([, a], [, b]) => a.label.localeCompare(b.label, "pt-BR")),
       origin: used("origin"),
+      family: used("family"),
     };
   }, [games]);
   const choicesOf = (key: GroupKey) => {
     const all = Object.entries(optionsOf(key));
-    if (key !== "genre" && key !== "origin") return all;
+    if (key !== "genre" && key !== "origin" && key !== "family") return all;
     const shown = present[key];
     const missing = all.filter(
       ([value]) => view[key].includes(value) && !shown.some(([other]) => other === value),
@@ -84,9 +94,26 @@ export function LibraryFilters({
         ? view[key].filter((item) => item !== value)
         : [...view[key], value],
     });
-  const active = GROUP_KEYS.flatMap((key) =>
-    view[key].map((value) => ({ key, value, label: optionsOf(key)[value]!.label })),
-  );
+  const active = [
+    ...(owner
+      ? [
+          {
+            id: "dono",
+            title: "Família Steam",
+            label: owner.me ? "Minhas cópias" : `Jogos de ${memberName(owner)}`,
+            remove: () => onChange({ owner: "" }),
+          },
+        ]
+      : []),
+    ...GROUP_KEYS.flatMap((key) =>
+      view[key].map((value) => ({
+        id: `${key}-${value}`,
+        title: GROUPS[key].title,
+        label: optionsOf(key)[value]!.label,
+        remove: () => toggle(key, value),
+      })),
+    ),
+  ];
   const clear = () => onChange({ ...INITIAL_VIEW, search: view.search, order: view.order });
 
   const checks = (key: GroupKey, className?: string, list?: string) => {
@@ -166,6 +193,7 @@ export function LibraryFilters({
               <div className="flex min-w-0 flex-col gap-5">
                 {checks("only")}
                 {checks("origin")}
+                {checks("family")}
               </div>
               <div className="col-span-full border-t" />
               <Group title="Ordenar por" className="col-span-full">
@@ -193,13 +221,13 @@ export function LibraryFilters({
       {active.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <ul aria-label="Filtros em uso" className="contents">
-            {active.map(({ key, value, label }) => (
-              <li key={`${key}-${value}`}>
+            {active.map(({ id, title, label, remove }) => (
+              <li key={id}>
                 <Button
                   variant="secondary"
                   size="sm"
-                  aria-label={`Tirar o filtro ${GROUPS[key].title}: ${label}`}
-                  onClick={() => toggle(key, value)}
+                  aria-label={`Tirar o filtro ${title}: ${label}`}
+                  onClick={remove}
                   className="pointer-coarse:h-9"
                 >
                   {label}

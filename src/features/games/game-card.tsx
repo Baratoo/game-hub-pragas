@@ -11,107 +11,129 @@ import { playUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import { STATUS_LABEL } from "./catalog";
-import { lastPlayedAt, playedSeconds, useLibrary } from "./library";
+import { StatusBand, StatusMenu } from "./game-status";
+import { lastPlayedAt, playedSeconds, statusOf, useLibrary } from "./library";
 import type { GameStatus, LocalGame } from "./types";
 
 export const SELECT_CLASS =
   "h-9 min-w-0 rounded-lg border border-transparent bg-secondary px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
-/** Favorito e estado, escolhidos pela pessoa. */
-export function GameChoices({ game, className }: { game: LocalGame; className?: string }) {
+/** Guarda uma escolha da pessoa e diz se a última falhou. */
+export function useChoice(game: LocalGame) {
   const { save } = useLibrary();
   const [failed, setFailed] = useState(false);
-  const title = gameTitle(game);
   const choose = async (choice: Parameters<typeof save>[1]) =>
     setFailed(!(await save(game, choice)));
+  return { failed, choose };
+}
+
+export const ChoiceFailed = () => (
+  <p role="alert" className="pt-1 text-sm">
+    Não foi salvo. Tente de novo.
+  </p>
+);
+
+export const FavoriteButton = ({ game, onToggle }: { game: LocalGame; onToggle: () => void }) => (
+  <Button
+    variant="ghost"
+    size="icon-lg"
+    aria-label={`Favoritar ${gameTitle(game)}`}
+    aria-pressed={game.favorite}
+    onClick={onToggle}
+  >
+    <StarIcon aria-hidden className={cn(game.favorite && "fill-brand-text text-brand-text")} />
+  </Button>
+);
+
+/** Botão de jogar e, para quem pode escolher, a estrela. */
+export const GameActions = ({
+  game,
+  onFavorite,
+}: {
+  game: LocalGame;
+  onFavorite: (() => void) | undefined;
+}) => (
+  <div className="flex items-center gap-1">
+    <a
+      href={playUrl(game.appId)}
+      aria-label={`Jogar ${gameTitle(game)}`}
+      title="Jogar pela Steam"
+      className={buttonVariants({ variant: "secondary", size: "lg", className: "min-w-0 flex-1" })}
+    >
+      <PlayIcon aria-hidden data-icon="inline-start" />
+      Jogar
+    </a>
+    {onFavorite && <FavoriteButton game={game} onToggle={onFavorite} />}
+  </div>
+);
+
+/** Favorito e estado em uma lista visível, na página do jogo. */
+export function GameChoices({ game, className }: { game: LocalGame; className?: string }) {
+  const { failed, choose } = useChoice(game);
+  const title = gameTitle(game);
+  const ended = game.campaignEnd?.counts === true;
 
   return (
     <div className={className}>
       <div className="flex items-center gap-2">
         <select
           aria-label={`Estado de ${title}`}
-          value={game.status ?? ""}
+          value={ended ? "" : (game.status ?? "")}
+          title={ended ? "Você tem a conquista do fim da campanha" : undefined}
           onChange={(event) =>
             choose({ status: (event.target.value || null) as GameStatus | null })
           }
-          className={cn(SELECT_CLASS, "flex-1", !game.status && "text-muted-foreground")}
+          className={cn(SELECT_CLASS, "flex-1", !statusOf(game) && "text-muted-foreground")}
         >
-          <option value="">Sem estado</option>
+          <option value="">{ended ? "Zerado" : "Sem estado"}</option>
           {Object.entries(STATUS_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
           ))}
         </select>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={`Favoritar ${title}`}
-          aria-pressed={game.favorite}
-          onClick={() => choose({ favorite: !game.favorite })}
-        >
-          <StarIcon
-            aria-hidden
-            className={cn(game.favorite && "fill-brand-text text-brand-text")}
-          />
-        </Button>
+        <FavoriteButton game={game} onToggle={() => choose({ favorite: !game.favorite })} />
       </div>
-      {failed && (
-        <p role="alert" className="pt-1 text-sm">
-          Não foi salvo. Tente de novo.
-        </p>
-      )}
+      {failed && <ChoiceFailed />}
     </div>
   );
 }
 
-/** Jogo da pessoa: capa e nome abrem a página dele; jogar, estado e favorito ficam à mão. */
+/** Jogo da pessoa: capa e nome abrem a página dele. O estado muda pelo menu do botão direito. */
 export function GameCard({
   game,
-  canChoose = true,
   link = <GameLink game={game} />,
   className,
 }: {
   game: LocalGame;
-  canChoose?: boolean;
   /** Troca o link comum do nome, por exemplo por um que expande a capa. */
   link?: ReactNode;
   className?: string;
 }) {
-  const title = gameTitle(game);
+  const { failed, choose } = useChoice(game);
   const seconds = playedSeconds(game);
   const last = lastPlayedAt(game);
   return (
-    <li className={cn("flex min-w-0 flex-col gap-2", className)}>
+    <StatusMenu
+      game={game}
+      onChoose={(status) => choose({ status })}
+      className={cn("flex min-w-0 flex-col gap-2", className)}
+    >
       <div className="group/game relative flex flex-col gap-2">
-        <GameCover src={game.imageUrl} className="w-full" />
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 text-sm">
-            <h3 className="truncate text-base font-semibold" title={title}>
-              {link}
-            </h3>
-            <p className="text-muted-foreground">
-              {seconds > 0 ? `${formatHours(seconds)} jogadas` : "Sem tempo registrado"}
-            </p>
-            <p className="text-muted-foreground">
-              {last > 0 ? `Última: ${formatDate(last)}` : "Sem data registrada"}
-            </p>
-          </div>
-          <a
-            href={playUrl(game.appId)}
-            aria-label={`Jogar ${title}`}
-            title="Jogar pela Steam"
-            className={buttonVariants({
-              variant: "secondary",
-              size: "icon-lg",
-              className: "relative z-10",
-            })}
-          >
-            <PlayIcon aria-hidden />
-          </a>
+        <div className="relative">
+          <GameCover src={game.imageUrl} className="w-full" />
+          <StatusBand game={game} />
+        </div>
+        <div className="min-w-0 text-sm text-muted-foreground">
+          <h3 className="truncate text-base font-semibold text-foreground" title={gameTitle(game)}>
+            {link}
+          </h3>
+          <p>{seconds > 0 ? `${formatHours(seconds)} jogadas` : "Sem tempo registrado"}</p>
+          <p>{last > 0 ? `Última: ${formatDate(last)}` : "Sem data registrada"}</p>
         </div>
       </div>
-      {canChoose && <GameChoices game={game} />}
-    </li>
+      <GameActions game={game} onFavorite={() => choose({ favorite: !game.favorite })} />
+      {failed && <ChoiceFailed />}
+    </StatusMenu>
   );
 }

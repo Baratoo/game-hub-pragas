@@ -1,0 +1,78 @@
+// @vitest-environment node
+// Fim da campanha: descoberto pelas conquistas, sem nunca passar por cima da escolha da pessoa.
+import { expect, it } from "vitest";
+
+import { allowAgain, AT, ana, api, bia, game, played, settled, sql, sync } from "./library-setup";
+import { ANA, BIA } from "./server";
+
+const run = () => api.worker.scheduled({ cron: "*/10 * * * *" });
+const games = [100, 101, 102].map((appid) => ({ ...played, appid }));
+const choose = (appId: number, status: string | null) =>
+  api.site(ana, `/api/games/${appId}`, "PUT", { favorite: false, status });
+
+async function start() {
+  // 100: terminou. 101: tem tudo, menos a do fim. 102: nenhuma conquista fala da campanha.
+  api.steam.state.campaigns = [100, 101];
+  api.steam.state.accounts[ANA] = {
+    games,
+    unlocked: { 100: { A: AT }, 101: { B: AT, C: AT }, 102: { A: AT, B: AT, C: AT } },
+  };
+  api.steam.state.accounts[BIA] = { games: [] };
+  await sync();
+  await settled(async () => (await game(102))?.achievements).toMatchObject({ unlocked: 3 });
+  await sync(bia);
+  await sql("UPDATE steam_sync SET attempted_at = 9999999999");
+  // Capas primeiro; depois, as campanhas.
+  await run();
+  await run();
+}
+
+it("finaliza só com a conquista da campanha, e não com 100% das conquistas", async () => {
+  await start();
+  await settled(async () => (await game(100))?.campaignEnd).toEqual({ at: AT, counts: true });
+  expect(await game(101)).toMatchObject({ campaignEnd: null, status: null });
+  expect(await game(102)).toMatchObject({ campaignEnd: null, status: null });
+  const read = await api.site(ana, "/api/games/100/achievements");
+  expect((await read.json()).endings).toEqual(["A"]);
+
+  // Cada jogo é lido uma vez; a pessoa que não jogou não ganha nada.
+  const asked = () => api.steam.state.urls.filter((url) => url.includes("language=english")).length;
+  const before = asked();
+  await run();
+  expect(asked()).toBe(before);
+  api.steam.state.accounts[BIA] = { games: [{ ...played, appid: 100 }] };
+  await allowAgain();
+  await sync(bia);
+  expect(await game(100, bia)).toMatchObject({ campaignEnd: null });
+});
+
+it("a escolha da pessoa vale mais, a não ser que ela tenha terminado depois", async () => {
+  await start();
+  await choose(100, "paused");
+  expect(await game(100)).toMatchObject({ status: "paused", campaignEnd: { counts: false } });
+  // Marcou "Jogando" e terminou depois: a escolha antiga não esconde o fim.
+  await sql(`UPDATE user_games SET updated_at = ${AT - 1} WHERE app_id = 100`);
+  expect(await game(100)).toMatchObject({ status: "paused", campaignEnd: { counts: true } });
+  await choose(100, "dropped");
+  await sql(`UPDATE user_games SET updated_at = ${AT - 1} WHERE app_id = 100`);
+  expect(await game(100)).toMatchObject({ campaignEnd: { counts: false } });
+});
+
+it("um jogo com falha não trava os outros e volta à fila", async () => {
+  await start();
+  await sql("UPDATE game_details SET endings = NULL, endings_checked_at = NULL");
+  api.steam.state.online = false;
+  await run();
+  await settled(async () => sqlCount("endings_checked_at > 0")).toBe(3);
+  expect(await sqlCount("endings IS NOT NULL")).toBe(0);
+  api.steam.state.online = true;
+  await run();
+  expect(await sqlCount("endings IS NOT NULL")).toBe(0);
+  await sql("UPDATE game_details SET endings_checked_at = endings_checked_at - 22000");
+  await run();
+  await settled(async () => sqlCount("endings IS NOT NULL")).toBe(3);
+});
+
+const sqlCount = async (where: string) =>
+  (await sql(`SELECT COUNT(*) AS n FROM game_details WHERE app_id IN (100, 101, 102) AND ${where}`))
+    .results[0]?.n;
