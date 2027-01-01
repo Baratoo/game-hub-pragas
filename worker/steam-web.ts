@@ -300,3 +300,66 @@ export async function fetchProfiles(env: Env, steamIds: string[]) {
     return [{ steamId, name, avatarUrl: isSafe ? avatar : null }];
   });
 }
+
+/** Uma lista maior que isto é cortada, da última prioridade para a primeira. */
+const MAX_WISHES = 500;
+
+/**
+ * Jogos da lista de desejos, na ordem da pessoa. Público e sem chave: só vem o que ela deixa aberto na
+ * Steam. Vazia e fechada chegam iguais.
+ */
+export async function fetchWishlist(env: Env, steamId: string): Promise<number[]> {
+  const params = { steamid: steamId };
+  const body = (await ask(env, "IWishlistService/GetWishlist/v1/", params, false)) as {
+    response?: { items?: unknown };
+  } | null;
+  if (!body?.response) throw new SteamError("unavailable");
+  // Zero é "sem prioridade": fica depois das escolhidas, do mais novo ao mais antigo.
+  const rank = (value: unknown) => count(value) || Number.MAX_SAFE_INTEGER;
+  return list<{ appid: unknown; priority: unknown; date_added: unknown }>(body.response.items)
+    .sort(
+      (a, b) =>
+        rank(a.priority) - rank(b.priority) ||
+        (count(b.date_added) ?? 0) - (count(a.date_added) ?? 0),
+    )
+    .flatMap(({ appid }) => count(appid) || [])
+    .slice(0, MAX_WISHES);
+}
+
+export type NewsItem = [title: string, url: string, at: number, patch: 0 | 1];
+
+const NEWS_HOSTS = ["steamstore-a.akamaihd.net", "store.steampowered.com", "steamcommunity.com"];
+const newsUrl = (value: unknown) => {
+  const url = typeof value === "string" ? URL.parse(value) : null;
+  return url?.protocol === "https:" && NEWS_HOSTS.includes(url.hostname) ? url.toString() : null;
+};
+
+/** Nem todo estúdio marca suas atualizações. */
+const isPatch = (tags: unknown) => Array.isArray(tags) && tags.includes("patchnotes");
+/** Pedido de voto no prêmio anual da Steam: não diz nada do jogo. */
+const isCampaign = (tags: unknown) =>
+  Array.isArray(tags) && tags.some((tag) => String(tag).startsWith("steam_award"));
+
+/** Últimos anúncios do próprio estúdio. Público, sem chave. Notícias de outros sites não entram. */
+export async function fetchNews(env: Env, appId: number): Promise<NewsItem[]> {
+  const params = {
+    appid: appId,
+    count: 5,
+    // Só o título interessa.
+    maxlength: 1,
+    feeds: "steam_community_announcements",
+  };
+  const body = (await ask(env, "ISteamNews/GetNewsForApp/v2/", params, false)) as {
+    appnews?: { newsitems?: unknown };
+  } | null;
+  if (!body?.appnews) throw new SteamError("unavailable");
+  return list<{ title: unknown; url: unknown; date: unknown; tags: unknown }>(
+    body.appnews.newsitems,
+  ).flatMap((item): NewsItem[] => {
+    const title = text(item.title, 200)?.trim();
+    const url = newsUrl(item.url);
+    const at = count(item.date);
+    if (!title || !url || !at || isCampaign(item.tags)) return [];
+    return [[title, url, at, isPatch(item.tags) ? 1 : 0]];
+  });
+}

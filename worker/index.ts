@@ -13,8 +13,10 @@ import {
   requestSync,
   syncPeriodically,
 } from "./library";
+import { getNews, readMoreNews } from "./news";
 import { handlePeople } from "./people";
 import { getShopList, searchShop } from "./shop";
+import { getWishlist, readMoreWishes } from "./wishlist";
 
 const PAGE_SIZE = 50;
 
@@ -76,6 +78,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (key === "GET /api/local") return getLocal(env, user);
   if (key === "GET /api/family") return getFamily(env, user, ctx);
   if (key === "GET /api/family/group") return getFamilyGroup(env, user);
+  if (key === "GET /api/family/wishlist") return getWishlist(env, user);
+  if (key === "POST /api/family/wishlist") return readMoreWishes(env, user);
+  if (key === "GET /api/news") return getNews(env, user);
+  if (key === "POST /api/news") return readMoreNews(env, user);
   if (key === "GET /api/discover") return getDiscover(env, user);
   if (key === "POST /api/library/sync") return requestSync(env, user);
   if (key === "POST /api/library/achievements") return requestProgress(env, user);

@@ -51,6 +51,7 @@ async function signedIn(page: Page, items: unknown[] = []) {
   await page.route("**/api/discover", (route) =>
     route.fulfill({ json: { banners: [], notGames: [], recommended: [], popular: [] } }),
   );
+  await page.route("**/api/news", (route) => route.fulfill({ json: { items: [], pending: 0 } }));
   await page.route("**/api/family", (route) =>
     route.fulfill({ json: { family: null, games: [] } }),
   );

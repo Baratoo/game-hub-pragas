@@ -478,3 +478,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** o uso com contas reais.
 - **Publicado depois:** site 0.1.99, versão `5cffd013`, com autorização e sem migration. Páginas no ar e API fechada sem entrada; nenhuma conta foi usada.
 - **Próximo passo:** favoritar um jogo no Início com uma conta real e conferir que as novidades ficam no lugar.
+
+## 01/01/2027: Lista de desejos da família e novidades dos jogos (GH-097, GH-098)
+
+- **Feito:** pesquisa de funcionalidades novas e as duas primeiras: a lista de desejos da família, na página Família, e as novidades dos jogos, no Início. Migration `0014`, que só cria tabelas.
+- **Decisão:** D-040.
+- **Não comprovado:** a leitura de uma lista de desejos real e o processamento na Cloudflare.
+- **Próximo passo:** aplicar a migration, publicar, com autorização, e conferir com as contas reais.

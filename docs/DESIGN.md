@@ -49,6 +49,8 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `ShopShelf`                                  | `src/features/shop/shop-shelf.tsx`          | Fileira da Loja: a capa cresce com trailer e detalhes, sem cobrir as outras       |
 | `PriceTag`                                   | `src/features/shop/price.tsx`               | Preço, com desconto em destaque. Some quando a Steam não informa                  |
 | `PlayTogether`                               | `src/features/family/play-together.tsx`     | Escolha de quem vai jogar e os jogos que dão para esse grupo                      |
+| `Wishlist`                                   | `src/features/family/wishlist-section.tsx`  | Listas de desejos da família, por grupo                                           |
+| `GameNews`                                   | `src/features/home/game-news.tsx`           | Anúncios dos jogos que a pessoa está jogando                                      |
 | `StoreNews`, `FamilyPicks`, `HistorySummary` | `src/features/home/`                        | Blocos do Início, um por aba, com o botão `GoTo` até ela                          |
 | `Halves`, `Continue`, `SimilarTo`            | `src/features/home/`                        | Topo do Início ao meio: último jogo (ou parecidos, se zerado) e novidades da Loja |
 | `Similar`                                    | `src/features/shop/similar.tsx`             | Na Loja, parecidos com o que a pessoa zerou ou jogou                              |

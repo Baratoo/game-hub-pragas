@@ -283,3 +283,12 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Não servem de prova:** último capítulo numerado e conquistas ocultas em sequência, que erraram em boa parte de 190 jogos reais, e horas ou sessões, que não dizem se a história acabou.
 - **Muda na D-036:** 100% das conquistas passa a contar. A data fica em `player_progress.completed_at`, e conquistas novas de uma DLC não a apagam.
 - **Limite aceito:** em jogo sem história, 100% também aparece como zerado. A pessoa pode trocar o estado.
+
+## D-040: Lista de desejos compartilhada só quando já é pública
+
+01/01/2027 · Consequência do pedido da lista de desejos da família; a confirmar pelos dois responsáveis. Completa a D-037.
+
+- **Compartilhado:** os jogos da lista de desejos de cada membro que usa o site. A leitura é feita sem chave, então só vem o que a pessoa já deixa aberto na Steam. Fechar a lista lá a apaga daqui na leitura seguinte.
+- **Não lemos** a lista de quem está na família mas não usa o site: os termos da Steam pedem que a busca seja a pedido da pessoa.
+- **Leitura ao abrir a página**, um passo por pedido, em vez da tarefa periódica: ela já está cheia, e cada pedido tem 10 ms de processamento.
+- **Separado do "Quero jogar"**, que é uma escolha feita no site. Nada lido da Steam muda o estado de um jogo.

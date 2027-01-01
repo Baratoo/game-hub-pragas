@@ -478,6 +478,12 @@ function shopGameOf(item: StoreItem): ShopGame[] {
   ];
 }
 
+/** Preço, avaliação e compartilhamento de jogos escolhidos. O que não é jogo não vem. */
+export async function fetchShopGames(storeUrl: string, appIds: number[]) {
+  const items = await askStore(storeUrl, { ...byIds(appIds), data_request: SHOP_DATA });
+  return new Map(items.flatMap(shopGameOf).map((game) => [game.appId, game]));
+}
+
 /** Ordem da busca da loja. O significado é observação nossa (RESEARCH.md). */
 export const SORT = { wanted: 12, trending: 20 } as const;
 

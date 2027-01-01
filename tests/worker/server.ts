@@ -51,6 +51,10 @@ export async function startFakeSteam() {
     campaigns: [] as number[],
     /** Quantas conquistas, além de A, B e C, o jogo tem: E0, E1... */
     extra: {} as Record<number, number>,
+    /** Listas de desejos públicas. Sem entrada, a Steam responde vazio, como na lista fechada. */
+    wishlists: {} as Record<string, { appid: number; priority: number; date_added: number }[]>,
+    /** Anúncios por jogo. */
+    news: {} as Record<number, object[]>,
   };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://steam");
@@ -75,6 +79,13 @@ export async function startFakeSteam() {
       return send({
         response: { achievements: [item("A", "80.5"), item("B", "2.1", true), item("C", "0.0")] },
       });
+    }
+    if (url.pathname === "/api/IWishlistService/GetWishlist/v1/") {
+      return send({ response: { items: state.wishlists[url.searchParams.get("steamid") ?? ""] } });
+    }
+    if (url.pathname === "/api/ISteamNews/GetNewsForApp/v2/") {
+      if (state.broken.includes(appid)) return send({}, 403);
+      return send({ appnews: { appid, newsitems: state.news[appid] ?? [] } });
     }
     if (url.pathname === "/api/IStoreService/GetTagList/v1/") {
       return send({ response: { tags: [{ tagid: 5, name: "Aventura" }] } });

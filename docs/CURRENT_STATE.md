@@ -4,6 +4,8 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
+**Pronto, ainda não publicado** (GH-097 e GH-098, D-040): lista de desejos da família e novidades dos jogos no Início. Exige a migration `0014` antes do site. Falta conferir com contas reais. A D-040 espera a confirmação dos dois.
+
 **Publicado** em 01/01/2027, no site 0.1.99 (GH-087): no Início, as novidades da Loja ficam no lugar ao favoritar ou marcar um jogo. Sem migration. Falta conferir com uma conta real.
 
 **Publicado** em 01/01/2027, no site 0.1.97, com a migration `0013` aplicada (GH-037 e GH-092): três correções na leitura das conquistas e, na página Família, a escolha de quem vai jogar. A migration põe os jogos na fila da loja de novo, 25 por vez, e essa fila passa na frente das outras leituras. Falta cada responsável seguir o [roteiro](BACKLOG.md#roteiro-de-conferência-com-a-steam) na própria conta.

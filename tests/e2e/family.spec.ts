@@ -136,6 +136,9 @@ async function open(
     route.fulfill({ json: { banners: [], notGames: [], recommended: [] } }),
   );
   await page.route("**/api/family/group", (route) => route.fulfill({ json: GROUP }));
+  await page.route("**/api/family/wishlist", (route) =>
+    route.fulfill({ json: { people: [], games: [], pending: 0 } }),
+  );
   await page.route("**/api/family", (route) =>
     route.fulfill({ status, json: family ?? { family: null, games: [] } }),
   );
@@ -154,6 +157,7 @@ test("gosto comum, próximos jogos e compras só compatíveis, em uma página", 
   await expect(page.getByRole("heading", { level: 1, name: "Família", exact: true })).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Lista de desejos da família",
     "O gosto da família",
     "Jogos em comum",
     "Próximos para jogar",
@@ -388,4 +392,43 @@ test("falha da família não impede a Biblioteca", async ({ page }) => {
   await expect(page.getByText("Não foi possível carregar os jogos")).toHaveCount(0);
   await open(page, "/familia", {}, 500);
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+});
+
+test("a lista de desejos lê aos poucos, separa o que já há na família e diz quem falta", async ({
+  page,
+}) => {
+  await open(page, "/familia");
+  let asked = 0;
+  await page.route("**/api/family/wishlist", (route) => {
+    if (route.request().method() === "POST") {
+      asked += 1;
+      return route.fulfill({ json: { pending: 2 - asked } });
+    }
+    const games = [
+      { game: offer(70, "Desejado por dois", [], { price: null }), wantedBy: ["2", "1"] },
+      { game: offer(71, "Desejado em promoção", []), wantedBy: ["2"] },
+      { game: offer(1, "Aventura emprestada", []), wantedBy: ["1"] },
+    ];
+    return route.fulfill({
+      json: {
+        people: [
+          { steamId: "1", total: 2 },
+          { steamId: "2", total: asked < 2 ? null : 0 },
+        ],
+        games: asked < 2 ? [] : games,
+        pending: 2 - asked,
+      },
+    });
+  });
+  await page.goto("/familia");
+  const section = page.getByRole("region", { name: "Lista de desejos da família" });
+  await expect(row(page, "Mais de uma pessoa quer")).toHaveText(
+    /Desejado por dois.*Você e Bia querem/,
+  );
+  await expect(row(page, "Desejados em promoção")).toContainText("50%");
+  await expect(row(page, "Desejados que a família já tem")).toContainText("Quem tem: Bia");
+  await expect(section.getByText(/Nenhum jogo visível: Bia/)).toBeVisible();
+  await expect(section.getByText(/por não usar este site: Caio/)).toBeVisible();
+  expect(asked).toBe(2);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });

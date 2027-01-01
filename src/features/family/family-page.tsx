@@ -12,10 +12,11 @@ import { Page, Section } from "@/features/shell/page";
 import { DealsProvider, NewProvider, SillyProvider, TopProvider } from "@/features/shop/data";
 import { collectorState } from "@/lib/collector";
 
-import { type FamilyResponse, GroupProvider, useFamily } from "./data";
+import { type FamilyResponse, GroupProvider, useFamily, WishlistProvider } from "./data";
 import { readGames } from "./family";
 import { GroupSections } from "./group-sections";
 import { StaleFamily } from "./stale-family";
+import { Wishlist } from "./wishlist-section";
 
 /** Como conectar. O QR Code só existe no coletor: o site nunca vê a sessão da Steam. */
 function HowToConnect() {
@@ -51,6 +52,9 @@ function Connected({ data }: { data: FamilyResponse & { family: object } }) {
           <TopProvider>
             <SillyProvider>
               <StaleFamily observedAt={data.family.observedAt} />
+              <WishlistProvider>
+                <Wishlist members={data.family.members} games={games} />
+              </WishlistProvider>
               <GroupSections members={data.family.members} games={games} />
             </SillyProvider>
           </TopProvider>

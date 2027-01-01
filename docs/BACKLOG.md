@@ -89,6 +89,8 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-090 | Reconhecer mais campanhas terminadas            | P1         | Em revisão | GH-082                 |
 | GH-091 | Mais provas de que o jogo acabou                | P1         | Em revisão | GH-090                 |
 | GH-092 | Escolher quem vai jogar em família              | P1         | Em revisão | GH-083                 |
+| GH-097 | Lista de desejos da família                     | P1         | Em revisão | GH-067, GH-070         |
+| GH-098 | Novidades dos jogos da pessoa                   | P2         | Em revisão | GH-084                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -332,6 +334,32 @@ Seção "Para jogar juntos" na página Família: escolhe as pessoas e diz se há
 - [x] Jogo sem essa informação não é sugerido, e a página diz quantos faltam
 - [x] Publicado, com a migration `0013`
 - [ ] Conferido com a família real
+
+### GH-097: Lista de desejos da família
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-067, GH-070
+
+Na página Família, as listas de desejos da Steam de quem usa o site, juntas.
+
+- [x] Só entra o que cada um deixa público na Steam, e só para membros da mesma família
+- [x] Separa o que mais de uma pessoa quer, o que a família já tem, as promoções e o resto
+- [x] Diz se a Steam deixa compartilhar o jogo na família
+- [x] Lista vazia ou fechada, pessoa fora do site e falha da Steam têm aviso próprio
+- [ ] Publicado, com a migration `0014`
+- [ ] Conferido com as contas reais
+
+### GH-098: Novidades dos jogos da pessoa
+
+Prioridade: P2 · Status: Em revisão · Depende de: GH-084
+
+No Início, os últimos anúncios dos jogos que a pessoa está jogando.
+
+- [x] Jogos dos últimos dois meses, em andamento ou pausados, até 20; abandonado e programa não entram
+- [x] Só anúncios do próprio estúdio, com no máximo dois por jogo e sem pedidos de voto
+- [x] Separa atualização de anúncio quando o estúdio marca
+- [x] Uma falha não derruba o Início nem apaga o que já foi lido
+- [ ] Publicado, com a migration `0014`
+- [ ] Conferido com uma conta real
 
 ### GH-009: Validar no segundo computador
 
