@@ -208,7 +208,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-064
 - [x] Conquista do fim reconhecida pela descrição; na dúvida, o jogo fica sem classificação
 - [x] O estado escolhido pela pessoa vale mais, salvo se for anterior ao fim da campanha
 - [x] Biblioteca, filtros, página do jogo e Retomar usam a mesma regra
-- [ ] Migration `0010` aplicada no banco remoto, com autorização
+- [x] Migration `0010` aplicada no banco remoto, com autorização
 - [ ] Conferido com as contas reais
 
 ### GH-083: Família, Jogos Bestas e família na Biblioteca
