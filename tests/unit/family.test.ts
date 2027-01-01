@@ -10,6 +10,7 @@ const game = (appId: number, name: string, owners: string[], change = {}) => ({
   capsuleUrl: null,
   tags: [],
   kind: 0,
+  modes: [],
   owners,
   excluded: 0,
   minutes: null,

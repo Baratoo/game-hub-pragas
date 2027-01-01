@@ -271,7 +271,8 @@ export async function getGameAchievements(env: Env, user: User, appId: number) {
           total: saved.total ?? 0,
           unlocked: JSON.parse(saved.items) as steam.PlayerAchievements["unlocked"],
         };
-  let playerCheckedAt = player ? saved.checkedAt : null;
+  // Depois de uma falha, a data guardada é a da tentativa, e não a da leitura mostrada.
+  let playerCheckedAt = player && saved.minutesSeen !== null ? saved.checkedAt : null;
   let stats = saved.stats ? (JSON.parse(saved.stats) as [string, number][]) : null;
   let problem: steam.SteamFailure | "not_owned" | null = null;
 

@@ -89,6 +89,21 @@ export function groupSearches(people: Person[]): number[][] {
   );
 }
 
+/** Metade é a média do grupo; metade, quem menos gosta: ninguém fica de fora da escolha. */
+export function fitOf(people: Person[], rarity: (tag: number) => number) {
+  const tastes = people
+    .flatMap(({ tags }) => tags ?? [])
+    .map((tags) => unit(new Map([...tags].map(([tag, value]) => [tag, value * rarity(tag)]))));
+  return ({ tags }: { tags: number[] }) => {
+    if (tastes.length === 0) return 0;
+    const vector = vectorOf(tags, rarity);
+    const values = tastes.map((taste) => similarity(vector, taste));
+    return (
+      (values.reduce((sum, value) => sum + value, 0) / values.length + Math.min(...values)) / 2
+    );
+  };
+}
+
 type Input = {
   group: GroupResponse;
   people: Person[];
@@ -131,19 +146,7 @@ export function chooseForGroup(input: Input) {
   };
 
   const active = people.flatMap(({ tags }) => tags ?? []);
-  const rarity = rarityIn([...games, ...input.store, ...input.silly]);
-  const tastes = active.map((tags) =>
-    unit(new Map([...tags].map(([tag, value]) => [tag, value * rarity(tag)]))),
-  );
-  /** Metade é a média do grupo; metade, quem menos gosta: ninguém fica de fora da escolha. */
-  const fit = ({ tags }: { tags: number[] }) => {
-    if (tastes.length === 0) return 0;
-    const vector = vectorOf(tags, rarity);
-    const values = tastes.map((taste) => similarity(vector, taste));
-    return (
-      (values.reduce((sum, value) => sum + value, 0) / values.length + Math.min(...values)) / 2
-    );
-  };
+  const fit = fitOf(people, rarityIn([...games, ...input.store, ...input.silly]));
   const rank = <T extends { tags: number[] }>(list: T[], bonus: (game: T) => number) =>
     list
       .map((game) => ({ game, fit: fit(game), value: fit(game) * (1 + bonus(game)) }))

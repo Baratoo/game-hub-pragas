@@ -21,6 +21,8 @@ export type FamilyGame = {
   tags: number[];
   /** Tipo na loja. null enquanto ela não foi consultada. */
   kind: number | null;
+  /** Formas de jogar em grupo, pelos números das categorias da loja. null: ainda não se sabe. */
+  modes: number[] | null;
   /** SteamID de cada dono: um por cópia. */
   owners: string[];
   /** Motivo que a Steam dá para não compartilhar. Zero: compartilhado. */

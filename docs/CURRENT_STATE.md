@@ -4,6 +4,8 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
+**Ainda não publicado** (GH-037 e GH-092): três correções na leitura das conquistas e, na página Família, a escolha de quem vai jogar. A migration `0013` vem antes do site. Ela põe os jogos na fila da loja de novo, 25 por vez, e essa fila passa na frente das outras leituras. Falta cada responsável seguir o [roteiro](BACKLOG.md#roteiro-de-conferência-com-a-steam) na própria conta.
+
 **Publicado** em 01/01/2027, no site 0.1.94, com a migration `0012` aplicada (GH-091, D-039): o nome interno da conquista e os 100% também provam o fim da campanha, e a Biblioteca pergunta "Você zerou?" quando há só pistas. A migration põe na fila os jogos sem final conhecido, 4 por vez: a leitura toda leva cerca de 12 a 14 horas, porque divide a vez com a atualização das contas.
 
 **Publicado** em 01/01/2027, no site 0.1.92, com a migration `0011` aplicada (GH-090, D-038): mais campanhas reconhecidas como terminadas, com uma lista conferida, e sem os enganos, como o Rocket League. A migration põe 27 jogos na fila de leitura, 4 por vez.

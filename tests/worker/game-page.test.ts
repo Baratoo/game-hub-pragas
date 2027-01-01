@@ -2,6 +2,7 @@
 import { expect, it } from "vitest";
 
 import {
+  allowAgain,
   AT,
   ana,
   api,
@@ -17,6 +18,8 @@ import {
   sync,
 } from "./library-setup";
 import { ANA, BIA, KEY, startApi } from "./server";
+
+const DAY = 24 * 60 * 60;
 
 it("a página do jogo traz loja, DLCs e conquistas, e usa o cache", async () => {
   api.steam.state.accounts[ANA] = { games: [played, never], unlocked: { 100: { A: AT, B: 0 } } };
@@ -105,6 +108,44 @@ it("um jogo com falha não trava a fila, e perfil fechado não vira zero", async
     problem: "private",
     player: { unlocked: [["A", AT]] },
   });
+});
+
+it("falha passageira não congela as conquistas: o jogo volta à fila no dia seguinte", async () => {
+  const account = { games: [played], unlocked: { 100: { A: AT } as Record<string, number> } };
+  api.steam.state.accounts[ANA] = account;
+  await sync();
+  expect(await game(100)).toMatchObject({ achievements: { unlocked: 1 } });
+
+  // Jogou mais e desbloqueou outra, mas a Steam falhou justo nessa leitura.
+  account.games = [{ ...played, playtime_forever: 120 }];
+  account.unlocked[100] = { A: AT, B: AT + 60 };
+  api.steam.state.broken = [100];
+  await allowAgain();
+  await sync();
+  expect(await game(100)).toMatchObject({ achievements: { unlocked: 1 } });
+  // Sem insistir em seguida.
+  expect((await read()).sync.pendingAchievements).toBe(0);
+
+  api.steam.state.broken = [];
+  await sql(`UPDATE player_progress SET checked_at = checked_at - ${2 * DAY}`);
+  expect((await read()).sync.pendingAchievements).toBe(1);
+  await api.site(ana, "/api/library/achievements", "POST");
+  expect(await game(100)).toMatchObject({ achievements: { unlocked: 2 } });
+  expect((await read()).sync.pendingAchievements).toBe(0);
+});
+
+it("relê as conquistas uma vez por mês: o jogo pode ganhar novas sem a pessoa jogar", async () => {
+  api.steam.state.accounts[ANA] = { games: [played], unlocked: { 100: { A: AT } } };
+  await sync();
+  // Como estava quando o jogo só tinha uma conquista.
+  const before = (days: number) =>
+    sql(`UPDATE player_progress SET total = 1, checked_at = unixepoch() - ${days * DAY}`);
+  await before(20);
+  expect((await read()).sync.pendingAchievements).toBe(0);
+  await before(31);
+  await api.site(ana, "/api/library/achievements", "POST");
+  expect(await game(100)).toMatchObject({ achievements: { unlocked: 1, total: 3 } });
+  expect((await read()).sync.pendingAchievements).toBe(0);
 });
 
 it("um jogo recusado não é perfil fechado: a fila continua", async () => {

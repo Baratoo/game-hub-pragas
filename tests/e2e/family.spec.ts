@@ -15,6 +15,7 @@ const game = (appId: number, name: string, owners: string[], change = {}) => ({
   capsuleUrl: "https://shared.akamai.steamstatic.com/capa.jpg",
   tags: [],
   kind: 0,
+  modes: [],
   owners,
   excluded: 0,
   minutes: 0,
@@ -157,6 +158,7 @@ test("gosto comum, próximos jogos e compras só compatíveis, em uma página", 
     "Jogos em comum",
     "Próximos para jogar",
     "Jogos bons para comprar",
+    "Para jogar juntos",
     "Jogos Bestas",
   ]);
   const people = page.getByRole("list", { name: "Quem está na conta" });
@@ -182,6 +184,41 @@ test("gosto comum, próximos jogos e compras só compatíveis, em uma página", 
     "href",
     "/biblioteca?familia=compartilhados",
   );
+  expect(await overflow(page)).toBe(0);
+});
+
+test("escolhe quem vai jogar, e o grupo fica no endereço", async ({ page }) => {
+  const online = { modes: [1, 38] };
+  await open(page, "/familia", {
+    ...FAMILY,
+    games: [
+      game(1, "Masmorra a três", ["1", "2", "3"], online),
+      game(2, "Duelo a dois", ["1", "2"], online),
+      game(3, "Confusão no sofá", ["2"], { modes: [24, 44] }),
+      game(4, "Aventura de um só", ["1", "2", "3"]),
+    ],
+  });
+  await expect(names(page, "Para jogar juntos")).toHaveText([
+    "Masmorra a três",
+    "Confusão no sofá",
+  ]);
+  await expect(page.getByText("3 cópias: uma para cada um")).toBeVisible();
+  await expect(names(page, "Falta só uma cópia")).toHaveText(["Duelo a dois"]);
+
+  const caio = page.getByRole("button", { name: "Caio" });
+  await expect(caio).toHaveAttribute("aria-pressed", "true");
+  await caio.click();
+  await expect(page).toHaveURL(/grupo=1,2$/);
+  await expect(names(page, "Para jogar juntos")).toHaveCount(3);
+  await expect(names(page, "Falta só uma cópia")).toHaveCount(0);
+
+  // Não sobra menos de duas pessoas.
+  const bia = page.getByRole("button", { name: "Bia" });
+  await expect(bia).toHaveAttribute("aria-disabled", "true");
+  await bia.click({ force: true });
+  await expect(bia).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(caio).toHaveAttribute("aria-pressed", "false");
   expect(await overflow(page)).toBe(0);
 });
 

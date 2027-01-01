@@ -118,6 +118,49 @@ describe("família Steam", () => {
     expect((await api.site(ana, "/api/games/9", "PUT", choice)).status).toBe(404);
   });
 
+  it("informa como jogar em grupo, e pergunta à loja o que ainda não sabe uma vez só", async () => {
+    const send = await collector(ana);
+    await send("steamFamily", [GROUP]);
+    // O 999 não tem página na loja.
+    await send("steamFamilyApps", [app(1, [LIA]), app(999, [LIA])]);
+    const modes = async () =>
+      ((await family()).games as { appId: number; modes: number[] | null }[]).map((item) => [
+        item.appId,
+        item.modes,
+      ]);
+    await settled(modes).toEqual([
+      [1, [9]],
+      [999, []],
+    ]);
+
+    // Jogo lido antes de esta informação existir volta à fila, mesmo com os dados recentes.
+    await sql("UPDATE game_details SET modes = NULL, kind = 0");
+    await api.worker.scheduled({ cron: "*/10 * * * *" });
+    await settled(modes).toEqual([
+      [1, [9]],
+      [999, []],
+    ]);
+    const asked = api.steam.state.storeCalls;
+    await api.worker.scheduled({ cron: "*/10 * * * *" });
+    expect(api.steam.state.storeCalls).toBe(asked);
+  });
+
+  it("lê as conquistas de um jogo cujo tempo só a família informa", async () => {
+    api.steam.state.accounts[ANA] = { games: [], unlocked: { 1: { A: AT } } };
+    const send = await collector(ana);
+    await send("steamFamily", [GROUP]);
+    await send("steamFamilyApps", [app(1, [LIA]), app(2, [LIA])]);
+    await send("steamFamilyPlaytime", [
+      { appId: 1, minutes: 30, lastPlayedAt: AT },
+      { appId: 2, minutes: 0, lastPlayedAt: null },
+    ]);
+    const player = async (appId: number) =>
+      (await (await api.site(ana, `/api/games/${appId}/achievements`)).json()).player;
+    expect(await player(1)).toEqual({ total: 3, unlocked: [["A", AT]] });
+    // Nunca jogado continua sem progresso inventado.
+    expect(await player(2)).toBeNull();
+  });
+
   it("sair da família tira o acesso e mantém as horas", async () => {
     const send = await collector(ana);
     await send("steamFamily", [GROUP]);

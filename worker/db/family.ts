@@ -169,6 +169,7 @@ export async function readFamily(db: D1Database, user: User) {
         `SELECT COALESCE(json_group_array(json_object(
                   'appId', a.app_id, 'name', g.name, 'imageUrl', g.image_url,
                   'capsuleUrl', d.capsule_url, 'tags', json(COALESCE(d.tags, '[]')), 'kind', d.kind,
+                  'modes', json(d.modes),
                   'owners', json(a.owners), 'excluded', a.excluded,
                   'minutes', p.minutes, 'lastPlayedAt', p.last_played_at,
                   'favorite', json(IIF(u.favorite = 1, 'true', 'false')), 'status', u.status,
