@@ -7,16 +7,16 @@ import { Page, Section } from "@/features/shell/page";
 import { cn } from "@/lib/utils";
 
 import { Activity } from "./activity";
+import { useGameSessions } from "./game-sessions";
 import { LoadError, NoSessions } from "./messages";
 import { SessionList } from "./session-list";
-import { useSessions } from "./sessions";
 import { inPeriod, type Period, topGames } from "./stats";
 import { TopGames } from "./top-games";
 
 const TOP_GAMES = 5;
 
 export function History() {
-  const { items, status, retry } = useSessions();
+  const { items, status, retry } = useGameSessions();
   const [period, setPeriod] = useState<Period>("12m");
   const [now] = useState(() => new Date());
   const selected = useMemo(() => inPeriod(items, period, now), [items, period, now]);

@@ -133,6 +133,9 @@ it("aplicativo interno da Steam tem nome e não conta como jogo", async () => {
   const send = await collector(ana);
   await send("totals", [{ appId: 480, minutes: 30, lastPlayedAt: AT }]);
   expect(await game(480)).toMatchObject({ name: "Spacewar", program: true });
+  // O cliente do Remote Play vem da loja com outro tipo.
+  await send("totals", [{ appId: 202355, minutes: 30, lastPlayedAt: AT }]);
+  expect(await game(202355)).toMatchObject({ program: true });
 });
 
 it("jogo removido não volta pela sincronização, só se for jogado de novo ou voltar à conta", async () => {

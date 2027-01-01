@@ -546,6 +546,40 @@ test("o histórico reúne indicadores, gráfico e mais jogados", async ({ page }
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
+test("programas ficam fora do histórico, das contas e das instalações", async ({ page }) => {
+  await signedIn(page);
+  const event = { imageUrl: null, kind: "installed", at: start };
+  await page.route("**/api/local", async (route) => {
+    // As sessões chegam antes: o programa não pode aparecer enquanto isso.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.fulfill({
+      json: {
+        games: [{ ...game(10), program: true }, game(11), game(12)],
+        events: [
+          { ...event, appId: 10, name: "Jogo fictício 0" },
+          { ...event, appId: 12, name: "Jogo fictício 2" },
+        ],
+        sync,
+      },
+    });
+  });
+  await page.goto("/historico");
+  await expect(page.getByText("Carregando sessões…")).toBeVisible();
+  await expect(page.getByText("Jogo fictício 0")).toHaveCount(0);
+  await page.getByRole("button", { name: "Todo o período" }).click();
+  const summary = page.getByRole("region", { name: "Atividade" });
+  // Três sessões de 1 h 30 min, menos a do programa. O mesmo total se repete na tabela do gráfico.
+  await expect(summary.getByText("3 h", { exact: true }).first()).toBeVisible();
+  const top = page.getByRole("region", { name: "Mais jogados" });
+  await expect(top.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByText("Jogo fictício 0")).toHaveCount(0);
+
+  await page.goto("/biblioteca");
+  const installs = page.getByRole("region", { name: "Instalações recentes" });
+  await expect(installs.getByRole("listitem")).toHaveCount(1);
+  await expect(installs).toContainText("Jogo fictício 2");
+});
+
 test("não mostra números parciais quando o histórico falha no meio", async ({ page }) => {
   await signedIn(page);
   let online = false;

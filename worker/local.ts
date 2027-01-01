@@ -10,6 +10,8 @@ import { readSyncStatus } from "./library";
 const STEAM_LAUNCH = 1_063_324_800; // 12/09/2003
 /** Tipo da loja para programas, como o Wallpaper Engine. */
 const PROGRAM = 6;
+/** A Steam não o marca como programa, mas é o cliente do Remote Play. */
+const REMOTE_PLAY = 202355;
 const MAX_ITEMS = 5_000;
 const MAX_BYTES = 600_000;
 
@@ -218,7 +220,7 @@ export async function getLocal(env: Env, user: User) {
       owned: sync.syncedAt === null ? null : game.owned === 1,
       /** Quando o site viu o jogo na conta pela primeira vez. A Steam não informa a data da compra. */
       addedAt: game.addedAt,
-      program: game.kind === PROGRAM,
+      program: game.kind === PROGRAM || game.appId === REMOTE_PLAY,
       tags: game.tags ? (JSON.parse(game.tags) as number[]) : [],
       achievements: game.total === null ? null : { unlocked: game.unlocked, total: game.total },
       steamApi:
