@@ -9,6 +9,8 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-text: var(--brand-text);
+  --color-shop: var(--shop);
+  --color-shop-vivid: var(--shop-vivid);
   --font-sans: var(--font-archivo);
   --font-heading: var(--font-sans);
   --color-sidebar: var(--sidebar);
@@ -81,6 +83,10 @@
   --primary: oklch(0.52 0.2 297);
   --primary-foreground: oklch(1 0 0);
   --ring: oklch(0.72 0.15 297);
+
+  /* Só na Loja: roxo mais intenso. "shop" na ação, "shop-vivid" no desconto e na seleção. */
+  --shop: oklch(0.465 0.235 300);
+  --shop-vivid: oklch(0.533 0.263 301.1);
 
   /* Gráficos de uma série só usam chart-1. */
   --chart-1: oklch(0.6 0.2 297);

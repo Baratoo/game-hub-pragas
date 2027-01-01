@@ -16,6 +16,8 @@ Atualizado em 31/12/2026.
 
 **Coletor com atualização automática** (GH-074, D-033) desde a 0.4.0, em 31/12/2026, com a migration `0009` aplicada. A troca para a 0.5.0 funcionou em um computador real, pelo menu do ícone. Os dois responsáveis já estão na 0.5.0.
 
+**Novo visual dos destaques da Loja pronto, falta publicar** (GH-080), sem migration.
+
 **Trailers corrigidos e publicados** em 31/12/2026: a prévia da visão geral e da Loja avalia todos os vídeos do jogo (GH-078), e os destaques da Loja também tocam o trailer (GH-079).
 
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.

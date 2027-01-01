@@ -1,18 +1,17 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { GameBanner } from "@/components/game-banner";
 import { GameCover } from "@/components/game-cover";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { GENRES } from "@/features/games/catalog";
 import { formatDate } from "@/features/history/format";
 import { Tags, TrailerVideo, useStoreDetails } from "@/features/home/showcase";
-import { storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import { PriceTag } from "./price";
+import { SteamLink } from "./steam-link";
 import { type Banner, reasonText } from "./taste";
 
 /** Por que este jogo está em destaque. Só fala da pessoa quando a escolha foi mesmo pessoal. */
@@ -34,6 +33,13 @@ const warm = (url: string | null) => {
   if (url) new Image().src = url;
 };
 
+/** Linhas reservadas desde o início: a página não pula quando o texto chega. */
+function About({ appId }: { appId: number }) {
+  const details = useStoreDetails(appId);
+  if (details === undefined) return <Skeleton className="h-full bg-foreground/5" />;
+  return <p className="line-clamp-3 max-w-[60ch] text-pretty 2xl:line-clamp-4">{details?.about}</p>;
+}
+
 function Details({ item, now, active }: { item: Banner; now: number; active: boolean }) {
   const { game } = item;
   return (
@@ -41,47 +47,50 @@ function Details({ item, now, active }: { item: Banner; now: number; active: boo
       // Todos ocupam o mesmo espaço: trocar de destaque não empurra a página.
       aria-hidden={!active}
       className={cn(
-        "col-start-1 row-start-1 flex flex-wrap content-start items-end justify-between gap-x-10 gap-y-5 3xl:content-center",
+        "col-start-1 row-start-1 flex min-w-0 flex-col gap-3 2xl:gap-4 3xl:max-w-4xl 3xl:gap-5 3xl:text-xl",
         !active && "invisible",
       )}
     >
-      <div className="flex min-w-0 flex-1 basis-80 flex-col gap-2 3xl:basis-full">
-        <p className="text-sm text-pretty text-brand-text">{bannerText(item, now)}</p>
-        <h3 className="text-3xl leading-none type-title wrap-anywhere xl:text-4xl">{game.name}</h3>
-        {game.reviews && (
-          <p className="text-muted-foreground">
-            {game.reviews.positive}% positivas em {game.reviews.count.toLocaleString("pt-BR")}{" "}
-            avaliações
-          </p>
-        )}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground 3xl:text-base">
+        <span className="rounded-sm bg-shop px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase">
+          Destaque
+        </span>
+        <span className="text-pretty">{bannerText(item, now)}</span>
+      </p>
+      <h3
+        title={game.name}
+        className="mt-1 line-clamp-2 text-3xl leading-[1.1] type-title wrap-anywhere 2xl:text-4xl 3xl:text-6xl"
+      >
+        {game.name}
+      </h3>
+      {game.reviews && (
+        <p className="text-muted-foreground">
+          <span className="font-semibold text-foreground">{game.reviews.positive}% positivas</span>{" "}
+          em {game.reviews.count.toLocaleString("pt-BR")} avaliações
+        </p>
+      )}
+      <div className="h-[3lh] text-foreground/85 2xl:h-[4lh]">
+        {active && <About appId={game.appId} />}
+      </div>
+      <div className="3xl:[&_li]:text-sm">
         <Tags tags={genresOf(game.tags)} />
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-3">
         <PriceTag game={game} now={now} large />
-        <a
-          href={storeUrl(game.appId)}
-          target="_blank"
-          rel="noreferrer"
-          className={buttonVariants({ size: "lg" })}
-        >
-          Ver na Steam<span className="sr-only">: {game.name}, abre em outra aba</span>
-        </a>
+        <SteamLink game={game} large className="max-sm:w-full" />
       </div>
     </div>
   );
 }
 
-/** Inteiro, sem corte: o banner é bem mais largo que o vídeo e fica escurecido atrás. */
-function BannerTrailer({ appId }: { appId: number }) {
-  const details = useStoreDetails(appId);
-  return (
-    <TrailerVideo
-      sources={details?.trailer ?? []}
-      className="flex justify-end bg-card/80"
-      videoClassName="aspect-video h-full mask-l-from-85% object-cover"
-    />
-  );
-}
+/** O vídeo inteiro, sempre à esquerda da divisão inclinada. */
+const BannerTrailer = ({ appId }: { appId: number }) => (
+  <TrailerVideo
+    sources={useStoreDetails(appId)?.trailer ?? []}
+    className="bg-black/80 xl:pr-12"
+    videoClassName="size-full object-contain xl:mask-r-from-96%"
+  />
+);
 
 /** Espera um instante: passar por cima ou trocar depressa não baixa vídeo nenhum. */
 function DelayedTrailer({ appId }: { appId: number }) {
@@ -119,8 +128,8 @@ function useAttention() {
 }
 
 /**
- * Um destaque por vez, trocado só pela pessoa: pelas setas ou pelas capas embaixo.
- * O trailer toca no próprio banner enquanto há mouse ou foco ali.
+ * Um destaque por vez, trocado só pela pessoa, nas capas embaixo. O trailer toca no lugar da arte
+ * enquanto há mouse ou foco ali.
  */
 export function Highlights({ banners, now }: { banners: Banner[]; now: number }) {
   const [chosen, setChosen] = useState(0);
@@ -128,43 +137,42 @@ export function Highlights({ banners, now }: { banners: Banner[]; now: number })
   const index = Math.min(chosen, banners.length - 1);
   const current = banners[index];
   if (!current) return null;
-  const move = (step: number) => setChosen((index + step + banners.length) % banners.length);
-  const arrow = (step: 1 | -1) => {
-    const Icon = step === 1 ? ChevronRightIcon : ChevronLeftIcon;
-    const target = banners[(index + step + banners.length) % banners.length];
-    return (
-      <Button
-        variant="ghost"
-        size="icon-lg"
-        aria-label={step === 1 ? "Próximo destaque" : "Destaque anterior"}
-        onClick={() => move(step)}
-        onPointerEnter={() => warm(target?.game.bannerUrl ?? null)}
-        className="h-auto shrink-0 self-stretch max-sm:hidden"
-      >
-        <Icon aria-hidden className="size-6" />
-      </Button>
-    );
-  };
   return (
-    <div ref={area} {...props} className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-lg bg-card 3xl:grid 3xl:grid-cols-[65%_35%]">
-        <div key={current.game.appId} className="relative">
+    <div ref={area} {...props} className="flex flex-col gap-4">
+      <div className="grid overflow-hidden rounded-xl border bg-card xl:grid-cols-[55%_45%] min-[90rem]:grid-cols-[58%_42%] 3xl:grid-cols-2">
+        {/* A altura do trailer, 16:9 sem a divisão. Se o texto precisar de mais, a arte acompanha. */}
+        <div
+          key={current.game.appId}
+          className="relative aspect-460/215 sm:aspect-video xl:aspect-auto xl:before:mr-12 xl:before:block xl:before:aspect-video"
+        >
           <GameBanner
             game={current.game}
             sources={[current.game.bannerUrl]}
-            className="aspect-460/215 w-full transition-opacity duration-200 ease-out sm:aspect-1920/620 3xl:h-full starting:opacity-0"
+            className="absolute inset-0 transition-opacity duration-200 ease-out starting:opacity-0"
           />
           {inside && <DelayedTrailer appId={current.game.appId} />}
         </div>
-        <div aria-live="polite" className="grid p-5 sm:p-6 lg:px-8">
+        {/* No computador, o painel entra na arte com um corte inclinado e um fio roxo. */}
+        <div
+          aria-live="polite"
+          className={cn(
+            "relative isolate grid p-5 sm:p-7 xl:-ml-12 xl:pl-20 3xl:py-10 3xl:pr-12 3xl:pl-24",
+            "xl:before:absolute xl:before:inset-0 xl:before:-z-10 xl:before:bg-shop xl:before:[clip-path:polygon(3rem_0,100%_0,100%_100%,0_100%)]",
+            "xl:after:absolute xl:after:inset-0 xl:after:left-0.75 xl:after:-z-10 xl:after:bg-card xl:after:[clip-path:polygon(3rem_0,100%_0,100%_100%,0_100%)]",
+          )}
+        >
           {banners.map((item, position) => (
             <Details key={item.game.appId} item={item} now={now} active={position === index} />
           ))}
         </div>
       </div>
       {banners.length > 1 && (
-        <div role="group" aria-label="Escolher o destaque" className="flex gap-2 sm:gap-3">
-          {arrow(-1)}
+        <div
+          role="group"
+          aria-label="Escolher o destaque"
+          // No celular, as capas rolam para o lado. A folga deixa o contorno do foco aparecer.
+          className="-m-1 flex [scrollbar-width:none] justify-center-safe gap-2 overflow-x-auto p-1 sm:gap-3 xl:gap-4"
+        >
           {banners.map(({ game }, position) => (
             <button
               key={game.appId}
@@ -172,27 +180,20 @@ export function Highlights({ banners, now }: { banners: Banner[]; now: number })
               aria-label={game.name}
               aria-pressed={position === index}
               title={game.name}
-              onClick={() => setChosen(position)}
+              onClick={({ currentTarget }) => {
+                setChosen(position);
+                currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }}
               onPointerEnter={() => warm(game.bannerUrl)}
               onFocus={() => warm(game.bannerUrl)}
-              className={cn(
-                "group/game relative min-w-0 flex-1 rounded-sm py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring sm:max-w-60",
-                "after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:rounded-full after:transition-colors after:duration-150",
-                position === index
-                  ? "after:bg-brand-text"
-                  : "after:bg-foreground/15 hover:after:bg-foreground/40",
-              )}
+              className="group/thumb max-w-60 min-w-32 flex-1 rounded-md border-2 border-transparent p-0.5 transition-[border-color] duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-shop-vivid 3xl:max-w-72"
             >
               <GameCover
                 src={game.imageUrl}
-                className={cn(
-                  "w-full transition-opacity duration-150",
-                  position !== index && "opacity-60 group-hover/game:opacity-100",
-                )}
+                className="w-full opacity-50 transition-opacity group-hover/thumb:opacity-100 group-aria-pressed/thumb:opacity-100"
               />
             </button>
           ))}
-          {arrow(1)}
         </div>
       )}
     </div>
