@@ -89,6 +89,9 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-090 | Reconhecer mais campanhas terminadas            | P1         | Em revisão | GH-082                 |
 | GH-091 | Mais provas de que o jogo acabou                | P1         | Em revisão | GH-090                 |
 | GH-092 | Escolher quem vai jogar em família              | P1         | Em revisão | GH-083                 |
+| GH-095 | Biblioteca e Início mais rápidos                | P1         | Em revisão | GH-087                 |
+| GH-096 | Aviso do coletor, volta à Biblioteca e entrada  | P1         | Em revisão | GH-095                 |
+| GH-099 | Uso no celular e telas de erro                  | P1         | Em revisão | GH-095                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -332,6 +335,38 @@ Seção "Para jogar juntos" na página Família: escolhe as pessoas e diz se há
 - [x] Jogo sem essa informação não é sugerido, e a página diz quantos faltam
 - [x] Publicado, com a migration `0013`
 - [ ] Conferido com a família real
+
+### GH-095: Biblioteca e Início mais rápidos
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-087
+
+- [x] A Biblioteca abre sem baixar as sessões: usa o resumo que o servidor já manda
+- [x] O destaque do Início não espera mais a loja da Steam
+- [x] Histórico inteiro em páginas de 500 sessões, e não de 50
+- [x] Ao voltar para a aba, as sessões novas aparecem sem recarregar
+- [x] Os finais de campanha são lidos também com a Biblioteca aberta, e não só pela tarefa do servidor
+- [ ] Publicado, com o processamento de `/api/sessions` medido na Cloudflare
+
+### GH-096: Aviso do coletor, volta à Biblioteca e entrada
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-095
+
+- [x] Início e Histórico avisam quando a Steam viu um jogo depois do último contato do coletor, há mais de 6 horas
+- [x] Fechar o aviso vale para aquele silêncio; se o coletor voltar e parar de novo, avisa outra vez
+- [x] Voltar da página de um jogo mantém filtros, capas abertas e altura da página
+- [x] A entrada se renova com o uso (D-041), e o Histórico diz quando ela venceu
+- [ ] Publicado e conferido com contas reais
+
+### GH-099: Uso no celular e telas de erro
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-095
+
+- [x] As cinco páginas ficam em uma barra embaixo; Computadores, Configurações e Sair continuam no menu
+- [x] No toque, a capa da Loja abre a prévia, com trailer, preço e o botão da Steam
+- [x] Botões de "Você zerou?" do tamanho do dedo
+- [x] Endereço errado e página quebrada explicam o que fazer, em português
+- [x] A falha vai para o registro do servidor sem dizer de quem é
+- [ ] Publicado e conferido em um celular de verdade
 
 ### GH-009: Validar no segundo computador
 

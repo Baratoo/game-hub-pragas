@@ -10,9 +10,6 @@ export type StoreGame = {
 
 /** Resposta de GET /api/discover. Espelha worker/games.ts. */
 export type Discover = {
-  banners: { appId: number; imageUrl: string }[];
-  /** Programas com sessão, como o Wallpaper Engine. */
-  notGames: number[];
   recommended: {
     /** O jogo da pessoa que explica as sugestões; "finished" quando ela já o zerou. */
     because: { appId: number; name: string; finished?: boolean };

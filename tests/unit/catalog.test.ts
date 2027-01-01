@@ -15,7 +15,6 @@ import { mergeAchievements } from "@/features/games/game-achievements";
 import { mayBeFinished, situationOf, statusOf, unfinished } from "@/features/games/library";
 import type { LocalGame } from "@/features/games/types";
 import { readGames } from "@/features/family/family";
-import type { PlaySession } from "@/lib/api";
 
 const local = (appId: number, name: string, change: Partial<LocalGame> = {}): LocalGame => ({
   appId,
@@ -37,29 +36,26 @@ const local = (appId: number, name: string, change: Partial<LocalGame> = {}): Lo
   status: null,
   ...change,
 });
-const session = (id: number, appId: number, startedAt: number, seconds: number): PlaySession => ({
-  id,
-  appId,
-  name: `Sessão ${appId}`,
-  imageUrl: null,
-  startedAt,
-  endedAt: startedAt + seconds,
-  source: "live",
-  endApprox: false,
-});
 const event = { appId: 4, name: "Só instalado", imageUrl: null, kind: "installed", at: 1 } as const;
 const place = { computer: "PC", sizeBytes: 1, license: null };
 
 const games = buildCatalog(
   [
-    local(1, "Ébano", { installed: [place] }),
+    local(1, "Ébano", {
+      installed: [place],
+      collector: { sessions: 1, seconds: 1800, lastPlayedAt: 2000 },
+    }),
     local(2, "banana", {
       steamLocal: { minutes: null, lastPlayedAt: null, observedAt: 1 },
       favorite: true,
       status: "paused",
     }),
+    // A Steam não informa nada deste: só há as sessões do coletor.
+    local(3, "Sessão 3", {
+      steamLocal: null,
+      collector: { sessions: 1, seconds: 7200, lastPlayedAt: 12_200 },
+    }),
   ],
-  [session(2, 3, 5000, 7200), session(1, 1, 200, 1800)],
   [event],
 );
 const all: View = { ...INITIAL_VIEW, order: "nome" };
@@ -76,6 +72,7 @@ it("junta as fontes sem somar o total da Steam com as sessões", () => {
   });
   // Desconhecido continua desconhecido, nunca zero.
   expect(games[1]).toMatchObject({ steamSeconds: null, sessions: 0, lastPlayedAt: null });
+  expect(games[2]).toMatchObject({ steamSeconds: null, sessionSeconds: 7200, sessions: 1 });
 });
 
 it("busca sem acento, filtra e ordena", () => {
@@ -105,7 +102,7 @@ it("o fim da campanha vale como finalizado quando a pessoa não escolheu outro e
   const list = [ended(1, true), ended(2, false, "paused"), local(3, "Sem prova"), ended(4, true, "playing")]; // prettier-ignore
   expect(list.map(statusOf)).toEqual(["finished", "paused", null, "finished"]);
   expect(unfinished(list).map((game) => game.appId)).toEqual([2, 3]);
-  const catalog = buildCatalog(list, []);
+  const catalog = buildCatalog(list);
   const found = (status: string) =>
     selectGames(catalog, { ...all, status: [status] as View["status"] }).map((game) => game.appId);
   expect(found("finished")).toEqual([1, 4]);
@@ -135,7 +132,7 @@ it("separa zerado, falta terminar e sem confirmação, e só pergunta quando há
   expect(found(null)).toEqual([8, 9, 10]);
   expect(list.filter(mayBeFinished).map((game) => game.appId)).toEqual([3]);
   const view = { ...all, campaign: ["unconfirmed"] };
-  expect(selectGames(buildCatalog(list, []), view)).toHaveLength(4);
+  expect(selectGames(buildCatalog(list), view)).toHaveLength(4);
   expect(writeView(view)).toContain("campanha=unconfirmed");
 });
 
@@ -300,7 +297,7 @@ it("junta a família pelo número do jogo, sem duplicar nem somar", () => {
       item(5, ["saiu"]),
     ],
   });
-  const merged = buildCatalog([local(1, "Meu", { owned: true, favorite: true })], [], [], shared);
+  const merged = buildCatalog([local(1, "Meu", { owned: true, favorite: true })], [], shared);
   expect(merged.map((game) => [game.appId, game.hidden])).toEqual([
     [1, false],
     [2, false],

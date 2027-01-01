@@ -20,6 +20,8 @@ import { SessionMonths } from "@/features/history/session-months";
 import { PeriodActivity, PeriodToggle } from "@/features/history/period-activity";
 import { inPeriod, type Period, summarize } from "@/features/history/stats";
 import { Page, Section } from "@/features/shell/page";
+import { useFreshSessions } from "@/features/history/use-fresh";
+import { useSessions } from "@/features/history/sessions";
 import type { PlaySession } from "@/lib/api";
 import { playUrl, storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -37,6 +39,7 @@ import {
 } from "./game-achievements";
 import { CampaignNote } from "./finished-question";
 import { GameChoices } from "./game-card";
+import { placeHref, returnToPlace } from "./library-place";
 import type { AchievementsResponse, LocalEvent, StoreResponse } from "./types";
 import { useCatalog } from "./use-catalog";
 import { type GameData, useGameData } from "./use-game-data";
@@ -64,11 +67,15 @@ const averageOf = (seconds: number) =>
     ? formatDuration(seconds)
     : `${(seconds / 3600).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`;
 
+/** Volta aos mesmos filtros e à mesma altura, quando a pessoa veio da Biblioteca. */
 function BackLink() {
+  const [place] = useState(placeHref);
   return (
     <Link
-      href="/biblioteca"
+      href={place ?? "/biblioteca"}
       prefetch={false}
+      scroll={place === null}
+      onClick={returnToPlace}
       className={buttonVariants({ variant: "ghost", className: "-ml-3.5 self-start" })}
     >
       <ArrowLeftIcon aria-hidden data-icon="inline-start" />
@@ -141,9 +148,9 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
   );
 }
 
-function totalNote(game: Game, sessions: PlaySession[]) {
+function totalNote(game: Game) {
   if (game.steamSeconds === null) return "Nem a conta nem o computador informam o total";
-  if (sessions.length > 0) return "Já inclui o tempo das sessões";
+  if (game.sessions > 0) return "Já inclui o tempo das sessões";
   if (game.steamApi?.minutes == null && game.steamLocal?.minutes == null) {
     return "Lido da Família Steam";
   }
@@ -152,9 +159,11 @@ function totalNote(game: Game, sessions: PlaySession[]) {
     : "Lido da Steam no seu computador";
 }
 
-function Facts({ game, sessions }: { game: Game; sessions: PlaySession[] }) {
-  const first = sessions.at(-1);
-  const longest = sessions.reduce<PlaySession | undefined>(
+function Facts({ game, sessions }: { game: Game; sessions: GameSessions }) {
+  // Com parte das sessões, a primeira e a maior sairiam erradas.
+  const known = sessions.status === "ready" ? sessions.items : [];
+  const first = known.at(-1);
+  const longest = known.reduce<PlaySession | undefined>(
     (best, session) => (!best || lengthOf(session) > lengthOf(best) ? session : best),
     undefined,
   );
@@ -170,7 +179,7 @@ function Facts({ game, sessions }: { game: Game; sessions: PlaySession[] }) {
               ? "0 min"
               : formatDuration(game.steamSeconds)
         }
-        note={totalNote(game, sessions)}
+        note={totalNote(game)}
       />
       {recent != null && recent > 0 && (
         <Fact
@@ -344,13 +353,51 @@ function Computer({ game, events }: { game: Game; events: LocalEvent[] }) {
   );
 }
 
+/** Sessões de um jogo. Chegam depois da página, que não precisa esperar por elas. */
+type GameSessions = Omit<ReturnType<typeof useSessions>, "refresh">;
+
+function Sessions({ items, status, retry }: GameSessions) {
+  if (status === "out") return <SignedOut />;
+  if (status === "error") {
+    return (
+      <LoadError title="Não foi possível carregar todas as sessões" onRetry={retry}>
+        Sem o histórico completo, os números sairiam errados. Confira a internet e tente de novo.
+      </LoadError>
+    );
+  }
+  if (status === "loading") {
+    return (
+      <div role="status">
+        <span className="sr-only">Carregando sessões…</span>
+        <Skeleton className="h-72" />
+      </div>
+    );
+  }
+  if (items.length === 0) {
+    return (
+      <p className="max-w-prose text-muted-foreground">
+        Nenhuma sessão com data e hora deste jogo. A Steam só guarda as mais recentes; as próximas
+        serão registradas pelo coletor.
+      </p>
+    );
+  }
+  return (
+    <>
+      <Activity sessions={items} />
+      <Section id="sessoes" title="Sessões">
+        <SessionMonths sessions={items} />
+      </Section>
+    </>
+  );
+}
+
 function Loaded({
   game,
   sessions,
   events,
 }: {
   game: Game;
-  sessions: PlaySession[];
+  sessions: GameSessions;
   events: LocalEvent[];
 }) {
   const name = gameTitle(game);
@@ -406,19 +453,7 @@ function Loaded({
           <GameAchievements game={game} source={achievements} />
         </TabsContent>
         <TabsContent value="sessoes">
-          {sessions.length > 0 ? (
-            <>
-              <Activity sessions={sessions} />
-              <Section id="sessoes" title="Sessões">
-                <SessionMonths sessions={sessions} />
-              </Section>
-            </>
-          ) : (
-            <p className="max-w-prose text-muted-foreground">
-              Nenhuma sessão com data e hora deste jogo. A Steam só guarda as mais recentes; as
-              próximas serão registradas pelo coletor.
-            </p>
-          )}
+          <Sessions {...sessions} />
         </TabsContent>
         <TabsContent value="sobre">
           <GameAbout source={store} />
@@ -430,11 +465,13 @@ function Loaded({
 
 export function GameDetails() {
   const appId = Number(useSearchParams().get("id"));
-  const { games, waiting, events, sessions, signedOut, failed, retry } = useCatalog();
+  const { games, waiting, events, signedOut, failed, retry } = useCatalog();
+  const sessions = useSessions();
+  useFreshSessions();
   const game = games?.find((item) => item.appId === appId);
   const own = useMemo(
-    () => sessions.filter((session) => session.appId === appId),
-    [sessions, appId],
+    () => sessions.items.filter((session) => session.appId === appId),
+    [sessions.items, appId],
   );
 
   if (signedOut) {
@@ -483,7 +520,7 @@ export function GameDetails() {
     <Loaded
       key={appId}
       game={game}
-      sessions={own}
+      sessions={{ items: own, status: sessions.status, retry: sessions.retry }}
       events={events.filter((event) => event.appId === appId)}
     />
   );

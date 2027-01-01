@@ -83,7 +83,7 @@ async function syncProgress(env: Env, user: User) {
 
 export async function readSyncStatus(env: Env, user: User) {
   const configured = steam.isConfigured(env);
-  return { configured, ...(await db.readSync(env.DB, user.id, now() - DAY)) };
+  return { configured, ...(await db.readSync(env.DB, user.id, now() - DAY, now() - ENDINGS_AGE)) };
 }
 
 /** Pedida pela página ao abrir, no máximo uma vez a cada cinco minutos. */
@@ -96,10 +96,12 @@ export async function requestSync(env: Env, user: User) {
   return json(await readSyncStatus(env, user));
 }
 
-/** Mais alguns jogos da fila de conquistas. A página repete enquanto a fila diminui. */
+/** Mais alguns jogos da fila de conquistas ou de finais. A página repete enquanto a fila diminui. */
 export async function requestProgress(env: Env, user: User) {
   if (!steam.isConfigured(env)) throw new HttpError(503, "not_configured");
-  await syncProgress(env, user);
+  const done = await syncProgress(env, user);
+  // Uma coisa por pedido, para caber no plano gratuito: sem conquistas a ler, adianta os finais.
+  if (done === 0) await findEndings(env, user);
   return json(await readSyncStatus(env, user));
 }
 
@@ -134,10 +136,14 @@ async function syncSomeone(env: Env) {
   return false;
 }
 
-/** Descobre quais conquistas encerram a campanha de alguns jogos. Devolve se havia o que fazer. */
-async function findEndings(env: Env) {
+/**
+ * Descobre quais conquistas encerram a campanha de alguns jogos, de todos ou só de uma pessoa. Devolve
+ * se havia o que fazer.
+ */
+async function findEndings(env: Env, user?: User) {
   const time = now();
-  const pending = await db.gamesWithoutEndings(env.DB, time - ENDINGS_AGE, ENDINGS_PER_RUN);
+  const before = time - ENDINGS_AGE;
+  const pending = await db.gamesWithoutEndings(env.DB, before, ENDINGS_PER_RUN, user?.id);
   if (pending.length === 0) return false;
   const results = await Promise.all(
     pending.map(async (appId) => {

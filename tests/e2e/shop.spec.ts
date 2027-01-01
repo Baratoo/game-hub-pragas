@@ -91,6 +91,7 @@ async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) 
           releasedAt: now,
           reviews: { positive: 95, count: 5000 },
           trailer: [{ type: "video/webm", url: video }],
+          bannerUrl: null,
         },
       });
     }
@@ -100,8 +101,6 @@ async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) 
       "/local": { games, removed: [], events: [], sync },
       "/family": { family: null, games: [] },
       "/discover": {
-        banners: [],
-        notGames: [],
         recommended: [
           {
             because: { appId: 2, name: "Dragão fictício", finished: true },
@@ -166,7 +165,7 @@ test("sugere parecidos com o que a pessoa zerou", async ({ page, isMobile }) => 
   await expect(similar.getByText("Porque você zerou Dragão fictício")).toBeVisible();
   const game = similar.getByRole("link", { name: /Gruta fictícia/ });
   await expect(game).toHaveAttribute("href", "https://store.steampowered.com/app/950");
-  test.skip(isMobile, "No toque, a capa é só um link.");
+  test.skip(isMobile, "No toque, a prévia é outra.");
   await game.hover();
   const showcase = page.locator('[data-slot="showcase"]');
   await expect(showcase).toContainText("Sinopse do jogo 950.");
@@ -229,7 +228,8 @@ test("o destaque escolhido nunca deixa o banner vazio e continua ao voltar para 
 
   const chosen = await area.getByRole("heading", { level: 3 }).textContent();
   const visit = async (name: string) => {
-    if (isMobile) await page.getByRole("button", { name: "Abrir o menu" }).click();
+    if (isMobile && name === "Computadores")
+      await page.getByRole("button", { name: "Abrir o menu" }).click();
     await page.getByRole("link", { name, exact: true }).click();
   };
   await visit("Computadores");
@@ -242,7 +242,7 @@ test("ao abrir uma prévia, o texto das vizinhas não sai do lugar na vertical",
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, "No toque, a capa é só um link.");
+  test.skip(isMobile, "No toque, a prévia é outra.");
   await open(page);
   // Só as capas: a prévia aberta também tem uma lista, a de gêneros.
   const items = page
@@ -435,7 +435,7 @@ for (const name of SECTIONS) {
     await expect(cards(page, SECTIONS[0]!)).toHaveCount(12);
     // Nenhuma prévia da fileira é carregada antes de a pessoa pedir: só a descrição do destaque.
     expect(previews.length).toBeLessThan(2);
-    test.skip(isMobile, "No toque, a capa é só um link.");
+    test.skip(isMobile, "No toque, a prévia é outra.");
 
     await cards(page, name).first().scrollIntoViewIfNeeded();
     const rest = await layout(page, name);
@@ -463,7 +463,7 @@ for (const name of SECTIONS) {
 }
 
 test("a prévia da Loja também abre pelo teclado e fecha com Esc", async ({ page, isMobile }) => {
-  test.skip(isMobile, "No toque, a capa é só um link.");
+  test.skip(isMobile, "No toque, a prévia é outra.");
   await open(page);
   const name = "Em alta na Steam";
   await cards(page, name).first().locator("[data-game-link]").focus();
@@ -479,7 +479,7 @@ test("a prévia da Loja também abre pelo teclado e fecha com Esc", async ({ pag
 });
 
 test("com menos movimento, a prévia não toca o trailer", async ({ page, isMobile }) => {
-  test.skip(isMobile, "No toque, a capa é só um link.");
+  test.skip(isMobile, "No toque, a prévia é outra.");
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { previews } = await open(page);
   await page

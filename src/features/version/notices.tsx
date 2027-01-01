@@ -134,7 +134,7 @@ export function VersionNotices() {
   return (
     <div
       role="status"
-      className="fixed right-4 bottom-4 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3"
+      className="fixed right-4 bottom-18 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 md:bottom-4"
     >
       {latest.site !== SITE_VERSION && !dismissed.includes(site) && (
         <Notice

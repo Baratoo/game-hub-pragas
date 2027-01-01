@@ -117,6 +117,8 @@
     @apply font-sans;
     /* O menu do topo é fixo: atalhos e foco param abaixo dele. */
     scroll-padding-top: 5rem;
+    /* No celular, a barra de baixo também é fixa. */
+    scroll-padding-bottom: 4.5rem;
     color-scheme: dark;
   }
   a,

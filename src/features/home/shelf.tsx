@@ -18,6 +18,7 @@ import { storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import { Showcase } from "./showcase";
+import { useTouchPreview } from "./touch-preview";
 
 /** Largura que faz caber um número inteiro de capas. No celular, a próxima aparece um pouco. */
 export const SHELF_ITEM = "w-(--shelf-item) shrink-0 snap-start";
@@ -178,25 +179,18 @@ export function StoreCard({
   /** Linhas embaixo do nome: avaliação, preço ou motivo. */
   children: ReactNode;
 }) {
+  const action = (
+    <a href={storeUrl(game.appId)} target="_blank" rel="noreferrer" className={buttonVariants()}>
+      Ver na Steam
+    </a>
+  );
+  const touch = useTouchPreview(game, action, children);
   return (
     <li className={cn(SHELF_ITEM, "group/game")}>
-      <Showcase
-        game={game}
-        href={storeUrl(game.appId)}
-        external
-        action={
-          <a
-            href={storeUrl(game.appId)}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonVariants()}
-          >
-            Ver na Steam
-          </a>
-        }
-      >
+      <Showcase game={game} href={storeUrl(game.appId)} external action={action}>
         <a
           data-game-link
+          {...touch.link}
           href={storeUrl(game.appId)}
           target="_blank"
           rel="noreferrer"
@@ -215,6 +209,7 @@ export function StoreCard({
           </span>
         </a>
       </Showcase>
+      {touch.panel}
     </li>
   );
 }

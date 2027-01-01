@@ -32,6 +32,8 @@ const game = (appId: number) => ({
   favorite: false,
   status: null,
 });
+/** Programa, e não jogo: fica fora do destaque e das contas. */
+const program = { ...game(10), program: true };
 const sync = {
   configured: false,
   attemptedAt: null,
@@ -40,12 +42,6 @@ const sync = {
   achievements: null,
   pendingAchievements: 0,
 };
-const store = (appId: number, name: string) => ({
-  appId,
-  name,
-  imageUrl: "https://shared.akamai.steamstatic.com/x.jpg",
-  positive: 95,
-});
 
 const launch = (appId: number) => ({
   appId,
@@ -69,7 +65,7 @@ async function signedIn(page: Page) {
     }),
   );
   await page.route("**/api/local", (route) =>
-    route.fulfill({ json: { games: [game(10), game(11), game(12)], events: [], sync } }),
+    route.fulfill({ json: { games: [program, game(11), game(12)], events: [], sync } }),
   );
   await page.route("**/api/store/*", (route) =>
     route.fulfill({
@@ -80,18 +76,7 @@ async function signedIn(page: Page) {
         releasedAt: 1506693600,
         reviews: { positive: 96, count: 2000 },
         trailer: [],
-      },
-    }),
-  );
-  await page.route("**/api/discover", (route) =>
-    route.fulfill({
-      json: {
-        banners: [{ appId: 11, imageUrl: "https://shared.akamai.steamstatic.com/b.jpg" }],
-        notGames: [10],
-        recommended: [
-          { because: { appId: 12, name: "Jogo fictício 12" }, games: [store(500, "Parecido 500")] },
-        ],
-        popular: [],
+        bannerUrl: null,
       },
     }),
   );
@@ -135,6 +120,12 @@ async function signedIn(page: Page) {
     }),
   );
 }
+
+/** Sem programas: as três sessões contam. */
+const onlyGames = (page: Page) =>
+  page.route("**/api/local", (route) =>
+    route.fulfill({ json: { games: [game(10), game(11), game(12)], events: [], sync } }),
+  );
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -228,7 +219,11 @@ test("o último jogo e as novidades dividem a tela ao meio, com dois jogos embai
   await signedIn(page);
   await page.route("**/api/local", (route) =>
     route.fulfill({
-      json: { games: Array.from({ length: 8 }, (_, i) => game(11 + i)), events: [], sync },
+      json: {
+        games: [program, ...Array.from({ length: 8 }, (_, i) => game(11 + i))],
+        events: [],
+        sync,
+      },
     }),
   );
   await page.route("**/api/shop/new", (route) =>
@@ -284,26 +279,12 @@ test("com o último jogo zerado, o destaque indica parecidos e leva à Loja", as
   await page.route("**/api/local", (route) =>
     route.fulfill({
       json: {
-        games: [game(11), game(12), { ...game(13), campaignEnd: ended }, game(14)].map((item) =>
-          item.appId === 11 ? { ...item, tags: [4182, 122, 21], campaignEnd: ended } : item,
+        games: [program, game(11), game(12), { ...game(13), campaignEnd: ended }, game(14)].map(
+          (item) =>
+            item.appId === 11 ? { ...item, tags: [4182, 122, 21], campaignEnd: ended } : item,
         ),
         events: [],
         sync,
-      },
-    }),
-  );
-  await page.route("**/api/discover", (route) =>
-    route.fulfill({
-      json: {
-        banners: [],
-        notGames: [10],
-        recommended: [
-          {
-            because: { appId: 13, name: "Jogo fictício 13", finished: true },
-            games: [store(500, "Parecido 500")],
-          },
-        ],
-        popular: [],
       },
     }),
   );
@@ -355,6 +336,7 @@ test("jogo aberto sem o coletor também vale como o último", async ({ page }) =
     route.fulfill({
       json: {
         games: [
+          program,
           game(11),
           { ...game(15), steamApi: { minutes: 60, recentMinutes: 60, lastPlayedAt: start + 9000 } },
         ],
@@ -394,7 +376,11 @@ test("as setas passam a fileira de jogos e param no fim", async ({ page }) => {
   await signedIn(page);
   await page.route("**/api/local", (route) =>
     route.fulfill({
-      json: { games: Array.from({ length: 13 }, (_, i) => game(11 + i)), events: [], sync },
+      json: {
+        games: [program, ...Array.from({ length: 13 }, (_, i) => game(11 + i))],
+        events: [],
+        sync,
+      },
     }),
   );
   await page.goto("/");
@@ -565,11 +551,9 @@ test("favoritar um jogo não troca as novidades que já estão à vista", async 
 
 test("sem a loja da Steam, o resto do Início continua", async ({ page }) => {
   await signedIn(page);
-  for (const path of ["**/api/discover", "**/api/shop/**"]) {
-    await page.route(path, (route) =>
-      route.fulfill({ status: 502, json: { error: "steam_unavailable" } }),
-    );
-  }
+  await page.route("**/api/shop/**", (route) =>
+    route.fulfill({ status: 502, json: { error: "steam_unavailable" } }),
+  );
   await page.goto("/");
   await expect(page.getByText("A loja da Steam não respondeu")).toBeVisible();
   await expect(page.getByRole("region", { name: "Continuar jogando" })).toBeVisible();
@@ -578,6 +562,7 @@ test("sem a loja da Steam, o resto do Início continua", async ({ page }) => {
 
 test("o histórico reúne indicadores, gráfico e mais jogados", async ({ page }) => {
   await signedIn(page);
+  await onlyGames(page);
   await page.goto("/historico");
 
   const summary = page.getByRole("region", { name: "Atividade" });
@@ -656,6 +641,7 @@ test("o histórico abre só o mês mais recente, e cada jogo ocupa uma linha por
   const problems: string[] = [];
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   await signedIn(page);
+  await onlyGames(page);
   await page.route("**/api/sessions?before=*", (route) =>
     route.fulfill({
       json: {

@@ -283,3 +283,12 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Não servem de prova:** último capítulo numerado e conquistas ocultas em sequência, que erraram em boa parte de 190 jogos reais, e horas ou sessões, que não dizem se a história acabou.
 - **Muda na D-036:** 100% das conquistas passa a contar. A data fica em `player_progress.completed_at`, e conquistas novas de uma DLC não a apagam.
 - **Limite aceito:** em jogo sem história, 100% também aparece como zerado. A pessoa pode trocar o estado.
+
+## D-041: A entrada se renova com o uso
+
+01/01/2027 · Parte das melhorias pedidas por um dos responsáveis.
+
+- **Motivo:** a entrada vencia 30 dias depois do login, mesmo para quem usa o site todo dia.
+- **Regra:** abrir o site renova a entrada por mais 30 dias, no máximo uma vez por dia. Trinta dias sem uso, e ela vence como antes.
+- **Não muda:** o cookie tem as mesmas proteções, sair apaga a entrada na hora e tirar alguém da lista vale no pedido seguinte.
+- **Limite aceito:** um cookie copiado de um computador também se renova enquanto for usado. Sair naquele navegador o invalida.

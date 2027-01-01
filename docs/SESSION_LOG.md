@@ -478,3 +478,12 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** o uso com contas reais.
 - **Publicado depois:** site 0.1.99, versão `5cffd013`, com autorização e sem migration. Páginas no ar e API fechada sem entrada; nenhuma conta foi usada.
 - **Próximo passo:** favoritar um jogo no Início com uma conta real e conferir que as novidades ficam no lugar.
+
+## 01/01/2027: Rapidez, celular e avisos (GH-095, GH-096, GH-099)
+
+- **Feito:** as melhorias que não mexem no banco, escolhidas a partir de uma análise do projeto pedida por um dos responsáveis.
+- **Achado:** a Biblioteca esperava o histórico inteiro, de 50 em 50 sessões, para somar o que o servidor já mandava somado. O destaque do Início esperava até quatro consultas à loja.
+- **Achado nos testes:** no celular, a barra de baixo cobria o fim dos menus e do painel de filtros. Ela fica abaixo deles.
+- **Validações:** lint, formatação, typecheck, testes unitários e do servidor, build e testes e2e em computador e celular.
+- **Não comprovado:** contas reais, um celular de verdade e o processamento na Cloudflare.
+- **Próximo passo:** na Loja, "Não tenho interesse", que pede uma tabela nova, depois da Lista de Desejos; em seguida, estatísticas.

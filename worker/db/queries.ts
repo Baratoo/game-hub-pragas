@@ -4,6 +4,8 @@
 import { NOT_REMOVED, restorePlayed } from "./games";
 
 export type User = { id: number; steamId: string; name: string | null };
+/** Pessoa com entrada válida no site, e quando essa entrada vence. */
+export type WebUser = User & { invited: number; expiresAt: number };
 
 export type SyncSession = {
   appId: number;
@@ -67,12 +69,22 @@ export async function createWebSession(
 export function findWebUser(db: D1Database, tokenHash: string, now: number) {
   return db
     .prepare(
-      `SELECT u.id, u.steam_id AS steamId, u.name, ${INVITED} FROM web_sessions s
+      `SELECT u.id, u.steam_id AS steamId, u.name, s.expires_at AS expiresAt, ${INVITED}
+       FROM web_sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
     )
     .bind(tokenHash, now)
-    .first<User & { invited: number }>();
+    .first<WebUser>();
+}
+
+/** Adia o vencimento da entrada. Uma entrada já apagada não volta. */
+export async function extendWebSession(db: D1Database, tokenHash: string, expiresAt: number) {
+  const result = await db
+    .prepare("UPDATE web_sessions SET expires_at = ? WHERE token_hash = ?")
+    .bind(expiresAt, tokenHash)
+    .run();
+  return result.meta.changes === 1;
 }
 
 export async function deleteWebSession(db: D1Database, tokenHash: string) {

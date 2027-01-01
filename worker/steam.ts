@@ -297,25 +297,24 @@ export async function fetchDlcIds(appUrl: string, appId: number): Promise<number
   return numbers(entry.data?.dlc);
 }
 
-/** Banner, os dois gêneros principais e se é mesmo um jogo. */
+/** Os dois gêneros principais e se é mesmo um jogo. */
 export async function fetchDetails(storeUrl: string, appIds: number[]) {
   const details = new Map<
     number,
-    { appId: number; name: string; isGame: boolean; tags: number[]; bannerUrl: string | null }
+    { appId: number; name: string; isGame: boolean; tags: number[] }
   >();
   if (appIds.length === 0) return details;
   const items = await askStore(storeUrl, {
     ...byIds(appIds),
-    data_request: { include_assets: true, include_tag_count: 2 },
+    data_request: { include_tag_count: 2 },
   });
-  for (const { appid, name, type, tagids, assets } of items) {
+  for (const { appid, name, type, tagids } of items) {
     if (typeof appid !== "number" || typeof name !== "string") continue;
     details.set(appid, {
       appId: appid,
       name: name.slice(0, 200),
       isGame: type === 0,
       tags: Array.isArray(tagids) ? tagids.filter(Number.isInteger).slice(0, 2) : [],
-      bannerUrl: imageOf(assets, "library_hero"),
     });
   }
   return details;
@@ -354,6 +353,7 @@ export async function fetchShowcase(storeUrl: string, tagsUrl: string, appId: nu
         include_reviews: true,
         include_tag_count: 5,
         include_trailers: true,
+        include_assets: true,
       },
     }),
     fetchTagNames(tagsUrl),
@@ -371,6 +371,7 @@ export async function fetchShowcase(storeUrl: string, tagsUrl: string, appId: nu
     releasedAt: typeof releasedAt === "number" ? releasedAt : null,
     reviews: typeof positive === "number" && typeof count === "number" ? { positive, count } : null,
     trailer: explicit ? [] : pickTrailers(String(item.name), item.trailers),
+    bannerUrl: imageOf(item.assets, "library_hero"),
   };
 }
 
@@ -386,7 +387,7 @@ export async function searchStore(queryUrl: string, tags: number[], count: numbe
       filters: {
         released_only: true,
         type_filters: { include_games: true },
-        ...(tags.length > 0 && { tagids_must_match: tags.map((tag) => ({ tagids: [tag] })) }),
+        tagids_must_match: tags.map((tag) => ({ tagids: [tag] })),
       },
     },
     data_request: { include_assets: true, include_reviews: true },

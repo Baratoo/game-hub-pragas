@@ -16,7 +16,7 @@ import { VersionFooter, VersionNotices } from "@/features/version/notices";
 import { type Device, loginPath, type Me } from "@/lib/api";
 
 import { Gate } from "./gate";
-import { TopBar } from "./top-bar";
+import { BottomBar, TopBar } from "./top-bar";
 
 const LOGIN_ERRORS: Record<string, string> = {
   not_allowed: "Esta conta da Steam não está na lista de pessoas do Game Hub Pragas.",
@@ -62,12 +62,13 @@ function SignedIn({ initial, children }: { initial: Me; children: ReactNode }) {
               >
                 Ir para o conteúdo
               </a>
-              <div className="flex min-h-svh flex-col">
+              <div className="flex min-h-svh flex-col pb-14 md:pb-0">
                 <TopBar me={me} />
                 <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
                   {children}
                 </main>
                 <VersionFooter />
+                <BottomBar />
               </div>
               <VersionNotices />
             </FamilyProvider>

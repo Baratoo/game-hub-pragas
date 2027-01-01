@@ -132,9 +132,7 @@ async function open(
     const name = new URL(route.request().url()).pathname.split("/").at(-1)!;
     return route.fulfill({ json: { games: SHOP[name] ?? [], checkedAt: now } });
   });
-  await page.route("**/api/discover", (route) =>
-    route.fulfill({ json: { banners: [], notGames: [], recommended: [] } }),
-  );
+  await page.route("**/api/discover", (route) => route.fulfill({ json: { recommended: [] } }));
   await page.route("**/api/family/group", (route) => route.fulfill({ json: GROUP }));
   await page.route("**/api/family", (route) =>
     route.fulfill({ status, json: family ?? { family: null, games: [] } }),

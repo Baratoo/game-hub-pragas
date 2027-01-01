@@ -5,18 +5,19 @@ import { PlayIcon } from "lucide-react";
 import { GameLink, gamePath } from "@/components/game-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CollectorSilence } from "@/features/account/collector-silence";
 import { GroupProvider } from "@/features/family/data";
 import { GameCard } from "@/features/games/game-card";
 import { lastPlayedAt, statusOf, unfinished, useLibrary } from "@/features/games/library";
 import type { LocalGame } from "@/features/games/types";
 import { LoadError, NoSessions, SignedOut } from "@/features/history/messages";
 import { useSessions } from "@/features/history/sessions";
+import { useFreshSessions } from "@/features/history/use-fresh";
 import { Page, Section } from "@/features/shell/page";
 import { DealsProvider, NewProvider, SillyProvider, TopProvider } from "@/features/shop/data";
 import { playUrl } from "@/lib/links";
 
 import { Continue } from "./continue";
-import { useDiscover } from "./discover";
 import { FamilyPicks } from "./family-picks";
 import { GoTo } from "./go-to";
 import { HALF_ITEMS, Halves } from "./halves";
@@ -73,14 +74,11 @@ const Resume = ({ games, half }: { games: LocalGame[]; half?: boolean }) => (
 function Overview() {
   const sessions = useSessions();
   const library = useLibrary();
-  const discover = useDiscover();
+  useFreshSessions();
 
   const games = library.data?.games ?? [];
   const byId = new Map(games.map((game) => [game.appId, game]));
-  const programs = new Set([
-    ...(discover.data?.notGames ?? []),
-    ...games.filter((game) => game.program).map((game) => game.appId),
-  ]);
+  const programs = new Set(games.filter((game) => game.program).map((game) => game.appId));
   const played = sessions.items.filter(({ appId }) => !programs.has(appId));
   const [session] = played;
   const latest = games
@@ -96,10 +94,9 @@ function Overview() {
   const lastSession = elsewhere ? undefined : session;
   const lastGame = last && byId.get(last.appId);
   const finished = lastGame !== undefined && statusOf(lastGame) === "finished";
-  // Espera a biblioteca e a loja para o destaque não trocar de jogo diante da pessoa.
+  // Espera a biblioteca para o destaque não trocar de jogo diante da pessoa.
   const deciding =
     library.status === "loading" ||
-    discover.status === "loading" ||
     // A data da biblioteca chega antes das sessões: sem esperar, o destaque trocaria depois.
     (!session && sessions.status === "loading");
   const resume = unfinished(games)
@@ -108,7 +105,7 @@ function Overview() {
   /** Nada jogado até agora: o primeiro passo é instalar o coletor. */
   const empty = sessions.status === "ready" && !last && !deciding;
 
-  if (library.status === "out") {
+  if (library.status === "out" || sessions.status === "out") {
     return (
       <Page title="Início">
         <SignedOut />
@@ -117,14 +114,10 @@ function Overview() {
   }
   return (
     <Page title="Início" hideTitle>
+      <CollectorSilence />
       <Halves>
         {last && !deciding ? (
-          <Continue
-            played={last}
-            session={lastSession}
-            game={lastGame}
-            banner={discover.data?.banners.find(({ appId }) => appId === last.appId)?.imageUrl}
-          >
+          <Continue played={last} session={lastSession} game={lastGame}>
             {library.status === "error" ? (
               <LoadError title="Não foi possível carregar seus jogos" onRetry={library.retry} />
             ) : (

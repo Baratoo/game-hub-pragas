@@ -75,14 +75,6 @@ it("recomenda pelos gêneros do que se joga, sem repetir nem mostrar o que já �
   const ids = (games: { appId: number }[]) => games.map((item) => item.appId);
   expect(ids(data.recommended[0].games)).toEqual([7000, 7001]);
   expect(ids(data.recommended[1].games)).toEqual([7101]);
-  expect(ids(data.popular)).toEqual([9001]);
-  expect(data.popular[0]).toMatchObject({ name: "Sugestão 9001", positive: 90 });
-  expect(data.notGames).toEqual([72]);
-  expect(data.banners).toContainEqual({
-    appId: 70,
-    imageUrl:
-      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/b2/hero.jpg?t=1",
-  });
 });
 
 it("o que a pessoa zerou vem antes do que ela mais joga", async () => {
@@ -112,6 +104,8 @@ it("detalha um jogo da loja, só para quem entrou e sem trailer explícito", asy
         url: "https://video.akamai.steamstatic.com/store_trailers/70/1/abc/2/microtrailer.webm",
       },
     ],
+    bannerUrl:
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/70/b2/hero.jpg?t=1",
   });
   expect((await (await api.site(ana, "/api/store/73")).json()).trailer).toEqual([]);
   expect((await api.site(ana, "/api/store/999")).status).toBe(404);
@@ -128,10 +122,9 @@ it("jogo abandonado não gera recomendação, e a loja fora do ar é avisada", a
     71,
   ]);
 
-  // Quem não tem histórico ainda recebe os populares.
+  // Sem histórico, não há de onde partir.
   const fresh = await (await api.site(bia, "/api/discover")).json();
-  expect(fresh).toMatchObject({ banners: [], recommended: [] });
-  expect(fresh.popular.length).toBeGreaterThan(0);
+  expect(fresh).toEqual({ recommended: [] });
 
   api.steam.state.online = false;
   expect((await api.site(ana, "/api/discover")).status).toBe(502);

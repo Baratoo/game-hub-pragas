@@ -3,20 +3,23 @@
 import { useMemo, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { CollectorSilence } from "@/features/account/collector-silence";
 import { Page, Section } from "@/features/shell/page";
 import { cn } from "@/lib/utils";
 
 import { Activity } from "./activity";
 import { useGameSessions } from "./game-sessions";
-import { LoadError, NoSessions } from "./messages";
+import { LoadError, NoSessions, SignedOut } from "./messages";
 import { SessionList } from "./session-list";
 import { inPeriod, type Period, topGames } from "./stats";
 import { TopGames } from "./top-games";
+import { useFreshSessions } from "./use-fresh";
 
 const TOP_GAMES = 5;
 
 export function History() {
   const { items, status, retry } = useGameSessions();
+  useFreshSessions();
   const [period, setPeriod] = useState<Period>("12m");
   const [now] = useState(() => new Date());
   const selected = useMemo(() => inPeriod(items, period, now), [items, period, now]);
@@ -25,6 +28,8 @@ export function History() {
   const ranked = complete && selected.length > 0;
   return (
     <Page title="Histórico">
+      {status === "out" && <SignedOut />}
+      <CollectorSilence />
       {status === "ready" && items.length === 0 && <NoSessions />}
       {complete && <Activity sessions={selected} period={period} now={now} onPeriod={setPeriod} />}
       {items.length > 0 && (

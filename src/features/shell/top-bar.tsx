@@ -71,6 +71,43 @@ function BarItem({ item, compact = false }: { item: Item; compact?: boolean }) {
   );
 }
 
+/** No celular, as cinco páginas ficam à mão, embaixo. O resto continua no menu de cima. */
+export function BottomBar() {
+  const isActive = useActive();
+  return (
+    <nav
+      aria-label="Principal"
+      // Abaixo dos menus e dos filtros (z-30), que também abrem junto ao pé da tela.
+      className="fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar md:hidden"
+    >
+      <ul className="grid h-14 grid-cols-5">
+        {MAIN.map(({ href, label, icon: Icon }) => {
+          const active = isActive(href);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                prefetch={false}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex h-full flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground",
+                  "after:absolute after:inset-x-3 after:top-0 after:h-1 after:rounded-b-full",
+                  active && "text-foreground after:bg-brand-text",
+                  FOCUS,
+                )}
+              >
+                <Icon aria-hidden className="size-5" />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** O que não cabe na barra de baixo. */
 function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
   const [open, setOpen] = useState(false);
   const isActive = useActive();
@@ -90,7 +127,7 @@ function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
             <XIcon aria-hidden />
           </SheetClose>
         </div>
-        <nav aria-label="Principal">
+        <nav aria-label="Mais">
           <ul className="flex flex-col gap-1">
             {items.map(({ href, label, icon: Icon }) => {
               const active = isActive(href);
@@ -127,7 +164,7 @@ function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
   );
 }
 
-/** Menu horizontal, sempre no topo. No celular, os itens ficam atrás de um botão. */
+/** Menu horizontal, no topo. No celular, as páginas principais ficam na barra de baixo. */
 export function TopBar({ me }: { me: Me }) {
   const more = me.admin ? [DEVICES, SETTINGS] : [DEVICES];
   const exit = `Sair${me.name ? ` de ${me.name}` : ""}`;
@@ -167,7 +204,7 @@ export function TopBar({ me }: { me: Me }) {
         >
           <LogOutIcon aria-hidden className="size-5" />
         </Button>
-        <MobileMenu items={[...MAIN, ...more]} name={me.name} />
+        <MobileMenu items={more} name={me.name} />
       </div>
     </header>
   );

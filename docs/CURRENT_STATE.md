@@ -4,6 +4,8 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
+**Pronto, ainda não publicado** (GH-095, GH-096 e GH-099, D-041): Biblioteca e Início mais rápidos, aviso de coletor parado, volta ao mesmo lugar da Biblioteca, entrada que se renova com o uso, barra embaixo no celular, prévia da Loja no toque e telas de erro em português. Sem migration. Depois de publicar, medir `/api/sessions`, que passou a mandar 500 sessões por pedido.
+
 **Publicado** em 01/01/2027, no site 0.1.99 (GH-087): no Início, as novidades da Loja ficam no lugar ao favoritar ou marcar um jogo. Sem migration. Falta conferir com uma conta real.
 
 **Publicado** em 01/01/2027, no site 0.1.97, com a migration `0013` aplicada (GH-037 e GH-092): três correções na leitura das conquistas e, na página Família, a escolha de quem vai jogar. A migration põe os jogos na fila da loja de novo, 25 por vez, e essa fila passa na frente das outras leituras. Falta cada responsável seguir o [roteiro](BACKLOG.md#roteiro-de-conferência-com-a-steam) na própria conta.

@@ -22,6 +22,8 @@ export type SyncStatus = {
   achievements: SyncState | null;
   /** Jogos com tempo novo que ainda esperam a consulta das conquistas. */
   pendingAchievements: number;
+  /** Jogos em que o site ainda não sabe se alguma conquista prova o fim da campanha. */
+  pendingEndings?: number;
 };
 
 export type LocalGame = {

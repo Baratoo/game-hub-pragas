@@ -14,6 +14,12 @@ import type { SyncState, SyncStatus } from "./types";
 const STALE = 10 * 60;
 /** Pedidos de conquistas por visita. Cada um lê poucos jogos, para caber no plano gratuito. */
 const ROUNDS = 12;
+/**
+ * Quanto falta ler. As conquistas valem por dois: cada jogo lido pode entrar na fila dos finais, e a
+ * conta precisa diminuir mesmo assim.
+ */
+const queueOf = ({ pendingAchievements, pendingEndings = 0 }: SyncStatus) =>
+  pendingAchievements * 2 + pendingEndings;
 
 const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
 export function formatAgo(seconds: number, now: number) {
@@ -47,14 +53,16 @@ export const problemText = (state: SyncState | null, what: string): string | nul
 };
 
 /** Pede a leitura da conta e atualiza a lista, sem esconder o que já está na tela. */
-function useSteamSync({ configured, attemptedAt, pendingAchievements }: SyncStatus) {
+function useSteamSync(sync: SyncStatus) {
+  const { configured, attemptedAt } = sync;
+  const queue = queueOf(sync);
   const { refresh } = useLibrary();
   const [state, setState] = useState<"idle" | "running" | "failed">("idle");
   const [now, setNow] = useState(() => Date.now() / 1000);
   const askedAt = useRef(0);
   const filledAt = useRef(0);
 
-  /** Lê as conquistas que faltam, aos poucos, enquanto a fila diminuir. */
+  /** Lê as conquistas e os finais que faltam, aos poucos, enquanto a fila diminuir. */
   const fill = useCallback(
     async (waiting: number) => {
       filledAt.current = Date.now() / 1000;
@@ -62,8 +70,8 @@ function useSteamSync({ configured, attemptedAt, pendingAchievements }: SyncStat
         for (let round = 0; round < ROUNDS && waiting > 0; round += 1) {
           const next = await api<SyncStatus>("/library/achievements", { method: "POST" });
           await refresh();
-          if (next.pendingAchievements >= waiting) return;
-          waiting = next.pendingAchievements;
+          if (queueOf(next) >= waiting) return;
+          waiting = queueOf(next);
         }
       } catch {
         // Sem aviso: a tarefa do servidor continua de onde parou.
@@ -78,7 +86,7 @@ function useSteamSync({ configured, attemptedAt, pendingAchievements }: SyncStat
     try {
       const next = await api<SyncStatus>("/library/sync", { method: "POST" });
       await refresh();
-      void fill(next.pendingAchievements);
+      void fill(queueOf(next));
     } catch (error) {
       // 429: outra aba ou a tarefa do servidor acabou de ler.
       if (!(error instanceof ApiError && error.status === 429)) {
@@ -96,12 +104,12 @@ function useSteamSync({ configured, attemptedAt, pendingAchievements }: SyncStat
       const time = Date.now() / 1000;
       setNow(time);
       if (time - Math.max(attemptedAt ?? 0, askedAt.current) > STALE) void run();
-      else if (time - filledAt.current > STALE) void fill(pendingAchievements);
+      else if (time - filledAt.current > STALE) void fill(queue);
     };
     check();
     document.addEventListener("visibilitychange", check);
     return () => document.removeEventListener("visibilitychange", check);
-  }, [configured, attemptedAt, pendingAchievements, run, fill]);
+  }, [configured, attemptedAt, queue, run, fill]);
 
   return { state, now };
 }
