@@ -422,3 +422,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** páginas no ar iguais ao build e API fechada sem entrada. No site publicado, o trailer do Far Cry 3 tocou no destaque e na fileira, com os vídeos reais da Steam e uma conta inventada só no navegador do teste.
 - **Não comprovado:** o uso com contas reais e em um celular de verdade.
 - **Próximo passo:** abrir a Loja com uma conta real e acompanhar o processamento dos detalhes da prévia.
+
+## 31/12/2026: Novo visual dos destaques da Loja (GH-080)
+
+- **Feito:** banner com arte à esquerda e informações à direita, desconto como maior destaque, botão da Steam sólido e miniaturas centralizadas, sem setas. Recomendações, preços e dados da Steam não mudaram.
+- **Validações:** os cinco destaques em seis larguras, de 390 a 2560 px: sem corte, sem rolagem lateral da página e sem mudar a altura.
+- **Achado:** os trailers curtos da Steam têm proporções diferentes. Os mais largos que 16:9 aparecem inteiros, com a arte escurecida em cima e embaixo.
+- **Limite:** a descrição do destaque à vista pede os detalhes do jogo ao abrir a Loja, uma consulta a mais por visita.
+- **Próximo passo:** publicar, com o ok de um dos responsáveis.

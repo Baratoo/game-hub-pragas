@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import { GameCover } from "@/components/game-cover";
-import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { measure, Shelf, SHELF_ITEM } from "@/features/home/shelf";
 import { Tags, Trailer, useStoreDetails } from "@/features/home/showcase";
@@ -18,6 +17,7 @@ import { storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import type { ShopGame } from "./data";
+import { SteamLink } from "./steam-link";
 
 export type ShelfItem = {
   game: ShopGame;
@@ -99,16 +99,8 @@ function Preview({ game, price }: ShelfItem) {
         <Trailer imageUrl={game.imageUrl} sources={details?.trailer ?? []} />
         <div className="flex grow flex-wrap content-center items-center justify-between gap-x-3 gap-y-2 px-3 text-sm">
           {price}
-          <a
-            href={storeUrl(game.appId)}
-            target="_blank"
-            rel="noreferrer"
-            // O link da capa já leva ao mesmo lugar pelo teclado.
-            tabIndex={-1}
-            className={cn(buttonVariants(), "relative z-10")}
-          >
-            Ver na Steam
-          </a>
+          {/* O link da capa já leva ao mesmo lugar pelo teclado. */}
+          <SteamLink game={game} tabIndex={-1} className="relative z-10" />
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-2 overflow-hidden p-3 text-sm">

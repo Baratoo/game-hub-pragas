@@ -169,7 +169,10 @@ test("o destaque toca o trailer no banner, um por vez e só com o mouse ou o foc
   const area = page.getByRole("region", { name: "Destaques para você" });
   const covers = area.locator("button[aria-pressed]");
   await expect(covers).toHaveCount(5);
-  expect(previews).toEqual([]);
+  // A descrição do destaque à vista carrega logo; o vídeo, só quando a pessoa pede.
+  await expect(area.getByText(/Sinopse do jogo/)).toBeVisible();
+  expect(previews).toHaveLength(1);
+  await expect(page.locator("video")).toHaveCount(0);
   test.skip(isMobile, "No toque, o destaque mostra só a imagem.");
 
   const height = () => page.evaluate(() => document.documentElement.scrollHeight);
@@ -187,6 +190,50 @@ test("o destaque toca o trailer no banner, um por vez e só com o mouse ou o foc
   await expect(page.locator("video")).toHaveCount(0);
   await page.keyboard.press("Tab");
   await expect(area.locator("video")).toHaveCount(1);
+});
+
+test("nos destaques, o desconto chama mais que o preço, e só as capas trocam o jogo", async ({
+  page,
+}) => {
+  await open(page);
+  const area = page.getByRole("region", { name: "Destaques para você" });
+  const picker = area.getByRole("group", { name: "Escolher o destaque" });
+  const covers = picker.getByRole("button");
+  // Cinco capas e nada mais: sem setas.
+  await expect(covers).toHaveCount(5);
+  await expect(area.getByRole("button")).toHaveCount(5);
+
+  // Todas dão para alcançar, também no celular, onde a fileira rola e a página não.
+  const last = covers.last();
+  await last.click();
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(last).toBeInViewport({ ratio: 0.95 });
+  expect(await overflow(page)).toBe(0);
+
+  let deals = 0;
+  for (let index = 0; index < 5; index += 1) {
+    await covers.nth(index).click();
+    const size = (text: RegExp) =>
+      area
+        .getByText(text)
+        .filter({ visible: true })
+        .last()
+        .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+    if (
+      (await area
+        .getByText(/^Desconto de/)
+        .filter({ visible: true })
+        .count()) === 0
+    )
+      continue;
+    deals += 1;
+    expect(await size(/^Desconto de/)).toBeGreaterThan(await size(/^\s*por R\$/));
+  }
+  expect(deals).toBeGreaterThan(0);
+  const link = area.getByRole("link", { name: /Ver na Steam/ });
+  await link.hover();
+  await expect(link).toHaveCSS("box-shadow", "none");
+  await expect(link).toHaveCSS("background-image", "none");
 });
 
 test("com poucos dados, avisa e mostra só destaques gerais", async ({ page }) => {
@@ -249,8 +296,8 @@ for (const name of SECTIONS) {
   }) => {
     const { previews } = await open(page);
     await expect(cards(page, SECTIONS[0]!)).toHaveCount(12);
-    // Nenhuma prévia é carregada antes de a pessoa pedir.
-    expect(previews).toEqual([]);
+    // Nenhuma prévia da fileira é carregada antes de a pessoa pedir: só a descrição do destaque.
+    expect(previews.length).toBeLessThan(2);
     test.skip(isMobile, "No toque, a capa é só um link.");
 
     await cards(page, name).first().scrollIntoViewIfNeeded();
@@ -304,6 +351,8 @@ test("com menos movimento, a prévia não toca o trailer", async ({ page, isMobi
     .last()
     .hover();
   await expect.poll(() => previews.length).toBe(1);
+  // Mais que a espera do trailer.
+  await page.waitForTimeout(600);
   await expect(page.locator("video")).toHaveCount(0);
   await cards(page, SECTIONS[0]!).first().hover();
   await expect(opened(page)).toContainText("Sinopse do jogo");

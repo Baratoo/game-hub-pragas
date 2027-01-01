@@ -76,6 +76,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-077 | Loja: prévia sem cobrir os vizinhos             | P1         | Em revisão | GH-075                 |
 | GH-078 | Trailer certo em qualquer posição da galeria    | P1         | Em revisão | GH-062                 |
 | GH-079 | Loja: trailer nos destaques                     | P1         | Em revisão | GH-078                 |
+| GH-080 | Loja: novo visual dos destaques                 | P1         | Em revisão | GH-079                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -769,6 +770,20 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-078
 - [x] Toque e movimento reduzido continuam só com a imagem
 - [x] Preços da Loja comparados com a página da Steam: 150 jogos pagos, nenhum zerado
 - [x] Site publicado em 31/12/2026
+
+### GH-080: Loja, novo visual dos destaques
+
+Pedida por um dos responsáveis, com uma imagem de referência.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-079
+
+- [x] Arte ou trailer à esquerda, informações à direita e preço embaixo; empilhado abaixo de 1280 px
+- [x] Desconto como maior destaque do preço, no banner, nas fileiras e nas prévias
+- [x] Botão da Steam em roxo sólido, sem contorno, brilho ou sombra
+- [x] Miniaturas centralizadas, sem setas; no celular, rolam para o lado
+- [x] Descrição do jogo no destaque, sem mudar a altura da página
+- [x] Conferido em 390, 820, 1280, 1440, 1920 e 2560 px
+- [ ] Site publicado
 
 ## Fase 3: Biblioteca pessoal
 
