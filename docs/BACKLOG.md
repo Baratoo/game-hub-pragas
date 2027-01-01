@@ -85,6 +85,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-086 | Histórico enxuto                                | P1         | Em revisão | GH-084                 |
 | GH-087 | Início como vitrine das outras abas             | P1         | Em revisão | GH-083, GH-084, GH-086 |
 | GH-088 | Estado do jogo pelo botão direito               | P1         | Em revisão | GH-083                 |
+| GH-089 | Só jogos no Histórico                           | P1         | Em revisão | GH-086                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -278,6 +279,16 @@ Na Biblioteca e no Início, o estado só ocupa espaço quando existe.
 - [x] Página do jogo continua com a lista visível
 - [x] Falha ao guardar desfaz e avisa
 - [ ] Conferido em um celular de verdade
+
+### GH-089: Só jogos no Histórico
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-086
+
+Programas da Steam, como Soundpad e Wallpaper Engine, não são jogos e não entram nas contas.
+
+- [x] Fora das sessões, dos números e dos mais jogados do Histórico, e das instalações recentes
+- [x] Nada é apagado: continuam no filtro "Programas" da Biblioteca e na página deles
+- [ ] Conferido com as contas reais
 
 ### GH-009: Validar no segundo computador
 

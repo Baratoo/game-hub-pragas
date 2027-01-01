@@ -454,4 +454,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Decisões:** D-036 e D-037. A D-037 espera a confirmação dos dois.
 - **Não comprovado:** contas e família reais, e o processamento na Cloudflare.
 - **Publicado:** site 0.1.88, com autorização, depois da migration `0010`. As páginas respondem, e a API recusa quem não entrou.
-- **Próximo passo:** conferir com as contas reais, medir o processamento e os dois confirmarem a D-037.
+- **Conferido com uma conta real:** as cinco abas abriram sem erro. Até 6 ms por pedido, com um pico de 11 ms em `/api/local`, a vigiar. O Histórico mostrava programas entre os jogos: corrigido na GH-089.
+- **Próximo passo:** publicar a GH-089, conferir em um celular e os dois confirmarem a D-037.

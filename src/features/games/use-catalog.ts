@@ -22,11 +22,16 @@ export function useCatalog() {
       data && status === "ready" ? buildCatalog(data.games, items, data.events, shared) : null,
     [data, items, status, shared],
   );
+  const events = useMemo(() => {
+    const programs = new Set(data?.games.filter((game) => game.program).map((game) => game.appId));
+    return (data?.events ?? []).filter(({ appId }) => !programs.has(appId));
+  }, [data]);
   return {
     games,
     /** Ainda pode chegar um jogo que só a família tem. */
     waiting: family.status === "loading",
-    events: data?.events ?? [],
+    /** Instalações só de jogos. */
+    events,
     sync: data?.sync ?? null,
     sessions: items,
     signedOut: library.status === "out",
