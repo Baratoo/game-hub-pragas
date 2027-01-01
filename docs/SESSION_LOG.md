@@ -471,3 +471,9 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** o uso com contas reais.
 - **Publicado depois:** site 0.1.97, versão `0cbf14d8`, e migration `0013`, com autorização. Páginas no ar e API fechada sem entrada; nenhuma conta foi usada.
 - **Próximo passo:** conferir "Para jogar juntos" com a família real e seguir o roteiro da GH-037 em cada conta.
+
+## 01/01/2027: Novidades do Início paradas ao favoritar (GH-087)
+
+- **Feito:** a versão do Início preparada em paralelo foi comparada com a `main`, que já cobre o pedido. Dela ficou só uma correção: favoritar ou marcar um jogo refazia o cálculo de gosto na hora e trocava as novidades diante da pessoa. Agora o gosto novo vale na próxima visita à página.
+- **Não comprovado:** o uso com contas reais.
+- **Próximo passo:** publicar, com autorização. Sem migration.

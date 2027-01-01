@@ -507,6 +507,62 @@ test("favorita e finaliza um jogo, e desfaz quando o servidor recusa", async ({ 
   ]);
 });
 
+test("favoritar um jogo não troca as novidades que já estão à vista", async ({ page }) => {
+  await signedIn(page);
+  // Dois gêneros quase empatados: a estrela vira o gosto de um para o outro.
+  const [role, race] = [
+    [122, 1684],
+    [699, 1644],
+  ];
+  const played = (appId: number, tags: number[] | undefined, hours: number, favorite = false) => ({
+    ...game(appId),
+    tags,
+    favorite,
+    steamLocal: { minutes: hours * 60, lastPlayedAt: start - appId, observedAt: start },
+  });
+  let favorite = false;
+  await page.route("**/api/local", (route) =>
+    route.fulfill({
+      json: {
+        games: [
+          played(11, role, 60),
+          played(13, role, 40),
+          played(12, race, 60, favorite),
+          played(14, race, 10),
+        ],
+        events: [],
+        sync,
+      },
+    }),
+  );
+  await page.route("**/api/shop/new", (route) =>
+    route.fulfill({
+      json: {
+        checkedAt: start,
+        games: [
+          ...[800, 801, 802, 803, 804, 805].map((id) => ({ ...launch(id), tags: role })),
+          ...[900, 901, 902, 903, 904, 905].map((id) => ({ ...launch(id), tags: race })),
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/games/12", (route) => {
+    favorite = true;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+
+  const news = page.getByRole("region", { name: "Novidades da Loja" });
+  await expect(news.getByRole("heading", { name: /Lançamento 80\d/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Favoritar Jogo fictício 12" }).click();
+  await expect(page.getByRole("button", { name: /Jogo fictício 12/, pressed: true })).toBeVisible();
+  await expect(news.getByRole("heading", { name: /Lançamento 80\d/ }).first()).toBeVisible();
+
+  // Na visita seguinte, o gosto novo já vale.
+  await page.reload();
+  await expect(news.getByRole("heading", { name: /Lançamento 90\d/ }).first()).toBeVisible();
+});
+
 test("sem a loja da Steam, o resto do Início continua", async ({ page }) => {
   await signedIn(page);
   for (const path of ["**/api/discover", "**/api/shop/**"]) {
