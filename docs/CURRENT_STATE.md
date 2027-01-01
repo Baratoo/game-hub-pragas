@@ -4,7 +4,7 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
-**Pronto, ainda sem publicação** (GH-090, D-038): mais campanhas reconhecidas como terminadas, com uma lista conferida, e sem os enganos, como o Rocket League. Precisa da migration `0011`, que põe 27 jogos de volta na fila de leitura.
+**Publicado** em 01/01/2027, no site 0.1.92, com a migration `0011` aplicada (GH-090, D-038): mais campanhas reconhecidas como terminadas, com uma lista conferida, e sem os enganos, como o Rocket League. A migration põe 27 jogos na fila de leitura, 4 por vez.
 
 **Publicado** em 01/01/2027, no site 0.1.90 (GH-089): programas, como Soundpad e Wallpaper Engine, fora do Histórico e das instalações recentes. Sem migration.
 
