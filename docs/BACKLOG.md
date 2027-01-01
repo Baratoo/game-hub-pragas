@@ -330,7 +330,7 @@ Seção "Para jogar juntos" na página Família: escolhe as pessoas e diz se há
 - [x] Diz se há cópia para cada um, se uma basta ou se falta uma
 - [x] O grupo escolhido fica no endereço, e não sobra menos de duas pessoas
 - [x] Jogo sem essa informação não é sugerido, e a página diz quantos faltam
-- [ ] Migration `0013` aplicada no banco remoto, com autorização, antes de publicar o site
+- [x] Publicado, com a migration `0013`
 - [ ] Conferido com a família real
 
 ### GH-009: Validar no segundo computador

@@ -469,4 +469,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Conquistas:** uma falha passageira da Steam congelava o progresso até a pessoa jogar de novo; um jogo que ganhava conquistas novas continuava com a contagem antiga; e a página dizia não haver tempo em jogo cujo tempo só a família informa. Falha volta à fila no dia seguinte, e todo jogo jogado é relido a cada 30 dias.
 - **Achado:** o Steam Replay de conta pública responde sem chave e informa a primeira vez jogado de cada jogo.
 - **Não comprovado:** o uso com contas reais.
-- **Próximo passo:** aplicar a migration `0013` e publicar, com autorização.
+- **Publicado depois:** site 0.1.97, versão `0cbf14d8`, e migration `0013`, com autorização. Páginas no ar e API fechada sem entrada; nenhuma conta foi usada.
+- **Próximo passo:** conferir "Para jogar juntos" com a família real e seguir o roteiro da GH-037 em cada conta.
