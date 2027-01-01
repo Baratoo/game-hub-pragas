@@ -73,7 +73,10 @@ async function syncProgress(env: Env, user: User) {
     : answers.find(({ reason }) => reason === "rejected" || reason === "limited")?.reason;
   const done = answers.filter(({ found, reason }) => found || (!stopped && reason));
   await db.saveProgress(env.DB, user.id, done, time);
-  const failed = done.length > 0 && done.every(({ reason }) => reason === "unavailable");
+  // Há jogos que a Steam nunca responde, e eles são tentados de novo todo dia: só avisa quando vários
+  // jogos novos falham juntos.
+  const fresh = done.filter(({ retry }) => !retry);
+  const failed = fresh.length > 1 && fresh.every(({ reason }) => reason === "unavailable");
   await db.saveAchievementsState(env.DB, user.id, stopped ?? (failed ? "unavailable" : "ok"));
   return done.length;
 }
