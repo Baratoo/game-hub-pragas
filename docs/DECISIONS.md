@@ -262,3 +262,14 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Quem vê:** só membros atuais da mesma Família Steam. Quem não usa o site aparece como fora da conta, sem gosto inventado.
 - **Compras:** só jogos com a categoria "Compartilhamento em família" na loja. Sem essa informação, o jogo não entra.
 - **Nada é gravado:** o grupo é calculado na hora, a partir dos históricos individuais, que não mudam.
+
+## D-038: Lista conferida para o fim da campanha
+
+01/01/2027 · Pedida por um dos responsáveis. Completa a D-036.
+
+- **Motivo:** jogos como Horizon e Spider-Man descrevem a cena final ("Save Harlem") sem dizer que o jogo acabou. Nenhuma regra de texto reconhece isso sem também errar.
+- **Solução:** uma lista curta em `worker/endings.ts`, com a conquista da última missão ou do último chefe de cada jogo. Ela soma-se à regra do texto, que continua valendo para todos.
+- **Para entrar na lista:** a conquista não pode sair antes do fim da história. Na dúvida, o jogo fica de fora e a pessoa marca à mão.
+- **Muda na D-036:** "ninguém escolhe à mão" deixa de valer para esses jogos. Assistir aos créditos não conta mais: em alguns jogos, dá para abri-los no menu.
+- **Mudou a lista ou a regra?** Jogo já lido só é lido de novo depois de 90 dias. Uma migration como a `0011` adianta isso.
+- **Fontes:** descrições públicas da Steam. No [Palworld](https://allthings.how/palworld-1-0-ending-and-the-zenara-astralym-final-boss-explained/) e no [007 First Light](https://www.powerpyx.com/007-first-light-trophy-guide-roadmap/), também guias do final.

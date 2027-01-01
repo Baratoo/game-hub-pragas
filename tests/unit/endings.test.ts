@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 
-import { isEnding } from "../../worker/endings";
+import { endsCampaign, isEnding } from "../../worker/endings";
 
 // Frases no formato usado pelos estúdios. Na dúvida, o jogo não é dado como finalizado.
 it("reconhece o fim da campanha, em qualquer dificuldade ou final", () => {
@@ -17,7 +17,6 @@ it("reconhece o fim da campanha, em qualquer dificuldade ou final", () => {
     'Achieved the "Elden Lord" ending',
     "Defeat the Final Boss",
     "Completed a New Game+ playthrough",
-    "View the final credits.",
   ]) {
     expect(isEnding(text), text).toBe(true);
   }
@@ -39,7 +38,21 @@ it("não confunde partes do jogo com o jogo inteiro", () => {
     "Defeat the final boss of the arena",
     "Complete a side quest",
     "Reach the bad ending",
+    "Play a complete game with Dominus or Takumi",
+    "Play a complete game on 2Fort, Dustbowl, Granary, Gravel Pit, Hydro, and Well (CP).",
+    // Dá para abrir os créditos no menu.
+    "Watch the credits.",
   ]) {
     expect(isEnding(text), text).toBe(false);
   }
+});
+
+it("usa a lista conferida quando a descrição não diz que é o fim", () => {
+  const scene = "Ended the threat of the ancient war machines.";
+  expect(isEnding(scene)).toBe(false);
+  expect(endsCampaign(1151640, "NEW_ACHIEVEMENT_4_19", scene)).toBe(true);
+  // Vale só naquela conquista e naquele jogo; a regra do texto continua em todos.
+  expect(endsCampaign(1151640, "NEW_ACHIEVEMENT_4_18", scene)).toBe(false);
+  expect(endsCampaign(10, "NEW_ACHIEVEMENT_4_19", scene)).toBe(false);
+  expect(endsCampaign(1151640, "X", "Complete the game.")).toBe(true);
 });

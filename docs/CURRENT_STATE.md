@@ -4,6 +4,8 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
+**Pronto, ainda sem publicação** (GH-090, D-038): mais campanhas reconhecidas como terminadas, com uma lista conferida, e sem os enganos, como o Rocket League. Precisa da migration `0011`, que põe 27 jogos de volta na fila de leitura.
+
 **Publicado** em 01/01/2027, no site 0.1.90 (GH-089): programas, como Soundpad e Wallpaper Engine, fora do Histórico e das instalações recentes. Sem migration.
 
 **Publicados** em 01/01/2027, com a migration `0010` aplicada (GH-082 a GH-088): fim da campanha pela conquista, página Família com o gosto em comum e os Jogos Bestas, lista da família dentro da Biblioteca, Histórico enxuto, Início como vitrine das outras abas, estado do jogo pelo botão direito na Biblioteca e no Início e rankings da Loja. Conferidos com uma conta real. Falta a do outro colaborador e um celular de verdade. O fim da campanha é lido aos poucos, 4 jogos por vez: até terminar, "Finalizados" fica incompleto. A D-037 ainda espera a confirmação dos dois.

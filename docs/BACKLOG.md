@@ -86,6 +86,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-087 | Início como vitrine das outras abas             | P1         | Em revisão | GH-083, GH-084, GH-086 |
 | GH-088 | Estado do jogo pelo botão direito               | P1         | Em revisão | GH-083                 |
 | GH-089 | Só jogos no Histórico                           | P1         | Em revisão | GH-086                 |
+| GH-090 | Reconhecer mais campanhas terminadas            | P1         | Em revisão | GH-082                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -290,6 +291,17 @@ Programas da Steam, como Soundpad e Wallpaper Engine, não são jogos e não ent
 - [x] Nada é apagado: continuam no filtro "Programas" da Biblioteca e na página deles
 - [x] Publicado e conferido com uma conta real
 - [ ] Conferido com a conta do outro colaborador
+
+### GH-090: Reconhecer mais campanhas terminadas
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-082
+
+Horizon, Spider-Man e outros descrevem a cena final sem dizer que é o fim, e a regra do texto não os via (D-038).
+
+- [x] Lista conferida com 24 jogos, somada à regra do texto
+- [x] "Play a complete game" e assistir aos créditos não contam mais
+- [x] Comparado com as conquistas de uma conta real: de 5 para 13 jogos, sem o Rocket League
+- [ ] Publicado, com a migration `0011`
 
 ### GH-009: Validar no segundo computador
 

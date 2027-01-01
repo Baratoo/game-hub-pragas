@@ -1,4 +1,4 @@
-import { isEnding } from "./endings";
+import { endsCampaign } from "./endings";
 
 // API oficial da Steam. A chave vai só no cabeçalho, nunca no endereço, que pode parar em registros.
 // Regras e limites: docs/RESEARCH.md.
@@ -252,7 +252,7 @@ export async function fetchEndings(env: Env, appId: number): Promise<string[]> {
   if (!body?.response) throw new SteamError("unavailable");
   return list<Record<string, unknown>>(body.response.achievements).flatMap((item) => {
     const id = text(item.internal_name, 200);
-    return id && isEnding(text(item.localized_desc, 500) ?? "") ? [id] : [];
+    return id && endsCampaign(appId, id, text(item.localized_desc, 500) ?? "") ? [id] : [];
   });
 }
 
