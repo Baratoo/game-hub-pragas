@@ -288,7 +288,8 @@ Programas da Steam, como Soundpad e Wallpaper Engine, não são jogos e não ent
 
 - [x] Fora das sessões, dos números e dos mais jogados do Histórico, e das instalações recentes
 - [x] Nada é apagado: continuam no filtro "Programas" da Biblioteca e na página deles
-- [ ] Conferido com as contas reais
+- [x] Publicado e conferido com uma conta real
+- [ ] Conferido com a conta do outro colaborador
 
 ### GH-009: Validar no segundo computador
 

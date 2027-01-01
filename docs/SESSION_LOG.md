@@ -455,4 +455,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não comprovado:** contas e família reais, e o processamento na Cloudflare.
 - **Publicado:** site 0.1.88, com autorização, depois da migration `0010`. As páginas respondem, e a API recusa quem não entrou.
 - **Conferido com uma conta real:** as cinco abas abriram sem erro. Até 6 ms por pedido, com um pico de 11 ms em `/api/local`, a vigiar. O Histórico mostrava programas entre os jogos: corrigido na GH-089.
-- **Próximo passo:** publicar a GH-089, conferir em um celular e os dois confirmarem a D-037.
+- **Publicado depois:** site 0.1.90, com autorização, sem migration. O Histórico e as instalações recentes mostram só jogos.
+- **Próximo passo:** conferir em um celular, ver se "Finalizados" se completa e os dois confirmarem a D-037.

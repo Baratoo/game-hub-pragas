@@ -4,9 +4,9 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
-**Pronto, ainda sem publicação** (GH-089): programas, como Soundpad e Wallpaper Engine, fora do Histórico e das instalações recentes. Sem migration.
+**Publicado** em 01/01/2027, no site 0.1.90 (GH-089): programas, como Soundpad e Wallpaper Engine, fora do Histórico e das instalações recentes. Sem migration.
 
-**Publicados** em 01/01/2027, com a migration `0010` aplicada (GH-082 a GH-088): fim da campanha pela conquista, página Família com o gosto em comum e os Jogos Bestas, lista da família dentro da Biblioteca, Histórico enxuto, Início como vitrine das outras abas, estado do jogo pelo botão direito na Biblioteca e no Início e rankings da Loja. Falta conferir com as contas reais, em um celular de verdade, e medir o processamento na Cloudflare. A D-037 ainda espera a confirmação dos dois.
+**Publicados** em 01/01/2027, com a migration `0010` aplicada (GH-082 a GH-088): fim da campanha pela conquista, página Família com o gosto em comum e os Jogos Bestas, lista da família dentro da Biblioteca, Histórico enxuto, Início como vitrine das outras abas, estado do jogo pelo botão direito na Biblioteca e no Início e rankings da Loja. Conferidos com uma conta real. Falta a do outro colaborador e um celular de verdade. O fim da campanha é lido aos poucos, 4 jogos por vez: até terminar, "Finalizados" fica incompleto. A D-037 ainda espera a confirmação dos dois.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2 ou mais novo**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 
