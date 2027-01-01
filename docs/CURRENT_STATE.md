@@ -4,7 +4,7 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
-**Prontos e testados no computador, ainda sem publicação** (GH-082 a GH-088): fim da campanha pela conquista, página Família com o gosto em comum e os Jogos Bestas, lista da família dentro da Biblioteca, Histórico enxuto, Início como vitrine das outras abas, estado do jogo pelo botão direito na Biblioteca e no Início e rankings da Loja. Publicar exige a migration `0010`, com autorização. Falta conferir com as contas reais.
+**Publicados** em 01/01/2027, com a migration `0010` aplicada (GH-082 a GH-088): fim da campanha pela conquista, página Família com o gosto em comum e os Jogos Bestas, lista da família dentro da Biblioteca, Histórico enxuto, Início como vitrine das outras abas, estado do jogo pelo botão direito na Biblioteca e no Início e rankings da Loja. Falta conferir com as contas reais, em um celular de verdade, e medir o processamento na Cloudflare. A D-037 ainda espera a confirmação dos dois.
 
 **Conta nova da Cloudflare** desde 31/12/2026 (GH-059, D-026), em <https://game-hub-pragas.pragasdev.workers.dev>. **Cada computador precisa do coletor 0.2.2 ou mais novo**, instalado por cima, sem conectar de novo. Como publicar: [INFRASTRUCTURE.md](INFRASTRUCTURE.md#acesso-para-publicar).
 

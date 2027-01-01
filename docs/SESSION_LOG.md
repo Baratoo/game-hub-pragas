@@ -453,4 +453,5 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** lint, formatação, typecheck, testes unitários e do servidor, build e testes e2e em computador e celular. Telas conferidas em 390, 1440 e 2560 px, com lojas reais e uma família fictícia.
 - **Decisões:** D-036 e D-037. A D-037 espera a confirmação dos dois.
 - **Não comprovado:** contas e família reais, e o processamento na Cloudflare.
-- **Próximo passo:** os dois confirmarem a D-037 e, com autorização, aplicar a migration `0010` e publicar.
+- **Publicado:** site 0.1.88, com autorização, depois da migration `0010`. As páginas respondem, e a API recusa quem não entrou.
+- **Próximo passo:** conferir com as contas reais, medir o processamento e os dois confirmarem a D-037.
