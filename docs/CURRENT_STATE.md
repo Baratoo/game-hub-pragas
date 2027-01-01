@@ -16,7 +16,7 @@ Atualizado em 31/12/2026.
 
 **Coletor com atualização automática** (GH-074, D-033) desde a 0.4.0, em 31/12/2026, com a migration `0009` aplicada. A troca para a 0.5.0 funcionou em um computador real, pelo menu do ícone. Os dois responsáveis já estão na 0.5.0.
 
-**Novo visual dos destaques da Loja pronto, falta publicar** (GH-080), sem migration.
+**Novo visual dos destaques da Loja publicado** em 31/12/2026 (GH-080), sem migration.
 
 **Trailers corrigidos e publicados** em 31/12/2026: a prévia da visão geral e da Loja avalia todos os vídeos do jogo (GH-078), e os destaques da Loja também tocam o trailer (GH-079).
 
@@ -60,6 +60,6 @@ Lint, formatação, typecheck, testes unitários, build e testes e2e em tamanho 
 
 - A API da Família Steam é interna e pode mudar sem aviso. A sessão vale cerca de 7 meses; o coletor avisa quando for preciso ler outro QR Code.
 - O registro local de sessões da Steam (`logs/gameprocess_log.txt`) pode ser cortado por ela. Convém que cada um guarde uma cópia **fora do repositório**, porque ele contém dados pessoais.
-- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Os envios em si ficam em até 5,3 ms. Os picos, de até 14,7 ms e sem erro, coincidem com a consulta à loja da Steam feita junto do envio; só ocorrem quando há jogos novos sem capa.
+- O plano gratuito da Cloudflare dá 10 ms de processamento por requisição. Os envios em si ficam em até 5,3 ms. Os picos, de até 14,7 ms e sem erro, coincidem com a consulta à loja da Steam feita junto do envio; só ocorrem quando há jogos novos sem capa. A tarefa periódica ficou entre 4 e 11 ms em 31/12/2026, sem erro: pouca folga, a vigiar.
 - Nomes e capas chegam em lote, até 50 jogos a cada envio e na tarefa periódica (GH-054). Publicado em 31/12/2026: 308 de 324 jogos com capa.
 - O TypeScript está na versão 6 de propósito (veja D-004 em [DECISIONS.md](DECISIONS.md)).
