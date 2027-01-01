@@ -783,7 +783,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-079
 - [x] Miniaturas centralizadas, sem setas; no celular, rolam para o lado
 - [x] Descrição do jogo no destaque, sem mudar a altura da página
 - [x] Conferido em 390, 820, 1280, 1440, 1920 e 2560 px
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ## Fase 3: Biblioteca pessoal
 

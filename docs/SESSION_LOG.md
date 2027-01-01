@@ -430,3 +430,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Achado:** os trailers curtos da Steam têm proporções diferentes. Os mais largos que 16:9 aparecem inteiros, com a arte escurecida em cima e embaixo.
 - **Limite:** a descrição do destaque à vista pede os detalhes do jogo ao abrir a Loja, uma consulta a mais por visita.
 - **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
+## 31/12/2026: Publicação do novo visual dos destaques (GH-080)
+
+- **Feito:** site 0.1.85 publicado, versão `5452417a` na Cloudflare, com autorização de um dos responsáveis. Sem migration.
+- **Validações:** páginas no ar iguais ao build e API fechada sem entrada. No site publicado, com uma conta inventada só no navegador do teste: trailer real tocando no destaque e na fileira, cinco capas sem setas e nenhuma rolagem lateral da página de 390 a 2560 px.
+- **Medição:** a tarefa periódica usou de 4 a 11 ms de processamento, para um limite de 10 ms, sem erro. Se passar do limite com frequência, convém dividi-la em partes menores.
+- **Não comprovado:** o uso com contas reais e em um celular de verdade.
+- **Próximo passo:** conferir a Loja com as contas dos responsáveis e seguir para as outras abas.
