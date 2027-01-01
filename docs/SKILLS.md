@@ -88,13 +88,13 @@ Em [.claude/settings.json](../.claude/settings.json), compartilhado:
 - **Permissões:** liberam consultas, validações e o fluxo Git normal e bloqueiam as proibidas. A lista de perguntas foi retirada em 31/12/2026, a pedido de um dos responsáveis; o que ainda pergunta vem do hook. O modo que ignora permissões está desligado.
 - **Hook** [guard-command.mjs](../.claude/hooks/guard-command.mjs): analisa cada comando do Bash e do PowerShell e cada ferramenta MCP. Reconhece variações como `git -C pasta push`, comandos encadeados e subcomandos. As regras ficam em [guard-rules.mjs](../.claude/hooks/guard-rules.mjs), com testes em `tests/unit/guard-command.test.ts`.
 
-| Decisão  | Exemplos                                                                                                                                                                                       |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Libera   | consultas, `pnpm test`, commit, push da branch, pull, merge, `git switch`, `git stash`, criar e integrar Pull Request                                                                          |
-| Pergunta | instalações, `npx`, `pnpm exec shadcn add`, exclusões, `rebase`, `restore`, `checkout`, `commit --amend`, `merge -X`, `wrangler` na conta da Cloudflare, pacotes do .NET, MCP que altera dados |
-| Bloqueia | force push, push direto na `main`, `gh pr merge --admin`, `reset --hard`, `clean -f`, leitura ou inclusão de `.env` e `.dev.vars`, modos que ignoram permissões                                |
+| Decisão  | Exemplos                                                                                                                                                                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Libera   | consultas, `pnpm test`, commit, push da branch, pull, merge, `git switch`, `git stash`, criar e integrar Pull Request                                                                                                                                                           |
+| Pergunta | instalações, `playwright install`, `pnpm exec shadcn add`, exclusões, `rebase`, `restore`, `commit --amend`, `merge -X`, `wrangler` na conta da Cloudflare, pacotes do .NET, scripts com nome de publicação ou migration, mover por cima de outro arquivo, MCP que altera dados |
+| Bloqueia | force push, push direto na `main`, `gh pr merge --admin`, `reset --hard`, `clean -f`, leitura ou inclusão de `.env` e `.dev.vars`, listar as variáveis do computador, `git checkout` e `npx` (com a alternativa na resposta), modos que ignoram permissões                      |
 
-Um "pergunta" ou "bloqueia" do hook vale mesmo quando a permissão libera o comando ([documentação](https://code.claude.com/docs/en/permissions)). Para trocar de branch, use `git switch`: `git checkout` também descarta arquivos, por isso ainda pergunta.
+Um "pergunta" ou "bloqueia" do hook vale mesmo quando a permissão libera o comando ([documentação](https://code.claude.com/docs/en/permissions)). No modo automático, um "pergunta" do hook sempre espera uma pessoa. Por isso, quando existe um caminho seguro equivalente, o hook recusa e indica qual é, e o trabalho segue: `git switch` no lugar de `git checkout`, `pnpm exec` no lugar de `npx` (D-035).
 
 Única exceção entre as ferramentas MCP que alteram algo: `mcp__ccd_turn__update_plan`, interna do Claude Code, que só atualiza o planejamento da conversa. É liberada pelo nome completo.
 
@@ -103,6 +103,7 @@ Se o hook falhar, a ação é bloqueada. Isso exige Node instalado e Claude Code
 ### Limitações
 
 - É proteção contra engano, não contra má intenção. Um script pode executar algo que o hook não enxerga por dentro.
+- As variáveis do computador só são protegidas contra a listagem. Um programa ou `$env:NOME` ainda consegue ler uma delas.
 - Só vale para o Claude Code. Comandos digitados por você no terminal não passam por ele.
 - Ferramentas MCP são classificadas pelo nome. Um nome enganoso pode escapar.
 - Ferramentas de edição não passam pelo hook. Mudanças em `.claude/` merecem atenção na revisão.

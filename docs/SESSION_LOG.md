@@ -438,3 +438,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Medição:** a tarefa periódica usou de 4 a 11 ms de processamento, para um limite de 10 ms, sem erro. Se passar do limite com frequência, convém dividi-la em partes menores.
 - **Não comprovado:** o uso com contas reais e em um celular de verdade.
 - **Próximo passo:** conferir a Loja com as contas dos responsáveis e seguir para as outras abas.
+
+## 31/12/2026: Menos pausas por autorização (GH-081)
+
+- **Feito:** o hook recusa `git checkout` e `npx` com a alternativa, em vez de esperar, e fecha quatro brechas. As liberações ficaram em um trecho separado, para aplicação manual.
+- **Achado:** os pedidos vinham do hook. O maior grupo, 46 de 108, era o resumo no fim da resposta, que só muda a tela do aplicativo.
+- **Validações:** as regras antiga e nova foram comparadas em 610 chamadas reais e nos exemplos dos testes, e nenhuma ficou mais fraca. O trecho manual foi testado em uma cópia.
+- **Não comprovado:** o efeito em uma sessão nova, no outro computador e fora do modo automático.
+- **Próximo passo:** aplicar o trecho e conferir nos dois computadores.

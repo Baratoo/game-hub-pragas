@@ -232,3 +232,13 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Versão do coletor:** a página pergunta direto ao GitHub, para nunca anunciar uma versão que ainda não foi lançada. A política de segurança do site libera só esse endereço. O GitHub vê o endereço de internet de quem abre o site, como a Steam já vê nas imagens. A resposta vale por 5 minutos em todas as abas, porque o GitHub aceita 60 perguntas por hora de cada internet e o coletor usa a mesma cota. Se ele não responder, vale a última resposta.
 - **Botão do coletor:** abre `gamehub-pragas://atualizar`, que o coletor 0.5.0 registra no Windows. Qualquer página poderia usar esse endereço, por isso ele só manda procurar a versão publicada, o que já acontece de hora em hora, e não aceita mais nada. Antes da 0.5.0, o botão leva ao download.
 - **Só no Windows e só para computador usado nos últimos 30 dias.** No celular, o aviso do coletor não aparece.
+
+## D-035: O hook recusa com alternativa em vez de esperar
+
+31/12/2026 · Aceita, pedida por um dos responsáveis. Complementa a D-011 e a D-015.
+
+- **Problema:** de 610 comandos e ferramentas externas usados em um computador, 108 paravam para pedir autorização, todos pelo hook. No modo automático, só o pedido do hook espera uma pessoa.
+- **Recusa em vez de espera** quando há um caminho seguro equivalente: `git checkout` e `npx`. A resposta diz qual é.
+- **Brechas fechadas:** listar as variáveis do computador é bloqueado. `playwright install`, mover por cima de outro arquivo e scripts com nome de publicação ou migration pedem autorização.
+- **Continua perguntando:** deploy, banco remoto, dependências, inclusive `pnpm install --frozen-lockfile`, exclusões e o que pode descartar trabalho.
+- **O Claude não afrouxa o próprio hook.** Liberações são preparadas e testadas por ele, mas aplicadas à mão por um dos responsáveis e revisadas em Pull Request.

@@ -20,6 +20,8 @@ Atualizado em 31/12/2026.
 
 **Trailers corrigidos e publicados** em 31/12/2026: a prévia da visão geral e da Loja avalia todos os vídeos do jogo (GH-078), e os destaques da Loja também tocam o trailer (GH-079).
 
+**Menos pausas por autorização** (GH-081, D-035): brechas do hook fechadas e recusas com alternativa. Falta um dos responsáveis aplicar à mão o trecho com as liberações, que está no Pull Request da tarefa.
+
 **Direcionamento das fontes** (D-031): API oficial, depois APIs internas da Steam e de terceiros confiáveis; o coletor, só para o que depende do computador.
 
 **Painel de filtros da Biblioteca** (GH-068, D-030) publicado em 31/12/2026, com a migration `0007` aplicada. Os jogos fora da conta de um dos responsáveis foram removidos, com a lista aprovada por ele. Conferido com a conta real: não voltam pela leitura da conta nem pelo coletor.

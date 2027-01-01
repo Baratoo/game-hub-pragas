@@ -77,6 +77,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-078 | Trailer certo em qualquer posição da galeria    | P1         | Em revisão | GH-062                 |
 | GH-079 | Loja: trailer nos destaques                     | P1         | Em revisão | GH-078                 |
 | GH-080 | Loja: novo visual dos destaques                 | P1         | Em revisão | GH-079                 |
+| GH-081 | Menos pausas por autorização                    | P1         | Em revisão | GH-005                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -177,6 +178,19 @@ Prioridade: P0 · Status: Em revisão · Depende de: GH-008
 - [x] Regras, skills, permissões e hook atualizados, com testes
 - [x] Hook pergunta antes de `pnpm exec shadcn add`
 - [ ] Em uma sessão nova, uma alteração vai até a main sem confirmação a cada passo
+
+### GH-081: Menos pausas por autorização
+
+Pedida por um dos responsáveis: o Claude ficava parado esperando autorização em tarefas de rotina (D-035).
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-005
+
+- [x] Origem dos pedidos levantada no histórico de um computador
+- [x] `git checkout` e `npx` recusados com a alternativa
+- [x] Brechas fechadas: variáveis do computador, `playwright install`, mover por cima e scripts de publicação
+- [x] Nenhuma decisão ficou mais fraca, comparando as regras antiga e nova
+- [ ] Trecho com as liberações aplicado à mão por um dos responsáveis
+- [ ] Conferido em uma sessão nova nos dois computadores
 
 ### GH-009: Validar no segundo computador
 
