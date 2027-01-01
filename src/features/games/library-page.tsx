@@ -23,6 +23,7 @@ import {
 } from "./catalog";
 import { eventKey, EventText } from "./events";
 import { Fact } from "./fact";
+import { FinishedQuestions } from "./finished-question";
 import { LibraryCard } from "./library-card";
 import { LibraryFamily } from "./library-family";
 import { LibraryFilters } from "./library-filters";
@@ -68,7 +69,7 @@ function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
       <Fact
         label="Finalizados"
         value={number(total.finished)}
-        note="Marcados por você ou pela conquista do fim da campanha"
+        note="Marcados por você ou pelas suas conquistas"
       />
       <Fact
         label="Tempo de jogo"
@@ -225,6 +226,7 @@ export function LibraryPage() {
           ) : (
             <>
               <Summary games={games} sync={sync} />
+              <FinishedQuestions games={games} />
               <GameGrid games={listed} waiting={waiting} />
             </>
           )}

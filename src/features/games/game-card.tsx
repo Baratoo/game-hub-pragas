@@ -79,7 +79,7 @@ export function GameChoices({ game, className }: { game: LocalGame; className?: 
         <select
           aria-label={`Estado de ${title}`}
           value={ended ? "" : (game.status ?? "")}
-          title={ended ? "Você tem a conquista do fim da campanha" : undefined}
+          title={ended ? "Pelas suas conquistas na Steam" : undefined}
           onChange={(event) =>
             choose({ status: (event.target.value || null) as GameStatus | null })
           }

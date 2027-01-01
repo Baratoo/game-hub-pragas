@@ -1,3 +1,4 @@
+import { CAMPAIGN_ENDED } from "./games";
 import { ensureGames, names } from "./local";
 import type { User } from "./queries";
 
@@ -215,10 +216,7 @@ export async function readGroup(db: D1Database, user: User) {
                   WHEN t.minutes < 3000 THEN 3 WHEN t.minutes < 9000 THEN 4 ELSE 5 END
                * IIF(u.favorite = 1, 1.5, 1) AS weight,
              u.status IS 'finished' OR COALESCE(
-               (u.status IS NULL OR u.status <> 'finished') AND (
-                 SELECT MIN(COALESCE(i.value ->> 1, 0)) FROM json_each(r.items) i
-                 WHERE i.value ->> 0 IN (SELECT value FROM json_each(d.endings))
-               ) > IIF(u.status IS NULL, -1, u.updated_at), 0) AS finished
+               (u.status IS NULL OR u.status <> 'finished') AND ${CAMPAIGN_ENDED} > IIF(u.status IS NULL, -1, u.updated_at), 0) AS finished
       FROM (
         SELECT user_id, app_id, MAX(minutes) AS minutes FROM (
           SELECT user_id, app_id, minutes FROM game_totals

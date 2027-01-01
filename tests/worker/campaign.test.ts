@@ -27,11 +27,11 @@ async function start() {
   await run();
 }
 
-it("finaliza só com a conquista da campanha, e não com 100% das conquistas", async () => {
+it("finaliza com a conquista da campanha, e não com 100% de um punhado de conquistas", async () => {
   await start();
   await settled(async () => (await game(100))?.campaignEnd).toEqual({ at: AT, counts: true });
-  expect(await game(101)).toMatchObject({ campaignEnd: null, status: null });
-  expect(await game(102)).toMatchObject({ campaignEnd: null, status: null });
+  expect(await game(101)).toMatchObject({ campaignEnd: null, hasEnding: true });
+  expect(await game(102)).toMatchObject({ campaignEnd: null, hasEnding: false });
   const read = await api.site(ana, "/api/games/100/achievements");
   expect((await read.json()).endings).toEqual(["A"]);
 
@@ -71,6 +71,26 @@ it("um jogo com falha não trava os outros e volta à fila", async () => {
   await sql("UPDATE game_details SET endings_checked_at = endings_checked_at - 22000");
   await run();
   await settled(async () => sqlCount("endings IS NOT NULL")).toBe(3);
+});
+
+it("100% conta como zerado, e uma DLC com conquistas novas não desfaz", async () => {
+  const names = ["A", "B", "C", ...Array.from({ length: 7 }, (_, index) => `E${index}`)];
+  const all = Object.fromEntries(names.map((name, index) => [name, AT + index]));
+  const account = { games: games.slice(0, 2), unlocked: { 100: all, 101: { A: AT } } };
+  api.steam.state.extra = { 100: 7, 101: 7 };
+  api.steam.state.accounts[ANA] = account;
+  await sync();
+  await settled(async () => (await game(100))?.campaignEnd).toEqual({ at: AT + 9, counts: true });
+  // Sem ler as conquistas do jogo, ainda não dá para dizer se ele tem final.
+  await settled(async () => (await game(101))?.achievements).toMatchObject({ unlocked: 1 });
+  expect(await game(101)).toMatchObject({ campaignEnd: null, hasEnding: null });
+
+  api.steam.state.extra = { 100: 12 };
+  account.games = [{ ...played, playtime_forever: 200 }];
+  await allowAgain();
+  await sync();
+  await settled(async () => (await game(100))?.achievements).toEqual({ unlocked: 10, total: 15 });
+  expect(await game(100)).toMatchObject({ campaignEnd: { at: AT + 9, counts: true } });
 });
 
 const sqlCount = async (where: string) =>

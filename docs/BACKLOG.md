@@ -87,6 +87,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-088 | Estado do jogo pelo botão direito               | P1         | Em revisão | GH-083                 |
 | GH-089 | Só jogos no Histórico                           | P1         | Em revisão | GH-086                 |
 | GH-090 | Reconhecer mais campanhas terminadas            | P1         | Em revisão | GH-082                 |
+| GH-091 | Mais provas de que o jogo acabou                | P1         | Em revisão | GH-090                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -302,6 +303,20 @@ Horizon, Spider-Man e outros descrevem a cena final sem dizer que é o fim, e a 
 - [x] "Play a complete game" e assistir aos créditos não contam mais
 - [x] Comparado com as conquistas de uma conta real: de 5 para 13 jogos, sem o Rocket League
 - [x] Publicado, com a migration `0011`
+- [ ] Conferido no site depois da nova leitura
+
+### GH-091: Mais provas de que o jogo acabou
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-090
+
+Alguns jogos só dizem que acabaram no nome interno da conquista, ou não dizem nunca (D-039).
+
+- [x] Nome interno da conquista, como `FINISH_GAME`, e 100% das conquistas contam como prova
+- [x] Os 100% ficam guardados: uma DLC com conquistas novas não desfaz
+- [x] "Você zerou?" na Biblioteca e na página do jogo, quando há só pistas
+- [x] Filtro "Campanha" (zerado, falta terminar, sem confirmação) e selo de 100% na capa
+- [x] Comparado com as conquistas de uma conta real: de 13 para 17 jogos, e 4 perguntas
+- [ ] Publicado, com a migration `0012`
 - [ ] Conferido no site depois da nova leitura
 
 ### GH-009: Validar no segundo computador

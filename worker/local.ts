@@ -192,7 +192,7 @@ export async function syncLocal(request: Request, env: Env, ctx: ExecutionContex
 }
 
 /**
- * Fim da campanha, provado por uma conquista. "counts" diz se ele vale como estado do jogo: a escolha
+ * Fim da campanha, provado pelas conquistas. "counts" diz se ele vale como estado do jogo: a escolha
  * da pessoa vem sempre antes, menos quando ela é anterior a ter terminado.
  */
 function campaignOf({ campaignEndedAt, chosenAt, status }: db.LocalGameRow) {
@@ -256,6 +256,8 @@ export async function getLocal(env: Env, user: User) {
       favorite: game.favorite === 1,
       status: game.status,
       campaignEnd: campaignOf(game),
+      /** Alguma conquista do jogo prova o fim da campanha? null enquanto não se sabe. */
+      hasEnding: game.hasEnding === null ? null : game.hasEnding === 1,
     })),
     events,
     /** Jogos que a pessoa tirou da biblioteca: a aba Loja não os sugere de novo. */

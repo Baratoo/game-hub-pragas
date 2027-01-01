@@ -57,10 +57,11 @@ export type LocalGame = {
   favorite: boolean;
   status: GameStatus | null;
   /**
-   * A conquista que encerra a campanha foi desbloqueada. null quando não foi ou quando não dá para
-   * saber. "counts": vale como "Finalizado", porque a pessoa não escolheu outro estado depois.
+   * As conquistas provam que a campanha terminou: a do final ou todas elas. null sem essa prova. "counts": vale como "Finalizado", porque a pessoa não escolheu outro estado depois.
    */
   campaignEnd?: { at: number | null; counts: boolean } | null;
+  /** Alguma conquista do jogo prova o fim da campanha. null enquanto o site não leu as dele. */
+  hasEnding?: boolean | null;
 };
 
 export type LocalEvent = {

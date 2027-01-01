@@ -2,7 +2,7 @@ import { gameTitle } from "@/components/game-link";
 import { isShared, type SharedGame } from "@/features/family/family";
 import type { PlaySession } from "@/lib/api";
 
-import { lastPlayedAt, statusOf, steamMinutes } from "./library";
+import { lastPlayedAt, type Situation, situationOf, statusOf, steamMinutes } from "./library";
 import type { GameStatus, LocalEvent, LocalGame } from "./types";
 
 export type Game = LocalGame & {
@@ -129,6 +129,12 @@ export const STATUS_LABEL: Record<GameStatus, string> = {
   dropped: "Abandonado",
 };
 
+const SITUATION_LABEL: Record<Situation, string> = {
+  finished: "Zerado",
+  playing: "Falta terminar",
+  unconfirmed: "Sem confirmação",
+};
+
 /** Tempo que vale para mostrar e comparar: o maior entre a Steam e as sessões. */
 export const knownSeconds = (game: Game) => Math.max(game.steamSeconds ?? 0, game.sessionSeconds);
 
@@ -226,6 +232,15 @@ export const GROUPS = {
       })),
       nenhum: { label: "Sem estado", test: (game) => !statusOf(game) },
     },
+  },
+  campaign: {
+    title: "Campanha",
+    param: "campanha",
+    every: false,
+    options: mapValues<string, Option>(SITUATION_LABEL, (label, situation) => ({
+      label,
+      test: (game) => situationOf(game) === situation,
+    })),
   },
   hours: {
     title: "Tempo de jogo",
@@ -339,6 +354,7 @@ export const INITIAL_VIEW: View = {
   order: "recentes",
   genre: [],
   status: [],
+  campaign: [],
   hours: [],
   progress: [],
   only: [],

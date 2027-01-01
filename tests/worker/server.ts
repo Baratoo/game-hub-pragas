@@ -49,6 +49,8 @@ export async function startFakeSteam() {
     broken: [] as number[],
     /** Jogos em que a conquista A diz que a campanha terminou. */
     campaigns: [] as number[],
+    /** Quantas conquistas, além de A, B e C, o jogo tem: E0, E1... */
+    extra: {} as Record<number, number>,
   };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://steam");
@@ -135,7 +137,12 @@ export async function startFakeSteam() {
       if (!unlocked) {
         return send({ playerstats: { error: "Requested app has no stats", success: false } }, 400);
       }
-      const achievements = ["A", "B", "C"].map((apiname) => ({
+      const achievements = [
+        "A",
+        "B",
+        "C",
+        ...Array.from({ length: state.extra[appid] ?? 0 }, (_, index) => `E${index}`),
+      ].map((apiname) => ({
         apiname,
         achieved: apiname in unlocked ? 1 : 0,
         unlocktime: unlocked[apiname] ?? 0,

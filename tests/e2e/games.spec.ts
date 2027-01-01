@@ -167,6 +167,56 @@ test("a conquista do fim da campanha conta como finalizado, e 100% sozinho não"
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
+test("pergunta se zerou quando a Steam não diz, e a resposta vira o estado", async ({ page }) => {
+  await signedIn(page);
+  const achievements = { unlocked: 37, total: 44 };
+  const most = { achievements, campaignEnd: null, hasEnding: false };
+  await reply(page, {
+    games: [
+      game(1, most),
+      game(2, most),
+      game(3, { ...most, hasEnding: true }),
+      game(4, {
+        achievements: { unlocked: 20, total: 20 },
+        campaignEnd: { at, counts: true },
+        hasEnding: false,
+      }),
+    ],
+    events: [],
+  });
+  const saved: unknown[] = [];
+  let status = 500;
+  await page.route("**/api/games/*", (route) => {
+    saved.push(route.request().postDataJSON());
+    return route.fulfill({ status });
+  });
+  await page.goto("/biblioteca");
+  const questions = page.getByRole("region", { name: "Você zerou?" });
+  await expect(questions.getByRole("listitem")).toHaveCount(2);
+  await expect(questions).toContainText("37 de 44 conquistas");
+  const list = page.getByRole("list", { name: "Jogos" });
+  const card = (id: number) =>
+    list.getByRole("listitem").filter({ hasText: `Jogo fictício ${id}` });
+  await expect(card(4)).toContainText("100% das conquistas");
+  await expect(card(1)).not.toContainText("100%");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  // Sem salvar, a pergunta volta.
+  await questions.getByRole("button", { name: "Sim, zerei Jogo fictício 1" }).click();
+  await expect(questions.getByRole("listitem")).toHaveCount(2);
+  await expect(card(1)).not.toContainText("Estado");
+  status = 204;
+  await questions.getByRole("button", { name: "Sim, zerei Jogo fictício 1" }).click();
+  await expect(card(1)).toContainText("Estado: Finalizado");
+  await questions.getByRole("button", { name: "Ainda não zerei Jogo fictício 2" }).click();
+  await expect(questions).toHaveCount(0);
+  await expect(card(2)).toContainText("Estado: Em andamento");
+  expect(saved.slice(1)).toEqual([
+    { favorite: false, status: "finished" },
+    { favorite: false, status: "playing" },
+  ]);
+});
+
 test("na Biblioteca, o estado só aparece marcado e muda pelo botão direito", async ({ page }) => {
   await signedIn(page);
   await reply(page, { games: [game(1), game(2)], events: [] });
