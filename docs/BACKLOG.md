@@ -316,7 +316,7 @@ Alguns jogos só dizem que acabaram no nome interno da conquista, ou não dizem 
 - [x] "Você zerou?" na Biblioteca e na página do jogo, quando há só pistas
 - [x] Filtro "Campanha" (zerado, falta terminar, sem confirmação) e selo de 100% na capa
 - [x] Comparado com as conquistas de uma conta real: de 13 para 17 jogos, e 4 perguntas
-- [ ] Publicado, com a migration `0012`
+- [x] Publicado, com a migration `0012`
 - [ ] Conferido no site depois da nova leitura
 
 ### GH-009: Validar no segundo computador
