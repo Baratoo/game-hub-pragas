@@ -756,7 +756,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-062
 - [x] Preferência por título: lançamento, oficial, revelação, história e jogabilidade; prêmios, temporadas, atualizações e DLC ficam por último
 - [x] Se um vídeo não carregar, o navegador tenta os dois seguintes
 - [x] Far Cry 3 conferido com o vídeo real, sem regra só para ele
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ### GH-079: Loja, trailer nos destaques
 
@@ -768,7 +768,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-078
 - [x] Trocar de destaque troca o trailer; sair dali volta à imagem; um vídeo por vez
 - [x] Toque e movimento reduzido continuam só com a imagem
 - [x] Preços da Loja comparados com a página da Steam: 150 jogos pagos, nenhum zerado
-- [ ] Site publicado
+- [x] Site publicado em 31/12/2026
 
 ## Fase 3: Biblioteca pessoal
 

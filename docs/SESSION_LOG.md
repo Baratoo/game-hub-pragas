@@ -415,3 +415,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** os cinco destaques em quatro larguras, de 789 a 2560 px: vídeo inteiro, um por vez, sem mudar a altura da página.
 - **Preços:** o "R$ 0,00" do Skyrim era só da demonstração local, que não preenchia o preço cheio. No código do site, 149 de 150 jogos pagos bateram com a página da Steam. O outro, Grounded, tem um pacote mais barato que o jogo sozinho, e o site mostra o menor preço.
 - **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
+## 31/12/2026: Publicação dos trailers (GH-078 e GH-079)
+
+- **Feito:** site 0.1.83 publicado, versão `53c303c5` na Cloudflare, com autorização de um dos responsáveis. Sem migration.
+- **Validações:** páginas no ar iguais ao build e API fechada sem entrada. No site publicado, o trailer do Far Cry 3 tocou no destaque e na fileira, com os vídeos reais da Steam e uma conta inventada só no navegador do teste.
+- **Não comprovado:** o uso com contas reais e em um celular de verdade.
+- **Próximo passo:** abrir a Loja com uma conta real e acompanhar o processamento dos detalhes da prévia.
