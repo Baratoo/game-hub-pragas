@@ -408,3 +408,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** em 511 jogos, 19 que apareciam sem trailer passaram a ter, e nenhum com vídeo ficou sem. Far Cry 3, Skyrim, Hotline Miami e Cyberpunk 2077 tocaram o vídeo escolhido no navegador. Com o primeiro bloqueado, o segundo assumiu.
 - **Limite:** a escolha depende do título dado pelo estúdio. Em jogos com muitos lançamentos, pode vencer o de uma expansão.
 - **Próximo passo:** publicar, com o ok de um dos responsáveis.
+
+## 31/12/2026: Trailer nos destaques da Loja (GH-079)
+
+- **Feito:** os destaques do topo da Loja tocam o trailer no próprio banner, com o mouse ou o foco do teclado ali.
+- **Validações:** os cinco destaques em quatro larguras, de 789 a 2560 px: vídeo inteiro, um por vez, sem mudar a altura da página.
+- **Preços:** o "R$ 0,00" do Skyrim era só da demonstração local, que não preenchia o preço cheio. No código do site, 149 de 150 jogos pagos bateram com a página da Steam. O outro, Grounded, tem um pacote mais barato que o jogo sozinho, e o site mostra o menor preço.
+- **Próximo passo:** publicar, com o ok de um dos responsáveis.

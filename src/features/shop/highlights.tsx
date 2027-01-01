@@ -1,14 +1,14 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { GameBanner } from "@/components/game-banner";
 import { GameCover } from "@/components/game-cover";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { GENRES } from "@/features/games/catalog";
 import { formatDate } from "@/features/history/format";
-import { Tags } from "@/features/home/showcase";
+import { Tags, TrailerVideo, useStoreDetails } from "@/features/home/showcase";
 import { storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
@@ -71,9 +71,60 @@ function Details({ item, now, active }: { item: Banner; now: number; active: boo
   );
 }
 
-/** Um destaque por vez, trocado só pela pessoa: pelas setas ou pelas capas embaixo. */
+/** Inteiro, sem corte: o banner é bem mais largo que o vídeo e fica escurecido atrás. */
+function BannerTrailer({ appId }: { appId: number }) {
+  const details = useStoreDetails(appId);
+  return (
+    <TrailerVideo
+      sources={details?.trailer ?? []}
+      className="flex justify-end bg-card/80"
+      videoClassName="aspect-video h-full mask-l-from-85% object-cover"
+    />
+  );
+}
+
+/** Espera um instante: passar por cima ou trocar depressa não baixa vídeo nenhum. */
+function DelayedTrailer({ appId }: { appId: number }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 350);
+    return () => clearTimeout(timer);
+  }, []);
+  return ready && <BannerTrailer appId={appId} />;
+}
+
+/** Se o mouse está parado nos destaques, ou o foco do teclado. No toque, nunca. */
+function useAttention() {
+  const area = useRef<HTMLDivElement>(null);
+  const [inside, setInside] = useState(false);
+  useEffect(() => {
+    if (!inside) return;
+    // O mouse foi para outra parte da página: lá pode abrir outra prévia, e só uma toca por vez.
+    const leave = ({ pointerType, target }: PointerEvent) => {
+      if (pointerType === "mouse" && !area.current?.contains(target as Node)) setInside(false);
+    };
+    document.addEventListener("pointerover", leave);
+    return () => document.removeEventListener("pointerover", leave);
+  }, [inside]);
+  const props: React.ComponentProps<"div"> = {
+    onPointerEnter: ({ pointerType }) => pointerType === "mouse" && setInside(true),
+    onPointerLeave: () => setInside(false),
+    onFocus: ({ target }) => target.matches(":focus-visible") && setInside(true),
+    onBlur: ({ currentTarget, relatedTarget }) =>
+      !currentTarget.contains(relatedTarget) &&
+      !currentTarget.matches(":hover") &&
+      setInside(false),
+  };
+  return { area, inside, props };
+}
+
+/**
+ * Um destaque por vez, trocado só pela pessoa: pelas setas ou pelas capas embaixo.
+ * O trailer toca no próprio banner enquanto há mouse ou foco ali.
+ */
 export function Highlights({ banners, now }: { banners: Banner[]; now: number }) {
   const [chosen, setChosen] = useState(0);
+  const { area, inside, props } = useAttention();
   const index = Math.min(chosen, banners.length - 1);
   const current = banners[index];
   if (!current) return null;
@@ -95,14 +146,16 @@ export function Highlights({ banners, now }: { banners: Banner[]; now: number })
     );
   };
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={area} {...props} className="flex flex-col gap-3">
       <div className="overflow-hidden rounded-lg bg-card 3xl:grid 3xl:grid-cols-[65%_35%]">
-        <GameBanner
-          key={current.game.appId}
-          game={current.game}
-          sources={[current.game.bannerUrl]}
-          className="aspect-460/215 w-full transition-opacity duration-200 ease-out sm:aspect-1920/620 3xl:h-full starting:opacity-0"
-        />
+        <div key={current.game.appId} className="relative">
+          <GameBanner
+            game={current.game}
+            sources={[current.game.bannerUrl]}
+            className="aspect-460/215 w-full transition-opacity duration-200 ease-out sm:aspect-1920/620 3xl:h-full starting:opacity-0"
+          />
+          {inside && <DelayedTrailer appId={current.game.appId} />}
+        </div>
         <div aria-live="polite" className="grid p-5 sm:p-6 lg:px-8">
           {banners.map((item, position) => (
             <Details key={item.game.appId} item={item} now={now} active={position === index} />

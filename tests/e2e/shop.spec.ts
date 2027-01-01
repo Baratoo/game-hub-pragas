@@ -161,6 +161,34 @@ test("os destaques trocam só pela pessoa, também com o teclado", async ({ page
   await expect(page.getByText("Descoberta, fora do que você costuma jogar")).toHaveCount(1);
 });
 
+test("o destaque toca o trailer no banner, um por vez e só com o mouse ou o foco ali", async ({
+  page,
+  isMobile,
+}) => {
+  const { previews } = await open(page);
+  const area = page.getByRole("region", { name: "Destaques para você" });
+  const covers = area.locator("button[aria-pressed]");
+  await expect(covers).toHaveCount(5);
+  expect(previews).toEqual([]);
+  test.skip(isMobile, "No toque, o destaque mostra só a imagem.");
+
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  await area.getByRole("heading", { level: 3 }).hover();
+  await expect(area.locator("video")).toHaveCount(1);
+  await expect(area.locator("video")).toHaveJSProperty("muted", true);
+  expect(previews).toHaveLength(1);
+  await covers.nth(3).click();
+  await expect.poll(() => previews.length).toBe(2);
+  await expect(page.locator("video")).toHaveCount(1);
+  expect(await height()).toBe(before);
+
+  await page.mouse.move(0, 0);
+  await expect(page.locator("video")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(area.locator("video")).toHaveCount(1);
+});
+
 test("com poucos dados, avisa e mostra só destaques gerais", async ({ page }) => {
   const { searches } = await open(page, { games: LIBRARY.slice(0, 1) });
   await expect(
@@ -269,7 +297,14 @@ test("a prévia da Loja também abre pelo teclado e fecha com Esc", async ({ pag
 test("com menos movimento, a prévia não toca o trailer", async ({ page, isMobile }) => {
   test.skip(isMobile, "No toque, a capa é só um link.");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await open(page);
+  const { previews } = await open(page);
+  await page
+    .getByRole("region", { name: "Destaques para você" })
+    .getByRole("heading")
+    .last()
+    .hover();
+  await expect.poll(() => previews.length).toBe(1);
+  await expect(page.locator("video")).toHaveCount(0);
   await cards(page, SECTIONS[0]!).first().hover();
   await expect(opened(page)).toContainText("Sinopse do jogo");
   await expect(page.locator("video")).toHaveCount(0);

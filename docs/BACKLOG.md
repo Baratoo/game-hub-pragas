@@ -75,6 +75,7 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-076 | Aviso de versão nova do site e do coletor       | P1         | Em revisão | GH-074                 |
 | GH-077 | Loja: prévia sem cobrir os vizinhos             | P1         | Em revisão | GH-075                 |
 | GH-078 | Trailer certo em qualquer posição da galeria    | P1         | Em revisão | GH-062                 |
+| GH-079 | Loja: trailer nos destaques                     | P1         | Em revisão | GH-078                 |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -755,6 +756,18 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-062
 - [x] Preferência por título: lançamento, oficial, revelação, história e jogabilidade; prêmios, temporadas, atualizações e DLC ficam por último
 - [x] Se um vídeo não carregar, o navegador tenta os dois seguintes
 - [x] Far Cry 3 conferido com o vídeo real, sem regra só para ele
+- [ ] Site publicado
+
+### GH-079: Loja, trailer nos destaques
+
+Pedida por um dos responsáveis: as fileiras tinham trailer, e os destaques do topo só a imagem parada.
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-078
+
+- [x] Com o mouse ou o foco nos destaques, o trailer toca no banner, inteiro e sem mudar a altura da página
+- [x] Trocar de destaque troca o trailer; sair dali volta à imagem; um vídeo por vez
+- [x] Toque e movimento reduzido continuam só com a imagem
+- [x] Preços da Loja comparados com a página da Steam: 150 jogos pagos, nenhum zerado
 - [ ] Site publicado
 
 ## Fase 3: Biblioteca pessoal
