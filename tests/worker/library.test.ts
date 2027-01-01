@@ -191,3 +191,26 @@ it("jogo removido não volta pela sincronização, só se for jogado de novo ou 
   await sync();
   expect(await game(301)).toMatchObject({ owned: true, addedAt: expect.any(Number) });
 });
+
+it("só avisa que a Steam não respondeu quando vários jogos novos falham juntos", async () => {
+  const state = async () => (await read()).sync.achievements;
+  const games = [100, 101].map((appid) => ({ ...played, appid }));
+  const all = { 100: { A: AT }, 101: { A: AT } };
+  api.steam.state.accounts[ANA] = { games, unlocked: all };
+  api.steam.state.broken = [100, 101];
+  await sync();
+  await settled(state).toBe("unavailable");
+
+  // No dia seguinte, um volta e o outro continua falhando: a falha é só dele.
+  const tomorrow = () => sql("UPDATE player_progress SET checked_at = checked_at - 90000");
+  api.steam.state.broken = [100];
+  await tomorrow();
+  await allowAgain();
+  await sync();
+  await settled(state).toBe("ok");
+  await tomorrow();
+  await allowAgain();
+  await sync();
+  await settled(async () => asked("GetPlayerAchievements 100").length).toBe(3);
+  expect(await state()).toBe("ok");
+});

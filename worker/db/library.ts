@@ -157,11 +157,12 @@ export async function listPendingProgress(
     .prepare(
       `SELECT t.app_id AS appId, t.minutes,
               EXISTS (SELECT 1 FROM owned_games o
-                      WHERE o.user_id = ?1 AND o.app_id = t.app_id) AS owned ${PENDING}
+                      WHERE o.user_id = ?1 AND o.app_id = t.app_id) AS owned,
+              p.app_id IS NOT NULL AND p.total IS NULL AS retry ${PENDING}
        ORDER BY p.checked_at IS NOT NULL, t.last_at DESC, t.app_id LIMIT ?3`,
     )
     .bind(userId, retryBefore, limit)
-    .all<{ appId: number; minutes: number | null; owned: number }>();
+    .all<{ appId: number; minutes: number | null; owned: number; retry: number }>();
   return results;
 }
 
