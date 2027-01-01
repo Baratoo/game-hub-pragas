@@ -63,41 +63,57 @@ const canPlay = () =>
   !matchMedia("(prefers-reduced-motion: reduce)").matches &&
   !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
-/** A capa fica até o vídeo começar de fato, para não piscar. */
-export function Trailer({
+/** Cobre a imagem de trás só quando o vídeo começa de fato, para não piscar. */
+export function TrailerVideo({
+  sources,
+  className,
+  videoClassName,
+}: {
+  sources: StoreDetails["trailer"];
+  className?: string;
+  videoClassName: string;
+}) {
+  const [playing, setPlaying] = useState(false);
+  const [allowed] = useState(canPlay);
+  if (!allowed || sources.length === 0) return null;
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "absolute inset-0 transition-opacity duration-250 ease-out",
+        !playing && "opacity-0",
+        className,
+      )}
+    >
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        disablePictureInPicture
+        onPlaying={() => setPlaying(true)}
+        className={videoClassName}
+      >
+        {sources.map(({ type, url }) => (
+          <source key={url} type={type} src={url} />
+        ))}
+      </video>
+    </div>
+  );
+}
+
+export const Trailer = ({
   imageUrl,
   sources,
 }: {
   imageUrl: string | null;
   sources: StoreDetails["trailer"];
-}) {
-  const [playing, setPlaying] = useState(false);
-  const [allowed] = useState(canPlay);
-  return (
-    <div className="relative">
-      <GameCover src={imageUrl} className="w-full rounded-none" />
-      {allowed && sources.length > 0 && (
-        <video
-          aria-hidden
-          autoPlay
-          loop
-          muted
-          playsInline
-          disablePictureInPicture
-          onPlaying={() => setPlaying(true)}
-          className={cn(
-            "absolute inset-0 size-full object-cover transition-opacity duration-250 ease-out",
-            !playing && "opacity-0",
-          )}
-        >
-          {sources.map(({ type, url }) => (
-            <source key={url} type={type} src={url} />
-          ))}
-        </video>
-      )}
-    </div>
-  );
-}
+}) => (
+  <div className="relative">
+    <GameCover src={imageUrl} className="w-full rounded-none" />
+    <TrailerVideo sources={sources} videoClassName="size-full object-cover" />
+  </div>
+);
 
 type ShowcaseGame = { appId: number; name: string | null; imageUrl: string | null };
 
