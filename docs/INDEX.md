@@ -6,16 +6,15 @@ Este índice só aponta. O que vale é o texto de cada notebook e o código.
 
 ## Atualizações importantes
 
-Consulte antes de começar qualquer tarefa. A mais nova fica em cima, uma linha cada, no máximo dez: ao passar disso, tire a mais antiga, que continua no `SESSION_LOG.md`.
+Consulte antes de começar qualquer tarefa. Só entra aqui o que já está na `main` **e** publicado no site. O que ainda espera publicação aparece no comando "O que está aberto".
 
-Entra o que muda o trabalho de quem vem depois: função nova, regra nova, migration, versão do coletor ou algo esperando publicação. "Na `main`" ainda não é "no ar".
+A mais nova fica em cima, uma linha cada, no máximo dez: ao passar disso, tire a mais antiga, que continua no `SESSION_LOG.md`.
 
-- **02/01/2027, regra:** este índice é consultado no começo e atualizado a cada mudança que entra na `main` ou vai ao ar.
-- **01/01/2027, na `main`, falta publicar:** Biblioteca e Início mais rápidos, aviso do coletor parado, uso no celular e telas de erro (GH-095, GH-096, GH-099).
-- **01/01/2027, na `main`, falta publicar:** página Desejos e página Família mais curta (GH-100, GH-101). Antes do site, migrations `0014` e `0015`, nessa ordem.
-- **01/01/2027, na `main`, falta publicar:** desejos da família e novidades dos jogos (GH-097, GH-098). Usa a migration `0014`.
-- **01/01/2027, no ar (0.1.99):** novidades da Loja ficam no lugar ao marcar um jogo (GH-087).
-- **01/01/2027, no ar (0.1.97):** correções das conquistas e escolha de quem vai jogar (GH-037, GH-092), com a migration `0013`.
+- **01/01/2027, site 0.1.99:** novidades da Loja ficam no lugar ao marcar um jogo (GH-087).
+- **01/01/2027, site 0.1.97:** correções das conquistas e escolha de quem vai jogar (GH-037, GH-092), com a migration `0013`.
+- **01/01/2027, site 0.1.94:** mais provas do fim da campanha e a pergunta "Você zerou?" (GH-091), com a migration `0012`.
+- **01/01/2027, site 0.1.92:** mais campanhas reconhecidas como terminadas (GH-090), com a migration `0011`.
+- **01/01/2027, site 0.1.90:** programas fora do Histórico (GH-089).
 
 ## Assuntos
 

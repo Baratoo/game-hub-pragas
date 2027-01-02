@@ -30,7 +30,7 @@ Nas tarefas seguintes da mesma sessão, não repita tudo: confira o Git e releia
 
 ## Depois
 
-Use a skill `finish-session`: validar, testar, atualizar os notebooks afetados e o status da tarefa, resumir resultados e limitações, levar a alteração até a `main` com `prepare-commit` e recomendar o próximo passo. **Toda mudança que entra na `main` ou vai ao ar atualiza o `docs/INDEX.md`.**
+Use a skill `finish-session`: validar, testar, atualizar os notebooks afetados e o status da tarefa, resumir resultados e limitações, levar a alteração até a `main` com `prepare-commit` e recomendar o próximo passo. O `docs/INDEX.md` só é atualizado quando a mudança está na `main` **e** publicada no site.
 
 ## Versionamento automático
 
