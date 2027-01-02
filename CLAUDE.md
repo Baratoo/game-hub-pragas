@@ -10,7 +10,7 @@ Estas regras valem para qualquer colaborador e **prevalecem sobre skills, plugin
 
 Use a skill `start-session` uma vez, no início da sessão. Ela cobre:
 
-1. Com pedido definido, achar o assunto em `docs/INDEX.md` e ler só o que ele aponta. Sem pedido definido, ler `docs/CURRENT_STATE.md` e a visão geral do `docs/BACKLOG.md`.
+1. Consultar sempre as "Atualizações importantes" de `docs/INDEX.md`. Com pedido definido, achar nele o assunto e ler só o que ele aponta. Sem pedido definido, ler `docs/CURRENT_STATE.md` e a visão geral do `docs/BACKLOG.md`.
 2. Não abrir inteiros `BACKLOG.md`, `RESEARCH.md`, `DECISIONS.md` e `SESSION_LOG.md`: são longos.
 3. Verificar a branch, o estado do Git e, com `git fetch`, o que há de novo no remoto.
 4. Identificar alterações locais, trabalho simultâneo e possíveis conflitos.
@@ -30,7 +30,7 @@ Nas tarefas seguintes da mesma sessão, não repita tudo: confira o Git e releia
 
 ## Depois
 
-Use a skill `finish-session`: validar, testar, atualizar os notebooks afetados e o status da tarefa, resumir resultados e limitações, levar a alteração até a `main` com `prepare-commit` e recomendar o próximo passo.
+Use a skill `finish-session`: validar, testar, atualizar os notebooks afetados e o status da tarefa, resumir resultados e limitações, levar a alteração até a `main` com `prepare-commit` e recomendar o próximo passo. **Toda mudança que entra na `main` ou vai ao ar atualiza o `docs/INDEX.md`.**
 
 ## Versionamento automático
 

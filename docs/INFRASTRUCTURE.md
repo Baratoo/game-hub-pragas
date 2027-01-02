@@ -53,6 +53,8 @@ pnpm exec wrangler d1 migrations apply DB --remote   # só quando houver migrati
 pnpm exec wrangler deploy
 ```
 
+Depois de publicar, troque "falta publicar" por "no ar", com a versão, nas [atualizações importantes](INDEX.md#atualizações-importantes) e na [situação atual](CURRENT_STATE.md).
+
 Para voltar à versão anterior: `pnpm exec wrangler rollback`. Isso não desfaz mudanças no banco; para o banco, use o [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), que guarda 7 dias.
 
 ## Quem pode entrar

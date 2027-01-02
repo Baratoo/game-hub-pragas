@@ -11,7 +11,7 @@ description: Encerra uma tarefa ou sessão no Game Hub Pragas. Use quando a impl
    - `BACKLOG.md`: status da tarefa. "Concluída" exige todos os critérios verificados.
    - `CURRENT_STATE.md`: situação, bloqueios e próximo passo.
    - `SESSION_LOG.md`: uma entrada nova no fim. Não edite as antigas.
-   - `INDEX.md`: tarefa, decisão ou pasta nova entra na linha do assunto.
+   - `INDEX.md`, **sempre**: uma linha em "Atualizações importantes", se a mudança importa para quem vem depois, e a tarefa, decisão ou pasta nova na linha do assunto.
    - `DECISIONS.md`, `RESEARCH.md`, `ARCHITECTURE.md`, `SKILLS.md` e `CHANGELOG.md`: quando houver decisão, descoberta, mudança estrutural, de ferramenta ou visível para quem usa.
 4. **Integrar.** Use a skill `prepare-commit` para levar a alteração até a `main`, sem perguntar a cada passo. Trabalho incompleto: faça commit e push da branch, sem merge, e registre onde parou.
 5. **Resumir:** o que mudou, resultados reais das validações e do CI, limitações e próxima tarefa.
