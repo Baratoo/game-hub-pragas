@@ -349,7 +349,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-087
 - [x] Histórico inteiro em páginas de 500 sessões, e não de 50
 - [x] Ao voltar para a aba, as sessões novas aparecem sem recarregar
 - [x] Os finais de campanha são lidos também com a Biblioteca aberta, e não só pela tarefa do servidor
-- [ ] Publicado, com o processamento de `/api/sessions` medido na Cloudflare
+- [x] Publicado
+- [ ] Processamento de `/api/sessions` medido na Cloudflare
 
 ### GH-096: Aviso do coletor, volta à Biblioteca e entrada
 
@@ -359,7 +360,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-095
 - [x] Fechar o aviso vale para aquele silêncio; se o coletor voltar e parar de novo, avisa outra vez
 - [x] Voltar da página de um jogo mantém filtros, capas abertas e altura da página
 - [x] A entrada se renova com o uso (D-041), e o Histórico diz quando ela venceu
-- [ ] Publicado e conferido com contas reais
+- [x] Publicado
+- [ ] Conferido com contas reais
 
 ### GH-099: Uso no celular e telas de erro
 
@@ -370,7 +372,8 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-095
 - [x] Botões de "Você zerou?" do tamanho do dedo
 - [x] Endereço errado e página quebrada explicam o que fazer, em português
 - [x] A falha vai para o registro do servidor sem dizer de quem é
-- [ ] Publicado e conferido em um celular de verdade
+- [x] Publicado
+- [ ] Conferido em um celular de verdade
 
 ### GH-097: Lista de desejos da família
 
@@ -382,7 +385,7 @@ Na página Família, as listas de desejos da Steam de quem usa o site, juntas.
 - [x] Separa o que mais de uma pessoa quer, o que a família já tem, as promoções e o resto
 - [x] Diz se a Steam deixa compartilhar o jogo na família
 - [x] Lista vazia ou fechada, pessoa fora do site e falha da Steam têm aviso próprio
-- [ ] Publicado, com a migration `0014`
+- [x] Publicado, com a migration `0014`
 - [ ] Conferido com as contas reais
 
 ### GH-098: Novidades dos jogos da pessoa
@@ -395,7 +398,7 @@ No Início, os últimos anúncios dos jogos que a pessoa está jogando.
 - [x] Só anúncios do próprio estúdio, com no máximo dois por jogo e sem pedidos de voto
 - [x] Separa atualização de anúncio quando o estúdio marca
 - [x] Uma falha não derruba o Início nem apaga o que já foi lido
-- [ ] Publicado, com a migration `0014`
+- [x] Publicado, com a migration `0014`
 - [ ] Conferido com uma conta real
 
 ### GH-100: Lista de desejos própria, com preços e avisos
@@ -414,7 +417,7 @@ Página Desejos, com a lista de cada pessoa guardada no site.
 - [x] Jogo comprado fica marcado ou sai sozinho, conforme a preferência; emprestado pela família não conta como comprado
 - [x] A família só vê a lista de quem aceitar
 - [x] Cópia da lista da Steam, quando ela está aberta; nada é alterado na Steam
-- [ ] Publicado, com a migration `0015`
+- [x] Publicado, com a migration `0015`
 - [ ] Conferido com uma conta real e uma lista aberta na Steam
 
 ### GH-101: Página Família mais curta
@@ -426,7 +429,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-097, GH-100
 - [x] Para jogar juntos separa o que a família já tem, o que pede mais cópias, o que comprar e o que dá para revezar
 - [x] Próximas compras junta desejos e sugestões num lugar só, com preço, desconto e cópias necessárias
 - [x] O mesmo jogo não aparece duas vezes nas compras
-- [ ] Publicado
+- [x] Publicado
 - [ ] Conferido com as contas reais
 
 ### GH-009: Validar no segundo computador

@@ -1,14 +1,14 @@
 # Situação atual
 
-Atualizado em 01/01/2027.
+Atualizado em 02/01/2027.
 
 ## Em que ponto estamos
 
-**Pronto, ainda não publicado** (GH-095, GH-096 e GH-099, D-041): Biblioteca e Início mais rápidos, aviso de coletor parado, volta ao mesmo lugar da Biblioteca, entrada que se renova com o uso, barra embaixo no celular, prévia da Loja no toque e telas de erro em português. Sem migration. Depois de publicar, medir `/api/sessions`, que passou a mandar 500 sessões por pedido.
+**Publicado** em 02/01/2027, no site 0.1.104 (GH-095, GH-096 e GH-099, D-041): Biblioteca e Início mais rápidos, aviso de coletor parado, volta ao mesmo lugar da Biblioteca, entrada que se renova com o uso, barra embaixo no celular, prévia da Loja no toque e telas de erro em português. Sem migration. Falta conferir com contas reais e em um celular de verdade, e medir `/api/sessions` na Cloudflare, que passou a mandar 500 sessões por pedido.
 
-**Pronto, ainda não publicado** (GH-100 e GH-101, D-042): página Desejos, com lista própria, preços, menor preço visto e aviso automático de promoção. O jogo entra e sai pelo menu do botão direito, igual em todo o site. A página Família foi reorganizada em cinco blocos (GH-101). Exige as migrations `0014` e `0015`, nessa ordem, antes do site. Falta conferir com contas reais, com uma lista aberta na Steam e medir o processamento na Cloudflare.
+**Publicado** em 02/01/2027, no site 0.1.104, com a migration `0015` aplicada (GH-100 e GH-101, D-042): página Desejos, com lista própria, preços, menor preço visto e aviso automático de promoção. O jogo entra e sai pelo menu do botão direito, igual em todo o site. A página Família foi reorganizada em cinco blocos (GH-101). Falta conferir com contas reais, com uma lista aberta na Steam e medir o processamento na Cloudflare.
 
-**Pronto, ainda não publicado** (GH-097 e GH-098, D-040): lista de desejos da família e novidades dos jogos no Início. Exige a migration `0014` antes do site. Falta conferir com contas reais. A D-040 espera a confirmação dos dois.
+**Publicado** em 02/01/2027, no site 0.1.104, com a migration `0014` aplicada (GH-097 e GH-098, D-040): lista de desejos da família e novidades dos jogos no Início. Falta conferir com contas reais. A D-040 espera a confirmação dos dois.
 
 **Publicado** em 01/01/2027, no site 0.1.99 (GH-087): no Início, as novidades da Loja ficam no lugar ao favoritar ou marcar um jogo. Sem migration. Falta conferir com uma conta real.
 

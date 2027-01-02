@@ -10,6 +10,7 @@ Consulte antes de começar qualquer tarefa. Só entra aqui o que já está na `m
 
 A mais nova fica em cima, uma linha cada, no máximo dez: ao passar disso, tire a mais antiga, que continua no `SESSION_LOG.md`.
 
+- **02/01/2027, site 0.1.104:** lista de desejos com preços e avisos, página Família mais curta e novidades dos jogos (GH-097, GH-098, GH-100, GH-101), com as migrations `0014` e `0015`; Biblioteca e Início mais rápidos, aviso de coletor parado, barra no celular e telas de erro (GH-095, GH-096, GH-099).
 - **01/01/2027, site 0.1.99:** novidades da Loja ficam no lugar ao marcar um jogo (GH-087).
 - **01/01/2027, site 0.1.97:** correções das conquistas e escolha de quem vai jogar (GH-037, GH-092), com a migration `0013`.
 - **01/01/2027, site 0.1.94:** mais provas do fim da campanha e a pergunta "Você zerou?" (GH-091), com a migration `0012`.
