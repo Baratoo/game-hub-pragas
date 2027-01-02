@@ -71,6 +71,8 @@ function useActions() {
   const resource = useResource();
   const { change, refresh: reload } = resource;
   const [problem, setProblem] = useState<string | null>(null);
+  /** O último jogo posto na lista, já gravado, para confirmar na tela. */
+  const [added, setAdded] = useState<Wish | null>(null);
   /** Jogos com um pedido em andamento: um segundo clique não manda outro. */
   const busy = useRef(new Set<number>());
   /** Conta as alterações, para notar uma que aconteceu durante uma leitura. */
@@ -94,6 +96,7 @@ function useActions() {
     ) => {
       edits.current += 1;
       setProblem(null);
+      setAdded(null);
       change(show);
       try {
         await send();
@@ -133,6 +136,7 @@ function useActions() {
         async () => {
           const saved = await api<Wish>(`/wishlist/${appId}`, { method: "PUT" });
           change((data) => ({ ...data, items: [...without(data), saved] }));
+          setAdded(saved);
         },
       );
       busy.current.delete(appId);
@@ -215,12 +219,14 @@ function useActions() {
       byId,
       problem,
       closeProblem: () => setProblem(null),
+      added,
+      closeAdded: () => setAdded(null),
       add,
       remove,
       saveSettings,
       seeAlerts,
     }),
-    [resource, refresh, byId, problem, add, remove, saveSettings, seeAlerts],
+    [resource, refresh, byId, problem, added, add, remove, saveSettings, seeAlerts],
   );
 }
 
