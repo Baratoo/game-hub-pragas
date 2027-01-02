@@ -1,6 +1,7 @@
 "use client";
 
 import type { GameStatus } from "@/features/games/types";
+import type { ShopGame } from "@/features/shop/data";
 import { createResource } from "@/lib/resource";
 
 // Resposta de GET /api/family. Espelha worker/family.ts e worker/db/family.ts.
@@ -62,5 +63,15 @@ export type GroupResponse = {
   }[];
 };
 
+// Resposta de GET /api/family/wishlist. Espelha worker/wishlist.ts.
+export type WishlistResponse = {
+  /** Membros com conta no site. "total" é null enquanto a Steam não respondeu. */
+  people: { steamId: string; total: number | null }[];
+  games: { game: ShopGame; wantedBy: string[] }[];
+  /** Listas e jogos que ainda falta ler. */
+  pending: number;
+};
+
+export const [WishlistProvider, useWishlist] = createResource<WishlistResponse>("/family/wishlist");
 export const [GroupProvider, useGroup] = createResource<GroupResponse>("/family/group");
 export const [FamilyProvider, useFamily] = createResource<FamilyResponse>("/family");

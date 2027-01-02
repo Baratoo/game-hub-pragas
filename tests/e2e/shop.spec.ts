@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "./test";
+import { expect, NO_WISHES, type Page, test } from "./test";
 
 const now = Math.floor(Date.now() / 1000);
 const [RPG, FANTASY, RACING, CARS] = [122, 1684, 699, 1644];
@@ -99,6 +99,7 @@ async function open(page: Page, { games = LIBRARY, broken = [] }: Options = {}) 
       "/me": { name: "Ana", steamId: "1", summary: {}, devices: [] },
       "/sessions": { items: [], next: null },
       "/local": { games, removed: [], events: [], sync },
+      "/wishlist": NO_WISHES,
       "/family": { family: null, games: [] },
       "/discover": {
         recommended: [
@@ -198,7 +199,9 @@ test("o destaque escolhido nunca deixa o banner vazio e continua ao voltar para 
 }) => {
   await open(page);
   const area = page.getByRole("region", { name: "Destaques para você" });
-  const covers = area.locator("button[aria-pressed]");
+  const covers = area
+    .getByRole("group", { name: "Escolher o destaque" })
+    .locator("button[aria-pressed]");
   await expect(covers).toHaveCount(5);
   // A medição começa com a primeira arte já à vista: o que importa é a troca.
   await expect(area.locator('[data-slot="highlight-art"]')).toHaveCSS("opacity", "1");
@@ -290,7 +293,9 @@ test("o destaque toca o trailer no banner, um por vez e só com o mouse ou o foc
 }) => {
   const { previews } = await open(page);
   const area = page.getByRole("region", { name: "Destaques para você" });
-  const covers = area.locator("button[aria-pressed]");
+  const covers = area
+    .getByRole("group", { name: "Escolher o destaque" })
+    .locator("button[aria-pressed]");
   await expect(covers).toHaveCount(5);
   // A descrição do destaque à vista carrega logo; o vídeo, só quando a pessoa pede.
   await expect(area.getByText(/Sinopse do jogo/)).toBeVisible();
@@ -331,14 +336,15 @@ test("o destaque toca o trailer no banner, um por vez e só com o mouse ou o foc
 
 test("nos destaques, o desconto chama mais que o preço, e só as capas trocam o jogo", async ({
   page,
+  isMobile,
 }) => {
   await open(page);
   const area = page.getByRole("region", { name: "Destaques para você" });
   const picker = area.getByRole("group", { name: "Escolher o destaque" });
   const covers = picker.getByRole("button");
-  // Cinco capas e nada mais: sem setas.
+  // Cinco capas e nada mais: sem setas. No toque, também o botão de opções do destaque.
   await expect(covers).toHaveCount(5);
-  await expect(area.getByRole("button")).toHaveCount(5);
+  await expect(area.getByRole("button")).toHaveCount(isMobile ? 6 : 5);
 
   // Todas dão para alcançar, também no celular, onde a fileira rola e a página não.
   const last = covers.last();

@@ -91,7 +91,11 @@ Tarefa nova usa o próximo número livre. Se os dois criarem o mesmo número em 
 | GH-092 | Escolher quem vai jogar em família              | P1         | Em revisão | GH-083                 |
 | GH-095 | Biblioteca e Início mais rápidos                | P1         | Em revisão | GH-087                 |
 | GH-096 | Aviso do coletor, volta à Biblioteca e entrada  | P1         | Em revisão | GH-095                 |
+| GH-097 | Lista de desejos da família                     | P1         | Em revisão | GH-067, GH-070         |
+| GH-098 | Novidades dos jogos da pessoa                   | P2         | Em revisão | GH-084                 |
 | GH-099 | Uso no celular e telas de erro                  | P1         | Em revisão | GH-095                 |
+| GH-100 | Lista de desejos própria, com preços e avisos   | P1         | Em revisão | GH-070, GH-097         |
+| GH-101 | Página Família mais curta                       | P1         | Em revisão | GH-097, GH-100         |
 | GH-024 | Mostrar a biblioteca pessoal                    | P0         | Em revisão | GH-037, GH-046         |
 | GH-025 | Registrar o status pessoal dos jogos            | P1         | Concluída  | GH-024                 |
 | GH-027 | Criar a linha do tempo e as sessões             | P1         | Pendente   | GH-046                 |
@@ -361,12 +365,68 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-095
 
 Prioridade: P1 · Status: Em revisão · Depende de: GH-095
 
-- [x] As cinco páginas ficam em uma barra embaixo; Computadores, Configurações e Sair continuam no menu
-- [x] No toque, a capa da Loja abre a prévia, com trailer, preço e o botão da Steam
+- [x] As seis páginas ficam em uma barra embaixo, com os avisos ao lado de Desejos; Computadores, Configurações e Sair continuam no menu
+- [x] No toque, a capa da Loja abre a prévia, com trailer, preço, lista de desejos e o botão da Steam
 - [x] Botões de "Você zerou?" do tamanho do dedo
 - [x] Endereço errado e página quebrada explicam o que fazer, em português
 - [x] A falha vai para o registro do servidor sem dizer de quem é
 - [ ] Publicado e conferido em um celular de verdade
+
+### GH-097: Lista de desejos da família
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-067, GH-070
+
+Na página Família, as listas de desejos da Steam de quem usa o site, juntas.
+
+- [x] Só entra o que cada um deixa público na Steam, e só para membros da mesma família
+- [x] Separa o que mais de uma pessoa quer, o que a família já tem, as promoções e o resto
+- [x] Diz se a Steam deixa compartilhar o jogo na família
+- [x] Lista vazia ou fechada, pessoa fora do site e falha da Steam têm aviso próprio
+- [ ] Publicado, com a migration `0014`
+- [ ] Conferido com as contas reais
+
+### GH-098: Novidades dos jogos da pessoa
+
+Prioridade: P2 · Status: Em revisão · Depende de: GH-084
+
+No Início, os últimos anúncios dos jogos que a pessoa está jogando.
+
+- [x] Jogos dos últimos dois meses, em andamento ou pausados, até 20; abandonado e programa não entram
+- [x] Só anúncios do próprio estúdio, com no máximo dois por jogo e sem pedidos de voto
+- [x] Separa atualização de anúncio quando o estúdio marca
+- [x] Uma falha não derruba o Início nem apaga o que já foi lido
+- [ ] Publicado, com a migration `0014`
+- [ ] Conferido com uma conta real
+
+### GH-100: Lista de desejos própria, com preços e avisos
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-070, GH-097
+
+Página Desejos, com a lista de cada pessoa guardada no site.
+
+- [x] Menu do botão direito em todo jogo do site, com adicionar, remover, detalhes e Steam; no toque, botão de opções. Falha desfaz a marca e avisa
+- [x] Busca por nome na Loja e página para jogo que a pessoa não tem
+- [x] Preço, desconto, menor preço visto pelo site, loja, data de adição e hora da leitura
+- [x] Aviso automático quando um jogo da lista entra em promoção, um por promoção, até a pessoa marcar como lido
+- [x] O histórico de avisos continua depois que o jogo sai da lista
+- [x] Ordem, filtros e remoção de vários jogos
+- [x] Jogo comprado fica marcado ou sai sozinho, conforme a preferência; emprestado pela família não conta como comprado
+- [x] A família só vê a lista de quem aceitar
+- [x] Cópia da lista da Steam, quando ela está aberta; nada é alterado na Steam
+- [ ] Publicado, com a migration `0015`
+- [ ] Conferido com uma conta real e uma lista aberta na Steam
+
+### GH-101: Página Família mais curta
+
+Prioridade: P1 · Status: Em revisão · Depende de: GH-097, GH-100
+
+- [x] Visão geral, Jogos em comum, Para jogar juntos, Próximas compras e Jogos Bestas, nessa ordem
+- [x] Cada bloco mostra uma linha de capas; o resto abre a pedido
+- [x] Para jogar juntos separa o que a família já tem, o que pede mais cópias, o que comprar e o que dá para revezar
+- [x] Próximas compras junta desejos e sugestões num lugar só, com preço, desconto e cópias necessárias
+- [x] O mesmo jogo não aparece duas vezes nas compras
+- [ ] Publicado
+- [ ] Conferido com as contas reais
 
 ### GH-009: Validar no segundo computador
 

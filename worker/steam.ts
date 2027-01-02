@@ -479,6 +479,12 @@ function shopGameOf(item: StoreItem): ShopGame[] {
   ];
 }
 
+/** Preço, avaliação e compartilhamento de jogos escolhidos. O que não é jogo não vem. */
+export async function fetchShopGames(storeUrl: string, appIds: number[]) {
+  const items = await askStore(storeUrl, { ...byIds(appIds), data_request: SHOP_DATA });
+  return new Map(items.flatMap(shopGameOf).map((game) => [game.appId, game]));
+}
+
 /** Ordem da busca da loja. O significado é observação nossa (RESEARCH.md). */
 export const SORT = { wanted: 12, trending: 20 } as const;
 
@@ -502,6 +508,17 @@ export async function queryShop(
     data_request: SHOP_DATA,
   });
   return items.flatMap(shopGameOf);
+}
+
+/** Jogos da loja pelo nome, na ordem da Steam. É a mesma busca da caixa de pesquisa da loja. */
+export async function searchByName(searchUrl: string, name: string, count: number) {
+  const items = await callStore<{ store_items?: StoreItem[] }>(searchUrl, {
+    search_term: name,
+    max_results: count,
+    data_request: SHOP_DATA,
+  });
+  // Sem resultado, a Steam não manda a lista.
+  return (items?.store_items ?? []).flatMap(shopGameOf);
 }
 
 /** Jogos com mais gente jogando no mundo, na ordem da Steam. */

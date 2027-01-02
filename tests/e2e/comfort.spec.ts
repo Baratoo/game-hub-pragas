@@ -65,6 +65,13 @@ async function signedIn(page: Page, answers: Record<string, () => unknown> = {})
     "/family": () => ({ family: null, games: [] }),
     "/family/group": () => ({ people: [], games: [] }),
     "/discover": () => ({ recommended: [] }),
+    "/wishlist": () => ({
+      items: [],
+      alerts: [],
+      settings: { keepOwned: true, shareFamily: false },
+      pending: 0,
+    }),
+    "/news": () => ({ items: [], pending: 0 }),
     "/shop/new": () => ({ games: [800, 801, 802, 803, 804, 805, 806].map(offer), checkedAt: now }),
     ...answers,
   };
@@ -88,6 +95,19 @@ async function signedIn(page: Page, answers: Record<string, () => unknown> = {})
         bannerUrl: null,
       };
       return route.fulfill({ json });
+    }
+    if (route.request().method() === "PUT" && path.startsWith("/wishlist/")) {
+      const wish = { ...offer(Number(path.split("/")[2])), addedAt: now, checkedAt: null };
+      return route.fulfill({
+        json: {
+          ...wish,
+          game: null,
+          lowest: null,
+          dealSince: null,
+          ownedSince: null,
+          shared: false,
+        },
+      });
     }
     const json = all[path]?.();
     if (json === 401) return route.fulfill({ status: 401, json: { error: "login_required" } });
@@ -209,7 +229,7 @@ test("com a entrada vencida, o Histórico convida a entrar de novo", async ({ pa
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toHaveCount(0);
 });
 
-test("no celular, as cinco páginas ficam na barra de baixo", async ({ page, isMobile }) => {
+test("no celular, as seis páginas ficam na barra de baixo", async ({ page, isMobile }) => {
   await signedIn(page);
   await page.goto("/biblioteca");
   const bar = page.getByRole("navigation", { name: "Principal" });
@@ -219,7 +239,7 @@ test("no celular, as cinco páginas ficam na barra de baixo", async ({ page, isM
   const screen = page.viewportSize()!.height;
   if (!isMobile) return expect(y).toBeLessThan(70);
   expect(Math.round(y + height)).toBe(screen);
-  await expect(bar.getByRole("link")).toHaveCount(5);
+  await expect(bar.getByRole("link")).toHaveCount(6);
   // O fim da página não fica escondido atrás da barra.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const footer = (await page.getByRole("contentinfo").boundingBox())!;
@@ -247,6 +267,13 @@ test("no toque, a capa da Loja mostra a prévia antes de ir para a Steam", async
     /store\.steampowered\.com\/app\/80\d/,
   );
   await expect(panel.getByRole("link", { name: /^Ver na Steam/ })).toBeInViewport();
+  // O menu do jogo abre por cima do painel, uma vez só.
+  await panel.getByRole("button", { name: `Opções de ${name}` }).tap();
+  const menu = page.getByRole("menu");
+  await expect(menu).toHaveCount(1);
+  await menu.getByRole("menuitem", { name: "Adicionar à lista de desejos" }).tap();
+  await expect(menu).toHaveCount(0);
+  await expect(panel.getByText("Na lista de desejos")).toBeVisible();
   expect(page.context().pages()).toHaveLength(1);
   await panel.getByRole("button", { name: "Fechar a prévia" }).tap();
   await expect(panel).toHaveCount(0);

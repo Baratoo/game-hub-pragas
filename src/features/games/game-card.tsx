@@ -11,7 +11,8 @@ import { playUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import { STATUS_LABEL } from "./catalog";
-import { StatusBand, StatusMenu } from "./game-status";
+import { GameMenu } from "./game-menu";
+import { StatusBand } from "./game-status";
 import { lastPlayedAt, playedSeconds, statusOf, useLibrary } from "./library";
 import type { GameStatus, LocalGame } from "./types";
 
@@ -114,9 +115,9 @@ export function GameCard({
   const seconds = playedSeconds(game);
   const last = lastPlayedAt(game);
   return (
-    <StatusMenu
+    <GameMenu
       game={game}
-      onChoose={(status) => choose({ status })}
+      status={{ game, onChoose: (status) => choose({ status }) }}
       className={cn("flex min-w-0 flex-col gap-2", className)}
     >
       <div className="group/game relative flex flex-col gap-2">
@@ -134,6 +135,6 @@ export function GameCard({
       </div>
       <GameActions game={game} onFavorite={() => choose({ favorite: !game.favorite })} />
       {failed && <ChoiceFailed />}
-    </StatusMenu>
+    </GameMenu>
   );
 }

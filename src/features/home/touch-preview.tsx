@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { GameMenu, MenuButton } from "@/features/games/game-menu";
+import { WishMark } from "@/features/wishes/wish-mark";
+
 import { Tags, Trailer, useStoreDetails } from "./showcase";
 
-type PreviewGame = { appId: number; name: string; imageUrl: string | null };
+type PreviewGame = { appId: number; name: string; imageUrl: string | null; free?: boolean };
 
 function Details({
   game,
@@ -26,8 +29,11 @@ function Details({
     details?.releasedAt && `lançado em ${new Date(details.releasedAt * 1000).getFullYear()}`,
   ].filter(Boolean);
   return (
-    <>
-      <Trailer imageUrl={game.imageUrl} sources={details?.trailer ?? []} />
+    <GameMenu game={game} button={null} render={<div />}>
+      <div className="relative">
+        <Trailer imageUrl={game.imageUrl} sources={details?.trailer ?? []} />
+        <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
+      </div>
       <div className="flex flex-col gap-4 p-5">
         <div>
           <SheetTitle className="text-2xl leading-tight type-title wrap-break-word">
@@ -57,16 +63,20 @@ function Details({
         )}
         <div className="flex flex-wrap items-center justify-between gap-4 text-base">
           <div className="flex min-w-0 flex-col">{children}</div>
-          {action}
+          <div className="flex items-center gap-2">
+            <MenuButton always game={game} className="size-11 bg-secondary" />
+            {action}
+          </div>
         </div>
       </div>
-    </>
+    </GameMenu>
   );
 }
 
 /**
  * No toque não há mouse para parar sobre a capa: o primeiro toque mostra a prévia em um painel
- * embaixo, e o botão dele leva à Steam. Com mouse e teclado, a capa continua sendo um link.
+ * embaixo, com o menu do jogo e o botão da Steam. Ele fica fora do GameMenu da capa, para não abrir
+ * dois menus. Com mouse e teclado, a capa continua sendo um link.
  */
 export function useTouchPreview(game: PreviewGame, action: ReactNode, children: ReactNode) {
   const [open, setOpen] = useState(false);

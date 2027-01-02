@@ -9,18 +9,13 @@ import {
   TrophyIcon,
   XIcon,
 } from "lucide-react";
-import { createContext, type ReactElement, type ReactNode, useState } from "react";
 
 import { gameTitle } from "@/components/game-link";
 import {
-  ContextMenu,
-  ContextMenuContent,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 
@@ -58,62 +53,39 @@ export function StatusBand({ game, className }: { game: LocalGame; className?: s
   );
 }
 
-/** Diz ao que está dentro do menu se ele está aberto: uma prévia não pode cobri-lo. */
-export const MenuOpen = createContext(false);
-
-/** Bloco que abre o menu de estado com o botão direito ou o dedo parado. */
-export function StatusMenu({
+/** As opções de estado, dentro do menu do jogo. */
+export function StatusItems({
   game,
   onChoose,
-  render = <li />,
-  className,
-  children,
 }: {
   game: LocalGame;
   onChoose: (status: GameStatus | null) => void;
-  render?: ReactElement;
-  className?: string;
-  children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
   const status = statusOf(game);
   return (
-    <ContextMenu open={open} onOpenChange={setOpen}>
-      <ContextMenuTrigger
-        render={render}
-        className={className}
-        // Ao soltar o dedo, o toque longo não pode abrir o link que está embaixo.
-        onClickCapture={(event) => open && event.preventDefault()}
+    <>
+      <ContextMenuRadioGroup
+        value={status}
+        onValueChange={(next: GameStatus) => next !== status && onChoose(next)}
       >
-        <MenuOpen value={open}>{children}</MenuOpen>
-      </ContextMenuTrigger>
-      <ContextMenuContent>
-        <ContextMenuRadioGroup
-          value={status}
-          onValueChange={(next: GameStatus) => next !== status && onChoose(next)}
-        >
-          <ContextMenuLabel>{gameTitle(game)}</ContextMenuLabel>
-          {(Object.keys(STATUS_LABEL) as GameStatus[]).map((value) => {
-            const { Icon } = LOOK[value];
-            return (
-              <ContextMenuRadioItem key={value} value={value}>
-                <Icon aria-hidden />
-                {STATUS_LABEL[value]}
-              </ContextMenuRadioItem>
-            );
-          })}
-        </ContextMenuRadioGroup>
-        {/* O fim da campanha vem das conquistas: sem escolha da pessoa, não há o que tirar. */}
-        {game.status && !game.campaignEnd?.counts && (
-          <>
-            <ContextMenuSeparator />
-            <ContextMenuItem onClick={() => onChoose(null)}>
-              <XIcon aria-hidden />
-              {game.campaignEnd ? "Voltar para Zerado" : "Tirar marcação"}
-            </ContextMenuItem>
-          </>
-        )}
-      </ContextMenuContent>
-    </ContextMenu>
+        <ContextMenuLabel>{gameTitle(game)}</ContextMenuLabel>
+        {(Object.keys(STATUS_LABEL) as GameStatus[]).map((value) => {
+          const { Icon } = LOOK[value];
+          return (
+            <ContextMenuRadioItem key={value} value={value}>
+              <Icon aria-hidden />
+              {STATUS_LABEL[value]}
+            </ContextMenuRadioItem>
+          );
+        })}
+      </ContextMenuRadioGroup>
+      {/* O fim da campanha vem das conquistas: sem escolha da pessoa, não há o que tirar. */}
+      {game.status && !game.campaignEnd?.counts && (
+        <ContextMenuItem onClick={() => onChoose(null)}>
+          <XIcon aria-hidden />
+          {game.campaignEnd ? "Voltar para Zerado" : "Tirar marcação"}
+        </ContextMenuItem>
+      )}
+    </>
   );
 }

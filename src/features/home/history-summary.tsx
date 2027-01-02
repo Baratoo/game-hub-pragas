@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { GameLink } from "@/components/game-link";
+import { GameMenu } from "@/features/games/game-menu";
 import { formatDate, formatDuration, formatHours } from "@/features/history/format";
 import { countSessions, summarize, topGames } from "@/features/history/stats";
 import { Section } from "@/features/shell/page";
@@ -61,7 +62,12 @@ export function HistorySummary({
           className="grid min-w-0 gap-x-10 gap-y-4 md:grid-cols-2 lg:col-start-2 3xl:grid-cols-4"
         >
           {latest.map((session) => (
-            <li key={session.id} className="group/game relative flex min-w-0 items-center gap-4">
+            <GameMenu
+              game={session}
+              button="absolute top-1 left-1 z-10 size-8"
+              key={session.id}
+              className="group/game relative flex min-w-0 items-center gap-4"
+            >
               <GameCover src={session.imageUrl} small className="w-28" />
               <div className="min-w-0 flex-1 text-sm text-muted-foreground">
                 <h3 className="truncate text-base font-semibold text-foreground">
@@ -72,7 +78,7 @@ export function HistorySummary({
                   {formatDuration(session.endedAt - session.startedAt)}
                 </p>
               </div>
-            </li>
+            </GameMenu>
           ))}
         </ul>
       </div>

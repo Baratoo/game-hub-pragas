@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { GameLink } from "@/components/game-link";
+import { GameMenu } from "@/features/games/game-menu";
 import { Button } from "@/components/ui/button";
 import type { PlaySession } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,9 @@ function DayGames({ day }: { day: Day }) {
       </h4>
       <ul className="flex min-w-0 flex-col gap-3">
         {gamesOfDay(day).map(({ last, sessions, seconds }) => (
-          <li
+          <GameMenu
+            game={last}
+            button="absolute top-1 left-1 z-10 size-8"
             key={last.appId}
             className="group/game relative flex min-w-0 items-center gap-3 sm:gap-4"
           >
@@ -59,7 +62,7 @@ function DayGames({ day }: { day: Day }) {
             <p className="shrink-0 text-right text-sm font-semibold whitespace-nowrap tabular-nums sm:w-24 sm:text-base">
               {formatDuration(seconds)}
             </p>
-          </li>
+          </GameMenu>
         ))}
       </ul>
     </section>

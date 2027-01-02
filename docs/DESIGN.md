@@ -49,10 +49,17 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `ShopShelf`                                  | `src/features/shop/shop-shelf.tsx`          | Fileira da Loja: a capa cresce com trailer e detalhes, sem cobrir as outras       |
 | `PriceTag`                                   | `src/features/shop/price.tsx`               | Preço, com desconto em destaque. Some quando a Steam não informa                  |
 | `PlayTogether`                               | `src/features/family/play-together.tsx`     | Escolha de quem vai jogar e os jogos que dão para esse grupo                      |
+| `Purchases`                                  | `src/features/family/purchases.tsx`         | Próximas compras da família: desejos e sugestões, uma vez cada jogo               |
+| `Tiles`, `GroupTabs`                         | `src/features/family/tiles.tsx`             | Uma linha de capas com o resto a pedido, e grupos em abas                         |
+| `GameMenu`, `MenuButton`                     | `src/features/games/game-menu.tsx`          | Menu do botão direito e botão de opções do toque. Use em todo jogo do site        |
+| `WishMark`                                   | `src/features/wishes/wish-mark.tsx`         | Etiqueta "Na lista de desejos" na capa                                            |
+| `StoreSearch`                                | `src/features/shop/store-search.tsx`        | Busca de jogos da Steam por nome, na Loja                                         |
+| `Notice`                                     | `src/features/version/notice.tsx`           | Aviso no canto da tela: versão nova e preços                                      |
+| `GameNews`                                   | `src/features/home/game-news.tsx`           | Anúncios dos jogos que a pessoa está jogando                                      |
 | `StoreNews`, `FamilyPicks`, `HistorySummary` | `src/features/home/`                        | Blocos do Início, um por aba, com o botão `GoTo` até ela                          |
 | `Halves`, `Continue`, `SimilarTo`            | `src/features/home/`                        | Topo do Início ao meio: último jogo (ou parecidos, se zerado) e novidades da Loja |
 | `Similar`                                    | `src/features/shop/similar.tsx`             | Na Loja, parecidos com o que a pessoa zerou ou jogou                              |
-| `GroupSections`                              | `src/features/family/group-sections.tsx`    | Página Família: gosto em comum, próximos, compras e Jogos Bestas                  |
+| `GroupSections`                              | `src/features/family/group-sections.tsx`    | Página Família: visão geral, jogos em comum e Jogos Bestas                        |
 | `LibraryFamily`                              | `src/features/games/library-family.tsx`     | Números e membros da família na Biblioteca; escolher uma pessoa filtra a lista    |
 | `SteamLink`                                  | `src/features/shop/steam-link.tsx`          | Botão da Loja que abre o jogo na Steam                                            |
 | `Showcase`, `Tags`                           | `src/features/home/showcase.tsx`            | Capa que se expande com o mouse, e gêneros                                        |
@@ -61,7 +68,7 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `GameBanner`                                 | `src/components/game-banner.tsx`            | Banner largo; no celular ou sem banner, a capa horizontal                         |
 | `GameCapsule`                                | `src/components/game-capsule.tsx`           | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia        |
 | `LibraryCard`                                | `src/features/games/library-card.tsx`       | Jogo na Biblioteca, com progresso das conquistas                                  |
-| `StatusBand`, `StatusMenu`                   | `src/features/games/game-status.tsx`        | Faixa de estado no pé da capa, e menu do botão direito que o muda                 |
+| `StatusBand`, `StatusItems`                  | `src/features/games/game-status.tsx`        | Faixa de estado no pé da capa, e os itens de estado do `GameMenu`                 |
 | `Avatar`, `Owners`                           | `src/features/family/owners.tsx`            | Pessoa da família; donos e cópias de um jogo                                      |
 | `CollectorNotice`                            | `src/features/account/collector-notice.tsx` | Aviso de que a tela precisa de uma versão do coletor (`src/lib/collector.ts`)     |
 | `VersionNotices`, `VersionFooter`            | `src/features/version/notices.tsx`          | Aviso de versão nova, embaixo à direita, e versões no rodapé                      |
@@ -76,7 +83,7 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 
 - **Sem caixa por padrão.** Título, espaço e linha fina separam. `card` só quando o conteúdo é uma peça única.
 - **Capa horizontal sempre inteira**, sem texto por cima, a não ser a faixa de estado. Até cerca de 500 px de largura, para não borrar.
-- **Menu sempre no topo**, na horizontal. O traço roxo marca a página atual. No celular, as cinco páginas ficam em uma barra fixa embaixo, e o resto, atrás de um botão no topo. Menus, filtros e painéis abrem por cima da barra.
+- **Menu sempre no topo**, na horizontal. O traço roxo marca a página atual. No celular, as seis páginas ficam em uma barra fixa embaixo, e o resto, atrás de um botão no topo. Menus, filtros e painéis abrem por cima da barra.
 - **Fileira sem barra de rolagem.** Cabe um número inteiro de capas, com setas nas margens e marcadores de página. Abaixo de 1024 px, as setas ficam ao lado dos marcadores.
 - **Estado do jogo** na Biblioteca e no Início: faixa opaca no pé da capa, com ícone. Roxo para finalizado, roxo claro para quero jogar, branco para em andamento, grafite para pausado e preto para abandonado. Sem estado, nada aparece. Muda pelo botão direito ou segurando o dedo, e a página do jogo sempre tem a lista visível.
 - **Imagem da Steam** só por `GameCover`, `GameCapsule` e `GameBanner`: eles trocam a que falha e reservam o espaço. Miniatura de até 146 px usa `small`.
@@ -95,7 +102,7 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
 - **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta na fileira, para não ser cortada.
-- **Prévia da Loja** (`ShopShelf`): a capa cresce para o lado, dentro da fileira, e ocupa duas vagas; as vizinhas à vista encolhem e continuam inteiras. A altura da fileira não muda. No toque, a prévia abre em um painel embaixo (`useTouchPreview`), com o botão da Steam.
+- **Prévia da Loja** (`ShopShelf`): a capa cresce para o lado, dentro da fileira, e ocupa duas vagas; as vizinhas à vista encolhem e continuam inteiras. A altura da fileira não muda. No toque, a prévia abre em um painel embaixo (`useTouchPreview`), com o menu do jogo e o botão da Steam.
 - **Vitrine** nas fileiras do Início, da Família e dos parecidos da Loja: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre. Jogos da loja são a exceção: usam o painel de baixo.
 - **Largura:** `max-w-page` em toda página e no menu. Até o Full HD, 104rem; acima, cresce com a tela e mantém as margens. Telas grandes usam `3xl` (Quad HD), `4xl` (ultralarga) e `5xl` (4K): ganham mais capas por linha, não capas enormes. Texto corrido continua com até 70 letras por linha.
 - Confira em 390, 820, 1440, 1920 e 2560 px de largura, só com o teclado, e com nomes de jogo compridos.

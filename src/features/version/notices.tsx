@@ -1,52 +1,22 @@
 "use client";
 
-import { XIcon } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAccount } from "@/features/account/account";
+import { WishNotices } from "@/features/wishes/wish-notices";
 import { loadMe } from "@/lib/api";
 import { opensFromSite, outdated, UPDATE_LINK } from "@/lib/collector";
 import { DOWNLOAD } from "@/lib/links";
 import { SITE_VERSION } from "@/lib/version";
 
+import { Notice } from "./notice";
 import { useUpdates } from "./use-updates";
 
 const DISMISSED = "aviso-versao";
 const POLL = 5_000;
 /** Tempo para baixar e trocar. Depois disso, oferece o caminho manual. */
 const PATIENCE = 3 * 60_000;
-
-function Notice({
-  title,
-  children,
-  action,
-  onClose,
-}: {
-  title: string;
-  children: ReactNode;
-  action?: ReactNode;
-  onClose: () => void;
-}) {
-  return (
-    <div className="relative flex flex-col items-start gap-2.5 rounded-lg border bg-card p-3 pr-11 text-sm shadow-lg transition-[opacity,translate] duration-250 ease-out starting:translate-y-3 starting:opacity-0">
-      <div className="flex flex-col gap-1">
-        <p className="font-semibold">{title}</p>
-        <p className="text-muted-foreground">{children}</p>
-      </div>
-      {action}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Fechar aviso: ${title}`}
-        className="absolute top-1 right-1"
-        onClick={onClose}
-      >
-        <XIcon aria-hidden />
-      </Button>
-    </div>
-  );
-}
 
 function CollectorUpdate({ version, onClose }: { version: string; onClose: () => void }) {
   const { me, setDevices } = useAccount();
@@ -109,7 +79,7 @@ function CollectorUpdate({ version, onClose }: { version: string; onClose: () =>
   );
 }
 
-/** Avisos discretos de versão nova, um para o site e outro para o coletor. */
+/** Avisos discretos: preços da lista de desejos e versão nova do site e do coletor. */
 export function VersionNotices() {
   const latest = useUpdates();
   // Fechar vale para aquela versão: a próxima avisa de novo.
@@ -136,6 +106,7 @@ export function VersionNotices() {
       role="status"
       className="fixed right-4 bottom-18 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 md:bottom-4"
     >
+      <WishNotices />
       {latest.site !== SITE_VERSION && !dismissed.includes(site) && (
         <Notice
           title="Site atualizado"

@@ -20,6 +20,8 @@ export type Way =
   | { kind: "missing"; copies: number; missing: number };
 type Play = SharedGame & { way: Way };
 
+const missingIn = ({ way }: Play) => (way.kind === "missing" ? way.missing : 0);
+
 /** Como os escolhidos jogariam. null quando o jogo é de uma pessoa só ou ainda não se sabe. */
 export function wayToPlay(game: SharedGame, members: Member[]): Way | null {
   const { modes, owners } = game;
@@ -52,9 +54,10 @@ export function choosePlays(people: Person[], games: SharedGame[]) {
     .map(({ game }) => game);
   return {
     ready: ranked.filter(({ way }) => way.kind !== "missing").slice(0, LIMITS.ready),
-    /** Bloqueado fica de fora: não bastaria qualquer um comprar. */
+    /** Os que pedem menos cópias primeiro. Bloqueado fica de fora: não bastaria qualquer um comprar. */
     almost: ranked
-      .filter((game) => isShared(game) && game.way.kind === "missing" && game.way.missing === 1)
+      .filter((game) => isShared(game) && game.way.kind === "missing")
+      .sort((a, b) => missingIn(a) - missingIn(b))
       .slice(0, LIMITS.almost),
     /** Jogos cujas formas de jogar a loja ainda não informou. */
     unread: real.filter(({ modes }) => modes === null).length,

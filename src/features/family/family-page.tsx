@@ -12,7 +12,7 @@ import { Page, Section } from "@/features/shell/page";
 import { DealsProvider, NewProvider, SillyProvider, TopProvider } from "@/features/shop/data";
 import { collectorState } from "@/lib/collector";
 
-import { type FamilyResponse, GroupProvider, useFamily } from "./data";
+import { type FamilyResponse, GroupProvider, useFamily, WishlistProvider } from "./data";
 import { readGames } from "./family";
 import { GroupSections } from "./group-sections";
 import { StaleFamily } from "./stale-family";
@@ -51,7 +51,9 @@ function Connected({ data }: { data: FamilyResponse & { family: object } }) {
           <TopProvider>
             <SillyProvider>
               <StaleFamily observedAt={data.family.observedAt} />
-              <GroupSections members={data.family.members} games={games} />
+              <WishlistProvider>
+                <GroupSections members={data.family.members} games={games} />
+              </WishlistProvider>
             </SillyProvider>
           </TopProvider>
         </NewProvider>

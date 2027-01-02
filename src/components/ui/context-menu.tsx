@@ -29,7 +29,7 @@ function ContextMenuContent({
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Positioner
-        className="z-30 outline-none"
+        className="z-60 outline-none"
         collisionPadding={{ top: 72, right: 12, bottom: 12, left: 12 }}
       >
         <ContextMenuPrimitive.Popup
@@ -46,7 +46,7 @@ function ContextMenuContent({
 }
 
 const ITEM =
-  "flex min-h-9 cursor-default items-center gap-2.5 rounded-md px-2.5 text-sm outline-none select-none data-highlighted:bg-foreground/10 pointer-coarse:min-h-11 [&>svg]:size-4 [&>svg]:shrink-0"
+  "flex min-h-9 cursor-default items-center gap-2.5 rounded-md px-2.5 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-foreground/10 pointer-coarse:min-h-11 [&>svg]:size-4 [&>svg]:shrink-0"
 
 function ContextMenuItem({
   className,
@@ -55,6 +55,20 @@ function ContextMenuItem({
   return (
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
+      className={cn(ITEM, className)}
+      {...props}
+    />
+  )
+}
+
+function ContextMenuLinkItem({
+  className,
+  ...props
+}: ContextMenuPrimitive.LinkItem.Props) {
+  return (
+    <ContextMenuPrimitive.LinkItem
+      data-slot="context-menu-link-item"
+      closeOnClick
       className={cn(ITEM, className)}
       {...props}
     />
@@ -121,6 +135,7 @@ export {
   ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuLinkItem,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuLabel,

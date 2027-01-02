@@ -22,6 +22,7 @@ import { inPeriod, type Period, summarize } from "@/features/history/stats";
 import { Page, Section } from "@/features/shell/page";
 import { useFreshSessions } from "@/features/history/use-fresh";
 import { useSessions } from "@/features/history/sessions";
+import { WishMark } from "@/features/wishes/wish-mark";
 import type { PlaySession } from "@/lib/api";
 import { playUrl, storeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,8 @@ import {
 import { CampaignNote } from "./finished-question";
 import { GameChoices } from "./game-card";
 import { placeHref, returnToPlace } from "./library-place";
+import { GameMenu, MenuButton } from "./game-menu";
+import { StoreGame } from "./store-game";
 import type { AchievementsResponse, LocalEvent, StoreResponse } from "./types";
 import { useCatalog } from "./use-catalog";
 import { type GameData, useGameData } from "./use-game-data";
@@ -99,7 +102,13 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
   return (
     <div className="flex flex-col gap-3">
       <BackLink />
-      <div className="overflow-hidden rounded-lg bg-card">
+      <GameMenu
+        game={game}
+        details={false}
+        button={null}
+        render={<div />}
+        className="overflow-hidden rounded-lg bg-card"
+      >
         {/* O espaço fica reservado enquanto a loja responde: a página não pula. */}
         {store.status === "loading" && <Skeleton className={cn("rounded-none", BANNER)} />}
         {store.status !== "loading" && (
@@ -139,11 +148,13 @@ function Hero({ game, store }: { game: Game; store: GameData<StoreResponse> }) {
                 Ver na loja
               </a>
               {game.canChoose && <GameChoices game={game} className="w-56" />}
+              <MenuButton always game={game} className="bg-secondary" />
+              <WishMark appId={game.appId} className="self-center px-0 text-sm" />
             </div>
             {game.canChoose && <CampaignNote game={game} />}
           </div>
         </div>
-      </div>
+      </GameMenu>
     </div>
   );
 }
@@ -500,22 +511,8 @@ export function GameDetails() {
       </Page>
     );
   }
-  if (!game) {
-    return (
-      <Page
-        title="Jogo não encontrado"
-        about="Não há registro deste jogo na sua conta nem na sua família."
-      >
-        <Link
-          href="/biblioteca"
-          prefetch={false}
-          className={buttonVariants({ size: "lg", className: "self-start" })}
-        >
-          Ver a biblioteca
-        </Link>
-      </Page>
-    );
-  }
+  // Nem da conta nem da família: pode ser um jogo à venda.
+  if (!game) return <StoreGame key={appId} appId={appId} />;
   return (
     <Loaded
       key={appId}

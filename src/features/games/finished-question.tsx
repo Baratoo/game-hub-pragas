@@ -1,6 +1,7 @@
 "use client";
 
 import { GameCover } from "@/components/game-cover";
+import { GameMenu } from "@/features/games/game-menu";
 import { GameLink, gameTitle } from "@/components/game-link";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/features/shell/page";
@@ -58,7 +59,12 @@ export function FinishedQuestions({ games }: { games: Game[] }) {
     >
       <ul className="grid gap-x-10 gap-y-5 md:grid-cols-2 xl:grid-cols-3 4xl:grid-cols-6">
         {asked.map((game) => (
-          <li key={game.appId} className="group/game relative flex items-start gap-3">
+          <GameMenu
+            game={game}
+            button="absolute top-1 left-1 z-10 size-8"
+            key={game.appId}
+            className="group/game relative flex items-start gap-3"
+          >
             <GameCover src={game.imageUrl} small className="w-32" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div>
@@ -74,7 +80,7 @@ export function FinishedQuestions({ games }: { games: Game[] }) {
                 <Answers game={game} />
               </div>
             </div>
-          </li>
+          </GameMenu>
         ))}
       </ul>
     </Section>

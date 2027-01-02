@@ -9,7 +9,8 @@ import { GameLink, gameTitle } from "@/components/game-link";
 import { heroImage } from "@/components/steam-image";
 import { buttonVariants } from "@/components/ui/button";
 import { ChoiceFailed, FavoriteButton, useChoice } from "@/features/games/game-card";
-import { StatusBand, StatusMenu } from "@/features/games/game-status";
+import { GameMenu } from "@/features/games/game-menu";
+import { StatusBand } from "@/features/games/game-status";
 import { lastPlayedAt, playedSeconds, statusOf } from "@/features/games/library";
 import type { LocalGame } from "@/features/games/types";
 import { formatDate, formatDuration, formatHours } from "@/features/history/format";
@@ -22,15 +23,15 @@ import { HALF } from "./halves";
 import { Tags, useStoreDetails } from "./showcase";
 import { SimilarTo } from "./similar-to";
 
-const CARD = "relative flex flex-col overflow-hidden rounded-lg bg-card";
+const CARD = "flex flex-col overflow-hidden rounded-lg bg-card";
 
 /** O estado muda pelo botão direito no cartão inteiro, como na Biblioteca. */
-function GameMenu({ game, children }: { game: LocalGame; children: ReactNode }) {
+function StatusCard({ game, children }: { game: LocalGame; children: ReactNode }) {
   const { failed, choose } = useChoice(game);
   return (
-    <StatusMenu
+    <GameMenu
       game={game}
-      onChoose={(status) => choose({ status })}
+      status={{ game, onChoose: (status) => choose({ status }) }}
       render={<div />}
       className={CARD}
     >
@@ -40,7 +41,7 @@ function GameMenu({ game, children }: { game: LocalGame; children: ReactNode }) 
           <ChoiceFailed />
         </div>
       )}
-    </StatusMenu>
+    </GameMenu>
   );
 }
 
@@ -133,7 +134,13 @@ export function Continue({
       action={!finished && <GoTo href="/biblioteca">Abrir a Biblioteca</GoTo>}
       className={HALF}
     >
-      {game ? <GameMenu game={game}>{card}</GameMenu> : <div className={CARD}>{card}</div>}
+      {game ? (
+        <StatusCard game={game}>{card}</StatusCard>
+      ) : (
+        <GameMenu game={played} render={<div />} className={CARD}>
+          {card}
+        </GameMenu>
+      )}
       {game && finished ? <SimilarTo game={game} /> : children}
     </Section>
   );

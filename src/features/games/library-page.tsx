@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { GameLink } from "@/components/game-link";
+import { GameMenu } from "./game-menu";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFamily } from "@/features/family/data";
@@ -190,12 +191,17 @@ function RecentEvents({ events }: { events: LocalEvent[] }) {
     >
       <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3 4xl:grid-cols-6">
         {(all ? recent : recent.slice(0, FIRST_EVENTS)).map((event) => (
-          <li key={eventKey(event)} className="relative flex items-center gap-3">
+          <GameMenu
+            key={eventKey(event)}
+            game={event}
+            button="absolute top-1 left-1 z-10 size-8"
+            className="flex items-center gap-3"
+          >
             <GameCover src={event.imageUrl} small className="w-24" />
             <EventText event={event}>
               <GameLink game={event} className="font-semibold" />
             </EventText>
-          </li>
+          </GameMenu>
         ))}
       </ul>
       {!all && recent.length > FIRST_EVENTS && (

@@ -7,7 +7,7 @@ import { type ReactElement, type ReactNode, use, useEffect, useRef, useState } f
 import { GameCover } from "@/components/game-cover";
 import { gameTitle } from "@/components/game-link";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MenuOpen } from "@/features/games/game-status";
+import { MenuOpen } from "@/features/games/game-menu";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 

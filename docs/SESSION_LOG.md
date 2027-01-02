@@ -479,6 +479,21 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Publicado depois:** site 0.1.99, versão `5cffd013`, com autorização e sem migration. Páginas no ar e API fechada sem entrada; nenhuma conta foi usada.
 - **Próximo passo:** favoritar um jogo no Início com uma conta real e conferir que as novidades ficam no lugar.
 
+## 01/01/2027: Lista de desejos da família e novidades dos jogos (GH-097, GH-098)
+
+- **Feito:** pesquisa de funcionalidades novas e as duas primeiras: a lista de desejos da família, na página Família, e as novidades dos jogos, no Início. Migration `0014`, que só cria tabelas.
+- **Decisão:** D-040.
+- **Não comprovado:** a leitura de uma lista de desejos real e o processamento na Cloudflare.
+- **Próximo passo:** aplicar a migration, publicar, com autorização, e conferir com as contas reais.
+
+## 01/01/2027: Lista de desejos própria e página Família (GH-100, GH-101)
+
+- **Feito:** página Desejos, menu do botão direito em todo jogo do site, busca por nome, aviso automático de promoção e página Família reorganizada (GH-101). O coração e o preço desejado da primeira versão saíram antes de publicar. Migration `0015`, que só cria tabelas.
+- **Decisão:** D-042. A D-041 está reservada a um trabalho em paralelo.
+- **Validações:** lint, formatação, typecheck, testes, build e e2e em computador e celular. O fluxo também rodou com o servidor de verdade e preços reais da Steam, com pessoas fictícias.
+- **Não comprovado:** contas reais, lista aberta na Steam e processamento na Cloudflare.
+- **Próximo passo:** integrar, aplicar as migrations `0014` e `0015` e publicar, cada passo com autorização.
+
 ## 01/01/2027: Rapidez, celular e avisos (GH-095, GH-096, GH-099)
 
 - **Feito:** as melhorias que não mexem no banco, escolhidas a partir de uma análise do projeto pedida por um dos responsáveis.

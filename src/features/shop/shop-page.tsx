@@ -28,6 +28,7 @@ import { pickItem } from "./pick-item";
 import { PriceTag } from "./price";
 import { type ShelfItem, ShopShelf } from "./shop-shelf";
 import { Similar } from "./similar";
+import { StoreSearch } from "./store-search";
 import { chooseGames, readTaste, searchesFor } from "./taste";
 
 const TRENDING = 12;
@@ -139,6 +140,7 @@ function Shop() {
   }
   return (
     <Page title="Loja" hideTitle>
+      <StoreSearch itemOf={publicItem} />
       {!choice ? (
         <Loading label="Escolhendo os destaques…" className="h-96 lg:h-140" />
       ) : (
