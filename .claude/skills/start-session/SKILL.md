@@ -9,8 +9,8 @@ description: Inicia uma sessão no Game Hub Pragas. Use quando alguém abrir o p
 
 Uma vez por sessão. Releia só o que mudou no Git ou não está mais no contexto.
 
-- `docs/CURRENT_STATE.md`: inteiro.
-- `docs/BACKLOG.md`: a tabela "Visão geral". Depois, só a seção da tarefa escolhida e, se preciso, das dependências (procure por `### GH-000`).
+- **Pedido já definido:** `docs/INDEX.md` inteiro, o bloco "O que está aberto" dos comandos dele e as seções que ele aponta para o assunto.
+- **Pedido em aberto**, como "o que fazer agora": `docs/CURRENT_STATE.md` inteiro e a tabela "Visão geral" do `docs/BACKLOG.md`. Escolhida a tarefa, leia só a seção dela e, se preciso, das dependências.
 - `docs/WORKFLOW.md` e os demais: só a seção necessária, quando surgir a dúvida.
 
 ## 2. Verificar o Git

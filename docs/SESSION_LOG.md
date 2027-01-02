@@ -502,3 +502,11 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Validações:** lint, formatação, typecheck, testes unitários e do servidor, build e testes e2e em computador e celular.
 - **Não comprovado:** contas reais, um celular de verdade e o processamento na Cloudflare.
 - **Próximo passo:** na Loja, "Não tenho interesse", que pede uma tabela nova, depois da Lista de Desejos; em seguida, estatísticas.
+
+## 02/01/2027: Índice por assunto na documentação
+
+- **Feito:** `docs/INDEX.md`, que liga cada assunto às tarefas, decisões e pastas do código, com comandos para ler só a seção certa. O início de sessão passa a usá-lo quando o pedido já está definido.
+- **Medido:** o que uma conversa lê no início cai de 29,6 mil para 18 mil caracteres quando o pedido já está definido. Sem pedido definido, continua em cerca de 30 mil, porque a situação completa é necessária.
+- **Não feito:** nenhum notebook foi movido, resumido ou apagado, e nenhum plugin de memória foi instalado.
+- **Não comprovado:** o uso em conversas novas, nos dois computadores.
+- **Próximo passo:** manter o índice em dia ao encerrar cada tarefa (`finish-session`).

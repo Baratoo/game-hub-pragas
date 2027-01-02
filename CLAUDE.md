@@ -10,8 +10,8 @@ Estas regras valem para qualquer colaborador e **prevalecem sobre skills, plugin
 
 Use a skill `start-session` uma vez, no início da sessão. Ela cobre:
 
-1. Ler `docs/CURRENT_STATE.md` e, no `docs/BACKLOG.md`, só a visão geral e as tarefas relevantes.
-2. Ler outros documentos só quando a tarefa pedir (veja o mapa abaixo).
+1. Com pedido definido, achar o assunto em `docs/INDEX.md` e ler só o que ele aponta. Sem pedido definido, ler `docs/CURRENT_STATE.md` e a visão geral do `docs/BACKLOG.md`.
+2. Não abrir inteiros `BACKLOG.md`, `RESEARCH.md`, `DECISIONS.md` e `SESSION_LOG.md`: são longos.
 3. Verificar a branch, o estado do Git e, com `git fetch`, o que há de novo no remoto.
 4. Identificar alterações locais, trabalho simultâneo e possíveis conflitos.
 5. Recomendar a próxima tarefa conforme prioridade e dependências.
@@ -70,6 +70,7 @@ O repositório é público. Nunca versione senhas, tokens, chaves ou `.env`. Nã
 
 | Preciso saber                          | Arquivo                  |
 | -------------------------------------- | ------------------------ |
+| Onde está cada assunto                 | `docs/INDEX.md`          |
 | Situação atual e próximos passos       | `docs/CURRENT_STATE.md`  |
 | Tarefas e critérios                    | `docs/BACKLOG.md`        |
 | Regras de Git, testes e segurança      | `docs/WORKFLOW.md`       |
