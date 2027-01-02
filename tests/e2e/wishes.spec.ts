@@ -189,6 +189,11 @@ test("põe e tira pelo menu, mostra na hora e continua salvo ao recarregar", asy
   await choose(card, isMobile, ADD);
   await expect(mark).toBeVisible();
   await expect.poll(() => state.items.length).toBe(1);
+  await expect(page.getByText("Jogo 30 foi para a sua lista de desejos")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Abrir Desejos" })).toHaveAttribute(
+    "href",
+    "/desejos",
+  );
   await page.reload();
   await expect(mark).toBeVisible();
   // O mesmo jogo fica marcado em qualquer lugar da página.
@@ -279,6 +284,21 @@ test("vale na pesquisa, nos parecidos e na página do jogo; comprado não entra"
   await expect(page.getByRole("heading", { name: "Jogo não encontrado" })).toBeVisible();
 });
 
+test("a confirmação desfaz e some sozinha", async ({ page, isMobile }) => {
+  const state = await serve(page);
+  await page.goto("/loja");
+  const card = cardOf(page, "Jogo 30");
+  const notice = page.getByText("Jogo 30 foi para a sua lista de desejos");
+  await choose(card, isMobile, ADD);
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await expect(notice).toHaveCount(0);
+  await expect.poll(() => state.items.length).toBe(0);
+  await choose(card, isMobile, ADD);
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveCount(0, { timeout: 12_000 });
+  await expect.poll(() => state.items.length).toBe(1);
+});
+
 test("falha ao salvar desfaz a marca e avisa", async ({ page, isMobile }) => {
   const state = await serve(page);
   state.offline = true;
@@ -287,6 +307,7 @@ test("falha ao salvar desfaz a marca e avisa", async ({ page, isMobile }) => {
   await choose(card, isMobile, ADD);
   await expect(page.getByText("Não foi possível salvar.")).toBeVisible();
   await expect(card.getByText("Na lista de desejos")).toHaveCount(0);
+  await expect(page.getByText(/foi para a sua lista/)).toHaveCount(0);
   state.offline = false;
   await choose(card, isMobile, ADD);
   await expect(card.getByText("Na lista de desejos").first()).toBeVisible();

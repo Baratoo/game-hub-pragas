@@ -370,6 +370,7 @@ Prioridade: P1 · Status: Em revisão · Depende de: GH-070, GH-097
 Página Desejos, com a lista de cada pessoa guardada no site.
 
 - [x] Menu do botão direito em todo jogo do site, com adicionar, remover, detalhes e Steam; no toque, botão de opções. Falha desfaz a marca e avisa
+- [x] Confirmação no canto da tela ao adicionar, com atalho para a lista e Desfazer
 - [x] Busca por nome na Loja e página para jogo que a pessoa não tem
 - [x] Preço, desconto, menor preço visto pelo site, loja, data de adição e hora da leitura
 - [x] Aviso automático quando um jogo da lista entra em promoção, um por promoção, até a pessoa marcar como lido
