@@ -511,3 +511,10 @@ Modelo: data e título; o que foi feito; validações; decisões; próximo passo
 - **Não feito:** nenhum notebook foi movido, resumido ou apagado, e nenhum plugin de memória foi instalado.
 - **Não comprovado:** o uso em conversas novas, nos dois computadores.
 - **Próximo passo:** atualizar o índice a cada publicação do site.
+
+## 02/01/2027: Publicação do site 0.1.104 (GH-095 a GH-101)
+
+- **Feito:** com autorização, as migrations `0014` e `0015` e o site 0.1.104, versão `8808db17`, com os Pull Requests 90, 91 e 92.
+- **Conferido:** as seis páginas abrem, um endereço errado dá 404 e a API responde 401 sem entrada. O Início carregou com uma conta conectada, sem erros.
+- **Não comprovado:** as outras páginas com contas reais, um celular de verdade e o processamento na Cloudflare.
+- **Próximo passo:** os responsáveis adicionarem um jogo aos Desejos e abrirem o site no celular.
