@@ -5,6 +5,7 @@ import { useState } from "react";
 import { GameCover } from "@/components/game-cover";
 import { gameTitle } from "@/components/game-link";
 import { Skeleton } from "@/components/ui/skeleton";
+import { GameMenu } from "@/features/games/game-menu";
 import { formatAgo } from "@/features/games/steam-sync";
 import { LoadError } from "@/features/history/messages";
 import { Section } from "@/features/shell/page";
@@ -54,7 +55,12 @@ function NewsList() {
   return (
     <ul aria-label="Novidades dos seus jogos" className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
       {data.items.map((item) => (
-        <li key={item.url} className="group/game relative flex min-w-0 items-center gap-4">
+        <GameMenu
+          game={item}
+          button="absolute top-1 left-1 z-10 size-8"
+          key={item.url}
+          className="group/game relative flex min-w-0 items-center gap-4"
+        >
           <GameCover src={item.imageUrl} small className="w-28 shrink-0 sm:w-36" />
           <div className="min-w-0">
             <h3 className="line-clamp-2 font-semibold wrap-anywhere">
@@ -76,7 +82,7 @@ function NewsList() {
               {item.patch ? "Atualização" : "Anúncio"}, {formatAgo(item.at, now)}
             </p>
           </div>
-        </li>
+        </GameMenu>
       ))}
     </ul>
   );

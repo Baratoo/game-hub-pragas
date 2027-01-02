@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Member } from "@/features/family/data";
 import type { SharedGame } from "@/features/family/family";
-import { chooseWishes, wishText } from "@/features/family/wishlist";
+import { choosePurchases, copiesToBuy, PURCHASE_FILTERS } from "@/features/family/wishlist";
 import type { ShopGame } from "@/features/shop/data";
 
 const NOW = 1_800_000_000;
@@ -21,21 +21,22 @@ const game = (appId: number, percent = 0, change: Partial<ShopGame> = {}): ShopG
   price: { now: 50, before: 100, percent, endsAt: NOW + 1000 },
   ...change,
 });
-const choose = (games: [ShopGame, string[]][], family: SharedGame[] = []) =>
-  chooseWishes(
-    {
-      people: [],
-      pending: 0,
-      games: games.map(([item, wantedBy]) => ({ game: item, wantedBy })),
-    },
+const choose = (
+  games: [ShopGame, string[]][],
+  family: SharedGame[] = [],
+  suggestions: ShopGame[] = [],
+) =>
+  choosePurchases(
+    games.map(([item, wantedBy]) => ({ game: item, wantedBy })),
     [ana, bia],
     family,
+    suggestions,
     NOW,
   );
 const ids = (games: { appId: number }[]) => games.map(({ appId }) => appId);
 
-describe("lista de desejos da família", () => {
-  it("põe cada jogo em um grupo só, com o maior desconto primeiro", () => {
+describe("próximas compras da família", () => {
+  it("põe cada jogo uma vez só: quem mais quer, promoções, sugestões e o resto", () => {
     const owned = { appId: 5, excluded: 0, owners: [bia] } as unknown as SharedGame;
     const blocked = { appId: 4, excluded: 1, owners: [bia] } as unknown as SharedGame;
     const choice = choose(
@@ -49,24 +50,29 @@ describe("lista de desejos da família", () => {
         [game(6, 50), ["9"]],
       ],
       [owned, blocked],
+      [game(8), game(7, 90), game(3, 90)],
     );
-    expect(ids(choice.together)).toEqual([3]);
-    expect(ids(choice.deals)).toEqual([2, 1]);
+    expect(ids(choice.items)).toEqual([3, 2, 1, 8, 7, 4]);
     expect(ids(choice.owned)).toEqual([5]);
-    expect(ids(choice.others)).toEqual([4]);
+    const { many, deals } = PURCHASE_FILTERS;
+    expect(ids(choice.items.filter((item) => many.test(item)))).toEqual([3]);
+    expect(ids(choice.items.filter((item) => deals.test(item, NOW)))).toEqual([3, 2, 1, 7]);
   });
 
-  it("diz quem quer e se dá para compartilhar", () => {
-    const text = (item: ShopGame) => wishText({ ...item, wantedBy: [ana, bia] }, NOW);
-    expect(text(game(1))).toBe("Você e Bia querem. Dá para compartilhar na família");
-    expect(text(game(1, 0, { familySharing: false }))).toContain("não compartilha");
-    expect(text(game(1, 0, { releasedAt: NOW + 10 }))).toContain("Ainda não lançado");
+  it("diz quantas cópias comprar", () => {
+    const coop = { tags: [1685] };
+    expect(copiesToBuy(game(1), NOW)).toBe("Uma cópia serve à família, um por vez");
+    expect(copiesToBuy(game(1, 0, coop), NOW)).toBe("Juntos ao mesmo tempo: 2 cópias");
+    expect(copiesToBuy(game(1, 0, coop), NOW, 3)).toBe("Juntos ao mesmo tempo: 3 cópias");
+    expect(copiesToBuy(game(1, 0, { familySharing: false }), NOW)).toContain("não compartilha");
+    expect(copiesToBuy(game(1, 0, { free: true }), NOW)).toBe("Cada um baixa o seu");
+    expect(copiesToBuy(game(1, 0, { releasedAt: NOW + 10 }), NOW)).toBe("Ainda não lançado");
   });
 
   it("desconto vencido não conta como promoção, e diz quantos ficaram de fora", () => {
     const old = game(1, 50, { price: { now: 50, before: 100, percent: 50, endsAt: NOW - 1 } });
-    expect(ids(choose([[old, ["1"]]]).deals)).toEqual([]);
-    const many = Array.from({ length: 30 }, (_, i): [ShopGame, string[]] => [game(i + 1), ["1"]]);
+    expect(ids(choose([[old, ["1"]], [game(2, 10), ["1"]]]).items)).toEqual([2, 1]); // prettier-ignore
+    const many = Array.from({ length: 66 }, (_, i): [ShopGame, string[]] => [game(i + 1), ["1"]]);
     expect(choose(many).hidden).toBe(6);
   });
 });

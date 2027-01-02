@@ -53,6 +53,12 @@ export async function startFakeSteam() {
     extra: {} as Record<number, number>,
     /** Listas de desejos públicas. Sem entrada, a Steam responde vazio, como na lista fechada. */
     wishlists: {} as Record<string, { appid: number; priority: number; date_added: number }[]>,
+    /** Preço e desconto por jogo, em centavos. Sem entrada, a loja não informa o preço. */
+    prices: {} as Record<number, [now: number, percent: number]>,
+    /** Fim das promoções. null: a loja não informa. */
+    dealEnd: null as number | null,
+    /** Nomes pesquisados na loja. */
+    searched: [] as string[],
     /** Anúncios por jogo. */
     news: {} as Record<number, object[]>,
   };
@@ -102,6 +108,20 @@ export async function startFakeSteam() {
       // Como a loja de verdade: a lista só vem dentro de "basic".
       const data = url.searchParams.get("filters") === "basic" ? { dlc: [801, 999] } : {};
       return send({ [id]: { success: true, data } });
+    }
+    if (url.pathname === "/api/IStoreQueryService/SearchSuggestions/v1/") {
+      const input = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
+        search_term: string;
+      };
+      state.searched.push(input.search_term);
+      if (input.search_term === "nada") return send({ response: {} });
+      const item = (appid: number, type = 0) => ({
+        appid,
+        type,
+        name: `Achado ${appid}`,
+        assets: { asset_url_format: `steam/apps/${appid}/${"$"}{FILENAME}`, header: "header.jpg" },
+      });
+      return send({ response: { store_items: [item(8301), item(8302, 4)] } });
     }
     if (url.pathname.startsWith("/api/")) {
       const method = url.pathname.split("/")[3];
@@ -276,6 +296,12 @@ export async function startFakeSteam() {
     const found = ids.filter(({ appid }) => appid !== 999);
     const store_items = found.map(({ appid }) => ({
       appid,
+      best_purchase_option: state.prices[appid] && {
+        final_price_in_cents: String(state.prices[appid][0]),
+        original_price_in_cents: "10000",
+        discount_pct: state.prices[appid][1],
+        active_discounts: state.dealEnd ? [{ discount_end_date: state.dealEnd }] : [],
+      },
       success: 1,
       type: appid === 72 ? 6 : 0,
       tagids: [appid * 10, 5, 6],

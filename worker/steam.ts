@@ -509,6 +509,17 @@ export async function queryShop(
   return items.flatMap(shopGameOf);
 }
 
+/** Jogos da loja pelo nome, na ordem da Steam. É a mesma busca da caixa de pesquisa da loja. */
+export async function searchByName(searchUrl: string, name: string, count: number) {
+  const items = await callStore<{ store_items?: StoreItem[] }>(searchUrl, {
+    search_term: name,
+    max_results: count,
+    data_request: SHOP_DATA,
+  });
+  // Sem resultado, a Steam não manda a lista.
+  return (items?.store_items ?? []).flatMap(shopGameOf);
+}
+
 /** Jogos com mais gente jogando no mundo, na ordem da Steam. */
 export async function fetchMostPlayed(playedUrl: string, count: number) {
   const answer = await callStore<{ ranks?: { item?: StoreItem }[] }>(playedUrl, {

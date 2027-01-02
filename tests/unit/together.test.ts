@@ -77,7 +77,7 @@ it("cópia de quem não vai jogar só vale quando o jogo é compartilhado", () =
   expect(way(1)).toBe("missing");
 });
 
-it("separa o que dá para jogar do que falta uma cópia, e o que combina vem antes", () => {
+it("separa o que dá para jogar do que pede mais cópias, e o que combina vem antes", () => {
   const all = ["1", "2", "3"];
   const { games, people } = setup([
     owned(2, all, { tags: [HORROR] }),
@@ -92,7 +92,7 @@ it("separa o que dá para jogar do que falta uma cópia, e o que combina vem ant
   ]);
   const plays = choosePlays(people, games);
   expect(ids(plays.ready)).toEqual([1, 2]);
-  expect(ids(plays.almost)).toEqual([3]);
+  expect(ids(plays.almost)).toEqual([3, 4]);
   expect(plays.unread).toBe(1);
   // Sem o Caio, duas cópias bastam, também as do jogo bloqueado: cada um tem a sua.
   const two = setup(

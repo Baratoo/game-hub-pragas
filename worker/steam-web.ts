@@ -302,13 +302,13 @@ export async function fetchProfiles(env: Env, steamIds: string[]) {
 }
 
 /** Uma lista maior que isto é cortada, da última prioridade para a primeira. */
-const MAX_WISHES = 500;
+export const MAX_WISHES = 500;
 
 /**
- * Jogos da lista de desejos, na ordem da pessoa. Público e sem chave: só vem o que ela deixa aberto na
- * Steam. Vazia e fechada chegam iguais.
+ * Jogos da lista de desejos, na ordem da pessoa, com a data em que ela pôs cada um. Público e sem
+ * chave: só vem o que ela deixa aberto na Steam. Vazia e fechada chegam iguais.
  */
-export async function fetchWishlist(env: Env, steamId: string): Promise<number[]> {
+export async function fetchWishes(env: Env, steamId: string) {
   const params = { steamid: steamId };
   const body = (await ask(env, "IWishlistService/GetWishlist/v1/", params, false)) as {
     response?: { items?: unknown };
@@ -322,9 +322,15 @@ export async function fetchWishlist(env: Env, steamId: string): Promise<number[]
         rank(a.priority) - rank(b.priority) ||
         (count(b.date_added) ?? 0) - (count(a.date_added) ?? 0),
     )
-    .flatMap(({ appid }) => count(appid) || [])
+    .flatMap(({ appid, date_added }) => {
+      const appId = count(appid);
+      return appId ? [{ appId, addedAt: count(date_added) || null }] : [];
+    })
     .slice(0, MAX_WISHES);
 }
+
+export const fetchWishlist = async (env: Env, steamId: string) =>
+  (await fetchWishes(env, steamId)).map(({ appId }) => appId);
 
 export type NewsItem = [title: string, url: string, at: number, patch: 0 | 1];
 

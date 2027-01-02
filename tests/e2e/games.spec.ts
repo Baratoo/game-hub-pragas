@@ -248,7 +248,7 @@ test("na Biblioteca, o estado só aparece marcado e muda pelo botão direito", a
   await open().click({ button: "right" });
   await expect(menu.getByRole("menuitemradio", { name: "Em andamento" })).toBeChecked();
   await expect(menu).toBeFocused();
-  await page.keyboard.press("End");
+  await page.keyboard.type("Tirar");
   await page.keyboard.press("Enter");
   await expect(card).not.toContainText("Estado");
 
@@ -354,6 +354,9 @@ test("a página do jogo traz só o que é dele", async ({ page }) => {
   await expect(page.getByText("Não informado")).toBeVisible();
   await page.getByRole("tab", { name: "Sessões" }).click();
   await expect(page.getByText(/Nenhuma sessão com data e hora/)).toBeVisible();
+  await page.route("**/api/shop/game/999", (route) =>
+    route.fulfill({ status: 404, json: { error: "not_found" } }),
+  );
   for (const id of ["999", "abc", ""]) {
     await page.goto(`/jogo?id=${id}`);
     await expect(page.getByRole("heading", { name: "Jogo não encontrado" })).toBeVisible();

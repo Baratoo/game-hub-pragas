@@ -15,10 +15,22 @@ import {
 } from "./library";
 import { getNews, readMoreNews } from "./news";
 import { handlePeople } from "./people";
-import { getShopList, searchShop } from "./shop";
+import { findGames, getShopGame, getShopList, searchShop } from "./shop";
+import {
+  addWish,
+  getWishes,
+  importWishes,
+  refreshPrices,
+  refreshWishes,
+  removeWishes,
+  saveWishSettings,
+  seeWishAlerts,
+} from "./user-wishes";
 import { getWishlist, readMoreWishes } from "./wishlist";
 
 const PAGE_SIZE = 50;
+/** Intervalo da tarefa periódica, como em wrangler.jsonc. */
+const PASS = 10 * 60 * 1000;
 
 function parseCursor(value: string | null) {
   if (value === null) return null;
@@ -80,6 +92,14 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (key === "GET /api/family/group") return getFamilyGroup(env, user);
   if (key === "GET /api/family/wishlist") return getWishlist(env, user);
   if (key === "POST /api/family/wishlist") return readMoreWishes(env, user);
+  if (key === "GET /api/wishlist") return getWishes(env, user);
+  if (key === "POST /api/wishlist/refresh") return refreshPrices(env, user);
+  if (key === "POST /api/wishlist/import") return importWishes(env, user);
+  if (key === "POST /api/wishlist/remove") return removeWishes(request, env, user);
+  if (key === "PUT /api/wishlist/settings") return saveWishSettings(request, env, user);
+  if (key === "POST /api/wishlist/alerts") return seeWishAlerts(request, env, user);
+  const wish = /^PUT \/api\/wishlist\/([1-9]\d{0,9})$/.exec(key);
+  if (wish) return addWish(env, user, Number(wish[1]));
   if (key === "GET /api/news") return getNews(env, user);
   if (key === "POST /api/news") return readMoreNews(env, user);
   if (key === "GET /api/discover") return getDiscover(env, user);
@@ -90,6 +110,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const store = /^GET \/api\/store\/([1-9]\d{0,9})$/.exec(key);
   if (store) return getShowcase(env, Number(store[1]));
   if (key === "GET /api/shop/search") return searchShop(env, url.searchParams);
+  if (key === "GET /api/shop/find") return findGames(env, url.searchParams);
+  const sold = /^GET \/api\/shop\/game\/([1-9]\d{0,9})$/.exec(key);
+  if (sold) return getShopGame(env, Number(sold[1]));
   const shop = /^GET \/api\/shop\/([a-z]{1,10})$/.exec(key);
   if (shop?.[1]) return getShopList(env, ctx, shop[1]);
   const game = /^PUT \/api\/games\/([1-9]\d{0,9})$/.exec(key);
@@ -121,8 +144,11 @@ export default {
       return json({ error: "internal" }, { status: 500 });
     }
   },
-  async scheduled(_event, env) {
+  async scheduled(event, env) {
     await db.deleteExpired(env.DB, now());
+    // Uma passagem sim, outra não, é dos preços desejados: listas longas não atrasam a biblioteca.
+    const turn = Math.floor(event.scheduledTime / PASS) % 2 === 1;
+    if (turn && (await refreshWishes(env))) return;
     await syncPeriodically(env);
   },
 } satisfies ExportedHandler<Env>;

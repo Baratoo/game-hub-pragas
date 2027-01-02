@@ -5,7 +5,7 @@ import type { ShopGame } from "./data";
 import { hasDeal } from "./taste";
 
 const REAIS = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const money = (cents: number) => REAIS.format(cents / 100);
+export const money = (cents: number) => REAIS.format(cents / 100);
 
 const until = (seconds: number) =>
   toDate(seconds).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });

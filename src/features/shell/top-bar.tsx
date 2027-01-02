@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  HeartIcon,
   HistoryIcon,
   HouseIcon,
   LibraryBigIcon,
@@ -19,6 +20,7 @@ import { useState } from "react";
 import { Mascot } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useNewAlerts } from "@/features/wishes/data";
 import { api, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +30,7 @@ const MAIN = [
   { href: "/biblioteca", label: "Biblioteca", icon: LibraryBigIcon },
   { href: "/familia", label: "Família", icon: UsersIcon },
   { href: "/loja", label: "Loja", icon: StoreIcon },
+  { href: "/desejos", label: "Desejos", icon: HeartIcon },
 ];
 const DEVICES = { href: "/computadores", label: "Computadores", icon: MonitorIcon };
 const SETTINGS = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };
@@ -44,6 +47,18 @@ function useActive() {
 async function leave() {
   await api("/auth/logout", { method: "POST" }).catch(() => {});
   location.reload();
+}
+
+/** Avisos de preço que a pessoa ainda não viu, ao lado de "Desejos". */
+function AlertCount({ item }: { item: Item }) {
+  const total = useNewAlerts();
+  if (item.href !== "/desejos" || total === 0) return null;
+  return (
+    <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 text-primary-foreground tabular-nums">
+      {total}
+      <span className="sr-only">{total === 1 ? " aviso novo" : " avisos novos"}</span>
+    </span>
+  );
 }
 
 /** Item da barra. O traço roxo marca a página atual. */
@@ -66,6 +81,7 @@ function BarItem({ item, compact = false }: { item: Item; compact?: boolean }) {
       >
         {compact && <Icon aria-hidden className="size-5" />}
         <span className={cn(compact && "sr-only xl:not-sr-only")}>{item.label}</span>
+        <AlertCount item={item} />
       </Link>
     </li>
   );
@@ -108,6 +124,7 @@ function MobileMenu({ items, name }: { items: Item[]; name: string | null }) {
                   >
                     <Icon aria-hidden className="size-5" />
                     {label}
+                    <AlertCount item={{ href, label, icon: Icon }} />
                   </Link>
                 </li>
               );

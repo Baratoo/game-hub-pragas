@@ -16,7 +16,6 @@ import { type FamilyResponse, GroupProvider, useFamily, WishlistProvider } from 
 import { readGames } from "./family";
 import { GroupSections } from "./group-sections";
 import { StaleFamily } from "./stale-family";
-import { Wishlist } from "./wishlist-section";
 
 /** Como conectar. O QR Code só existe no coletor: o site nunca vê a sessão da Steam. */
 function HowToConnect() {
@@ -53,9 +52,8 @@ function Connected({ data }: { data: FamilyResponse & { family: object } }) {
             <SillyProvider>
               <StaleFamily observedAt={data.family.observedAt} />
               <WishlistProvider>
-                <Wishlist members={data.family.members} games={games} />
+                <GroupSections members={data.family.members} games={games} />
               </WishlistProvider>
-              <GroupSections members={data.family.members} games={games} />
             </SillyProvider>
           </TopProvider>
         </NewProvider>

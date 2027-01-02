@@ -487,3 +487,12 @@ Testado em 01/01/2027, sem chave.
 - **`IWishlistService/GetWishlist`** está na [lista pública de APIs](https://api.steampowered.com/ISteamWebAPIUtil/GetSupportedAPIList/v1/) (Oficial), sem página de documentação. Cada item traz `appid`, `priority` e `date_added`, segundo os [Protobufs do SteamDatabase](https://github.com/SteamDatabase/Protobufs/blob/master/webui/service_wishlist.proto) (Comunidade). Lista fechada e vazia chegam iguais: `{"response":{}}`. **Falta confirmar** com uma conta real que tenha lista aberta. **Em uso.**
 - **Preço e compartilhamento** dos jogos desejados: `GetItems`, como na aba Loja, em lotes de 25.
 - **`ISteamNews/GetNewsForApp`** (Oficial): com `feeds=steam_community_announcements`, só anúncios do estúdio. A marca `patchnotes` indica atualização, mas nem todo estúdio a usa; `steam_award...` indica pedido de voto. Os títulos vieram em inglês mesmo pedindo português. **Em uso.**
+
+## Lista de desejos própria (GH-100)
+
+01/01/2027.
+
+- **Pôr e tirar da lista da Steam: não há caminho oficial.** Na [lista pública de APIs](https://api.steampowered.com/ISteamWebAPIUtil/GetSupportedAPIList/v1/) (Oficial), `IWishlistService` só tem leitura: `GetWishlist`, `GetWishlistItemCount` e `GetWishlistSortedFiltered`. **Não usado.**
+- **Busca por nome:** `IStoreQueryService/SearchSuggestions` responde sem chave, com nome, capa e preço. Não tem página na documentação, como o `Query` da aba Loja, e pode mudar. Testado em 01/01/2027. **Em uso.**
+- **Menor preço histórico:** a Steam não informa. O site guarda só o que ele mesmo leu. Serviços de terceiros ficaram fora: exigiriam conta e chave novas.
+- **Não verificado:** leitura de uma lista real aberta, limite de consultas da busca e processamento na Cloudflare.

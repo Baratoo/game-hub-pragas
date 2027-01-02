@@ -14,6 +14,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { measure, Shelf, SHELF_ITEM } from "@/features/home/shelf";
 import { Tags, Trailer, useStoreDetails } from "@/features/home/showcase";
 import { storeUrl } from "@/lib/links";
+import { GameMenu } from "@/features/games/game-menu";
+import { WishMark } from "@/features/wishes/wish-mark";
 import { cn } from "@/lib/utils";
 
 import type { ShopGame } from "./data";
@@ -98,7 +100,10 @@ function Preview({ game, price }: ShelfItem) {
   return (
     <div className="grid h-full grid-cols-2">
       <div className="flex min-w-0 flex-col">
-        <Trailer imageUrl={game.imageUrl} sources={details?.trailer ?? []} />
+        <div className="relative">
+          <Trailer imageUrl={game.imageUrl} sources={details?.trailer ?? []} />
+          <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
+        </div>
         <div className="flex grow flex-wrap content-center items-center justify-between gap-x-3 gap-y-2 px-3 text-sm">
           {price}
           {/* O link da capa já leva ao mesmo lugar pelo teclado. */}
@@ -170,11 +175,22 @@ function Card({
   const [kept, setKept] = useState<number | null>(null);
   if (open && width !== undefined && kept !== width) setKept(width);
   return (
-    <li
-      style={{ width }}
-      onPointerEnter={(event) => event.pointerType === "mouse" && onPoint(event.currentTarget)}
-      onPointerLeave={onLeave}
-      onFocus={(event) => event.target.matches(":focus-visible") && onPoint(event.currentTarget)}
+    <GameMenu
+      game={game}
+      render={
+        <li
+          style={{ width }}
+          onPointerEnter={(event) => event.pointerType === "mouse" && onPoint(event.currentTarget)}
+          onPointerLeave={onLeave}
+          // Com o menu aberto, a prévia não abre por trás dele.
+          onContextMenu={onLeave}
+          onFocus={(event) =>
+            event.target.matches(":focus-visible") && onPoint(event.currentTarget)
+          }
+        />
+      }
+      // A margem acompanha a capa vizinha, que encolhe para baixo (em margem, 100% é a largura).
+      button="absolute top-0 left-2 z-10 mt-[max(0.5rem,calc((var(--shelf-item)-100%)*215/460+0.5rem))]"
       className={cn(
         SHELF_ITEM,
         // Aberta, ela já se destaca: o contorno da capa ficaria preso em volta do trailer.
@@ -192,7 +208,10 @@ function Card({
       >
         {/* O espaço não encolhe com a capa: nome e preço das vizinhas ficam parados. */}
         <span className="flex h-[calc(var(--shelf-item)*215/460)] items-end">
-          <GameCover src={game.imageUrl} className="w-full" />
+          <span className="relative w-full">
+            <GameCover src={game.imageUrl} className="w-full" />
+            <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
+          </span>
         </span>
         <span className="flex min-w-0 gap-3 text-sm">
           {rank !== undefined && (
@@ -231,7 +250,7 @@ function Card({
           </div>
         </div>
       )}
-    </li>
+    </GameMenu>
   );
 }
 

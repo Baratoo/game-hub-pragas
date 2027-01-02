@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "./test";
+import { NO_WISHES, expect, type Page, test } from "./test";
 
 const now = Math.floor(Date.now() / 1000);
 const pc = (version: string | null) => ({
@@ -15,7 +15,14 @@ async function open(page: Page, device: object, site?: string) {
     route.fulfill({
       json: route.request().url().endsWith("/me")
         ? { name: "Ana", steamId: "1", summary: {}, devices: [current] }
-        : { games: [], events: [], items: [], next: null, family: null },
+        : {
+            ...NO_WISHES,
+            games: [],
+            events: [],
+            items: [],
+            next: null,
+            family: null,
+          },
     }),
   );
   await page.route("https://api.github.com/**", (route) =>

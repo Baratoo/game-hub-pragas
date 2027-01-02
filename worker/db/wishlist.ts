@@ -9,9 +9,19 @@ const PEOPLE = `people AS (
   SELECT u.id, m.steam_id FROM family_members m JOIN users u ON u.steam_id = m.steam_id
   WHERE m.family_id = (SELECT family_id FROM family_members WHERE steam_id = ?1)
 )`;
+/**
+ * A lista da Steam de cada um e a do site. A do site só entra para quem aceitou mostrá-la à família; a
+ * própria pessoa sempre vê a dela. Jogo que a pessoa já comprou deixa de ser desejo.
+ */
 const WANTED = `${PEOPLE}, wanted AS (
   SELECT p.steam_id, j.value AS app_id
   FROM people p JOIN wishlists w ON w.user_id = p.id JOIN json_each(w.items) j
+  UNION
+  SELECT p.steam_id, w.app_id
+  FROM people p JOIN user_wishes w ON w.user_id = p.id
+  LEFT JOIN wish_settings s ON s.user_id = p.id
+  WHERE (p.steam_id = ?1 OR s.share_family = 1)
+    AND w.app_id NOT IN (SELECT app_id FROM owned_games WHERE user_id = p.id)
 )`;
 
 /** Reserva a vez de cada lista atrasada: dois pedidos juntos não repetem a consulta. */
@@ -62,6 +72,10 @@ export async function listStaleWishes(db: D1Database, user: User, before: number
   return results.map(({ appId }) => appId);
 }
 
+/**
+ * Guarda o que a loja respondeu e, no mesmo lote, avisa quem quer cada jogo que entrou em promoção e
+ * anota o preço que mudou. A ordem importa: os avisos comparam com a leitura anterior.
+ */
 export async function saveWishlistGames(
   db: D1Database,
   appIds: number[],
@@ -69,14 +83,58 @@ export async function saveWishlistGames(
   now: number,
 ) {
   const rows = appIds.map((id) => [id, found.has(id) ? JSON.stringify(found.get(id)) : null]);
-  await db
-    .prepare(
-      `INSERT INTO wishlist_games (app_id, data, checked_at)
-       SELECT value ->> 0, value ->> 1, ?1 FROM json_each(?2) WHERE true
-       ON CONFLICT (app_id) DO UPDATE SET data = excluded.data, checked_at = excluded.checked_at`,
-    )
-    .bind(now, JSON.stringify(rows))
-    .run();
+  const prices = JSON.stringify(
+    [...found.values()].flatMap(({ appId, price }) =>
+      price ? [[appId, price.now, price.percent, price.before, price.endsAt]] : [],
+    ),
+  );
+  const fresh = `fresh AS (
+    SELECT value ->> 0 AS app_id, value ->> 1 AS price, value ->> 2 AS percent,
+           value ->> 3 AS full_price, value ->> 4 AS ends_at FROM json_each(?2)
+  )`;
+  await db.batch([
+    db
+      .prepare(
+        // É promoção nova quando o site viu o preço cheio antes dela, ou quando a anterior já tinha
+        // vencido. Na primeira leitura não há com o que comparar, e a pessoa acabou de ver o preço.
+        `WITH ${fresh}
+         INSERT INTO wish_alerts (user_id, app_id, at, price, full_price, percent, ends_at)
+         SELECT w.user_id, f.app_id, ?1, f.price, f.full_price, f.percent, f.ends_at
+         FROM fresh f
+         JOIN price_changes p ON p.app_id = f.app_id
+           AND p.at = (SELECT MAX(at) FROM price_changes WHERE app_id = f.app_id)
+         JOIN user_wishes w ON w.app_id = f.app_id
+         LEFT JOIN wishlist_games g ON g.app_id = f.app_id
+         WHERE f.percent > 0 AND COALESCE(f.ends_at, ?1 + 1) > ?1
+           AND (p.percent = 0 OR (g.data ->> '$.price.endsAt' <= ?1
+                                  AND f.ends_at > g.data ->> '$.price.endsAt'))
+           -- O mesmo fim é a mesma promoção, mesmo que o desconto tenha sumido por uma leitura.
+           AND NOT EXISTS (SELECT 1 FROM wish_alerts a WHERE a.user_id = w.user_id
+                           AND a.app_id = w.app_id AND a.ends_at = f.ends_at)
+           AND NOT EXISTS (SELECT 1 FROM owned_games o
+                           WHERE o.user_id = w.user_id AND o.app_id = w.app_id)
+         ON CONFLICT DO NOTHING`,
+      )
+      .bind(now, prices),
+    db
+      .prepare(
+        `WITH ${fresh}
+         INSERT INTO price_changes (app_id, at, price, percent)
+         SELECT f.app_id, ?1, f.price, f.percent FROM fresh f
+         LEFT JOIN price_changes p ON p.app_id = f.app_id
+           AND p.at = (SELECT MAX(at) FROM price_changes WHERE app_id = f.app_id)
+         WHERE p.price IS NOT f.price OR p.percent IS NOT f.percent
+         ON CONFLICT DO NOTHING`,
+      )
+      .bind(now, prices),
+    db
+      .prepare(
+        `INSERT INTO wishlist_games (app_id, data, checked_at)
+         SELECT value ->> 0, value ->> 1, ?1 FROM json_each(?2) WHERE true
+         ON CONFLICT (app_id) DO UPDATE SET data = excluded.data, checked_at = excluded.checked_at`,
+      )
+      .bind(now, JSON.stringify(rows)),
+  ]);
 }
 
 /** Quanto falta ler: listas de pessoas e jogos. */
@@ -105,9 +163,10 @@ export async function readWishlist(db: D1Database, user: User) {
   const [people, games] = await db.batch<{ items: string }>([
     db
       .prepare(
-        `WITH ${PEOPLE}
+        `WITH ${WANTED}
          SELECT COALESCE(json_group_array(json_object(
-                  'steamId', p.steam_id, 'total', json_array_length(w.items))), '[]') AS items
+                  'steamId', p.steam_id, 'total', IIF(w.items IS NULL, NULL, (
+                    SELECT COUNT(*) FROM wanted x WHERE x.steam_id = p.steam_id)))), '[]') AS items
          FROM people p LEFT JOIN wishlists w ON w.user_id = p.id`,
       )
       .bind(user.steamId),
