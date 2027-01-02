@@ -283,3 +283,27 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Não servem de prova:** último capítulo numerado e conquistas ocultas em sequência, que erraram em boa parte de 190 jogos reais, e horas ou sessões, que não dizem se a história acabou.
 - **Muda na D-036:** 100% das conquistas passa a contar. A data fica em `player_progress.completed_at`, e conquistas novas de uma DLC não a apagam.
 - **Limite aceito:** em jogo sem história, 100% também aparece como zerado. A pessoa pode trocar o estado.
+
+## D-040: Lista de desejos compartilhada só quando já é pública
+
+01/01/2027 · Consequência do pedido da lista de desejos da família; a confirmar pelos dois responsáveis. Completa a D-037.
+
+- **Compartilhado:** os jogos da lista de desejos de cada membro que usa o site. A leitura é feita sem chave, então só vem o que a pessoa já deixa aberto na Steam. Fechar a lista lá a apaga daqui na leitura seguinte.
+- **Não lemos** a lista de quem está na família mas não usa o site: os termos da Steam pedem que a busca seja a pedido da pessoa.
+- **Leitura ao abrir a página**, um passo por pedido, em vez da tarefa periódica: ela já está cheia, e cada pedido tem 10 ms de processamento.
+- **Separado do "Quero jogar"**, que é uma escolha feita no site. Nada lido da Steam muda o estado de um jogo.
+
+## D-042: Lista de desejos própria, sem escrever na Steam
+
+01/01/2027 · Pedida por um dos responsáveis. Completa a D-040.
+
+- **A lista fica no site.** A API pública da Steam só lê a lista de desejos; não há endereço oficial para pôr ou tirar jogos. Usar a sessão da pessoa para isso seria inseguro e ficou de fora.
+- **Cópia em um sentido só:** "Copiar da Steam" traz os jogos de uma lista aberta. Tirar aqui não muda nada lá.
+- **Menor preço é o que o site já viu.** A Steam não informa o histórico. A tela diz desde quando o site acompanha.
+- **Leitura de preços:** até 25 jogos a cada 20 minutos, só os lidos há mais de 6 horas. Abrir a página relê os de mais de 3 horas. Vale para todos, porque o preço é o mesmo.
+- **Aviso automático, sem configuração:** um por promoção. Conta como nova quando o último preço lido era cheio, ou quando a promoção anterior já tinha acabado. A data de fim identifica a oferta: uma leitura falha no meio não repete o aviso. Mais desconto na mesma promoção também não.
+- **Avisos dentro do site**, no canto da tela e ao lado de Desejos no menu, até a pessoa ver. Não há e-mail nem aviso com o site fechado.
+- **Sem preço desejado e sem coração.** Os dois existiram na primeira versão e saíram antes de publicar: o aviso automático basta, e o botão poluía as capas.
+- **Um menu só** (`GameMenu`) para todo jogo. O menu do navegador continua fora dos jogos.
+- **Comprado** é só o que está na conta Steam da pessoa. Jogo emprestado pela família aparece como tal e continua na lista.
+- **Família:** a lista do site só aparece para a família se a pessoa ligar a opção.

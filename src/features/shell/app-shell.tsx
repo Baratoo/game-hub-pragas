@@ -13,6 +13,7 @@ import { DiscoverProvider } from "@/features/home/discover";
 import { FamilyProvider } from "@/features/family/data";
 import { LibraryProvider } from "@/features/games/library";
 import { VersionFooter, VersionNotices } from "@/features/version/notices";
+import { WishesProvider } from "@/features/wishes/data";
 import { type Device, loginPath, type Me } from "@/lib/api";
 
 import { Gate } from "./gate";
@@ -54,22 +55,24 @@ function SignedIn({ initial, children }: { initial: Me; children: ReactNode }) {
         <LibraryProvider>
           <DiscoverProvider>
             <FamilyProvider>
-              <a
-                href="#conteudo"
-                className={buttonVariants({
-                  className: "fixed top-3 left-3 z-50 not-focus:sr-only",
-                })}
-              >
-                Ir para o conteúdo
-              </a>
-              <div className="flex min-h-svh flex-col">
-                <TopBar me={me} />
-                <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
-                  {children}
-                </main>
-                <VersionFooter />
-              </div>
-              <VersionNotices />
+              <WishesProvider>
+                <a
+                  href="#conteudo"
+                  className={buttonVariants({
+                    className: "fixed top-3 left-3 z-50 not-focus:sr-only",
+                  })}
+                >
+                  Ir para o conteúdo
+                </a>
+                <div className="flex min-h-svh flex-col">
+                  <TopBar me={me} />
+                  <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
+                    {children}
+                  </main>
+                  <VersionFooter />
+                </div>
+                <VersionNotices />
+              </WishesProvider>
             </FamilyProvider>
           </DiscoverProvider>
         </LibraryProvider>

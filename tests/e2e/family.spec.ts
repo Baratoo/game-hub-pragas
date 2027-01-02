@@ -136,6 +136,9 @@ async function open(
     route.fulfill({ json: { banners: [], notGames: [], recommended: [] } }),
   );
   await page.route("**/api/family/group", (route) => route.fulfill({ json: GROUP }));
+  await page.route("**/api/family/wishlist", (route) =>
+    route.fulfill({ json: { people: [], games: [], pending: 0 } }),
+  );
   await page.route("**/api/family", (route) =>
     route.fulfill({ status, json: family ?? { family: null, games: [] } }),
   );
@@ -149,42 +152,62 @@ const overflow = (page: Page) =>
 const row = (page: Page, list: string) =>
   page.getByRole("list", { name: list, exact: true }).getByRole("listitem");
 
-test("gosto comum, próximos jogos e compras só compatíveis, em uma página", async ({ page }) => {
+/** Abre uma aba de um bloco da página. */
+const tab = (page: Page, block: string, name: RegExp) =>
+  page.getByRole("tablist", { name: block }).getByRole("tab", { name }).click();
+
+test("uma página curta: visão geral, em comum, juntos, compras e bestas", async ({ page }) => {
   await open(page, "/familia");
   await expect(page.getByRole("heading", { level: 1, name: "Família", exact: true })).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "O gosto da família",
+    "Visão geral",
     "Jogos em comum",
-    "Próximos para jogar",
-    "Jogos bons para comprar",
     "Para jogar juntos",
+    "Próximas compras",
     "Jogos Bestas",
   ]);
   const people = page.getByRole("list", { name: "Quem está na conta" });
   await expect(people.getByRole("listitem")).toHaveText([/Você/, /Bia/]);
   // Caio não usa o site: aparece como fora da conta, sem gosto inventado.
   await expect(page.getByText(/Fora da conta por enquanto: Caio/)).toBeVisible();
-  await expect(page.getByRole("list", { name: "Gêneros" }).first()).toContainText("RPG");
+  const overview = page.getByRole("region", { name: "Visão geral" });
+  await expect(overview.getByRole("list", { name: "Gêneros" })).toContainText("RPG");
+  await expect(overview).toContainText(/Compartilhados\s*4/);
 
   await expect(row(page, "Jogos em comum").first()).toContainText("Todos já jogaram");
-  const next = row(page, "Próximos para jogar");
+  await tab(page, "O que jogar juntos", /^Para revezar/);
+  const next = row(page, "Para revezar");
   await expect(next).toHaveCount(1);
   await expect(next).toContainText("2 cópias: até 2 jogam juntos");
 
-  const buy = row(page, "Jogos bons para comprar");
+  // O que é de jogar junto fica ali, e não se repete nas compras.
+  await tab(page, "O que jogar juntos", /^Para comprar/);
+  const buy = row(page, "Para comprar e jogar juntos");
   await expect(buy).toHaveCount(1);
   await expect(buy).toContainText("Compartilhável");
   await expect(buy).toContainText("que todos jogam");
-  // Os bestas ficam só na área deles.
-  for (const list of ["Próximos para jogar", "Jogos bons para comprar"]) {
-    await expect(row(page, list).filter({ hasText: /Cozinha maluca|Besta/ })).toHaveCount(0);
-  }
+  await expect(buy).toContainText("Juntos ao mesmo tempo: 3 cópias");
+  await expect(row(page, "Próximas compras")).toHaveCount(0);
+  await expect(page.getByText(/Nada para comprar agora/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver na Biblioteca" })).toHaveAttribute(
     "href",
     "/biblioteca?familia=compartilhados",
   );
   expect(await overflow(page)).toBe(0);
+});
+
+test("mostra uma linha de cada grupo, e o resto só a pedido", async ({ page }) => {
+  await open(page, "/familia", {
+    ...FAMILY,
+    games: Array.from({ length: 9 }, (_, index) =>
+      game(index + 1, `Jogo ${index + 1}`, ["1", "2"]),
+    ),
+  });
+  await expect(row(page, "Jogos em comum")).toHaveCount(6);
+  await page.getByRole("button", { name: /^Mostrar mais 3\s*: Jogos em comum/ }).click();
+  await expect(row(page, "Jogos em comum")).toHaveCount(9);
+  await page.getByRole("button", { name: /^Mostrar menos\s*: Jogos em comum/ }).click();
+  await expect(row(page, "Jogos em comum")).toHaveCount(6);
 });
 
 test("escolhe quem vai jogar, e o grupo fica no endereço", async ({ page }) => {
@@ -198,19 +221,22 @@ test("escolhe quem vai jogar, e o grupo fica no endereço", async ({ page }) => 
       game(4, "Aventura de um só", ["1", "2", "3"]),
     ],
   });
+  // Os que já estão em "Jogos em comum" vão para o fim.
   await expect(names(page, "Para jogar juntos")).toHaveText([
-    "Masmorra a três",
     "Confusão no sofá",
+    "Masmorra a três",
   ]);
   await expect(page.getByText("3 cópias: uma para cada um")).toBeVisible();
-  await expect(names(page, "Falta só uma cópia")).toHaveText(["Duelo a dois"]);
+  await tab(page, "O que jogar juntos", /^Faltam cópias/);
+  await expect(names(page, "Faltam cópias")).toHaveText(["Duelo a dois"]);
 
   const caio = page.getByRole("button", { name: "Caio" });
   await expect(caio).toHaveAttribute("aria-pressed", "true");
   await caio.click();
   await expect(page).toHaveURL(/grupo=1,2$/);
+  await expect(names(page, "Faltam cópias")).toHaveCount(0);
+  await tab(page, "O que jogar juntos", /^A família já tem/);
   await expect(names(page, "Para jogar juntos")).toHaveCount(3);
-  await expect(names(page, "Falta só uma cópia")).toHaveCount(0);
 
   // Não sobra menos de duas pessoas.
   const bia = page.getByRole("button", { name: "Bia" });
@@ -250,11 +276,10 @@ test("Jogos Bestas têm área própria na página da família", async ({ page })
   await open(page, "/familia");
   await expect(page.getByRole("region", { name: "Jogos Bestas", exact: true })).toBeVisible();
   await expect(row(page, "Jogos Bestas da família")).toContainText(["Cozinha maluca"]);
-  await expect(
-    page.getByRole("heading", { level: 3, name: "Jogos Bestas para comprar" }),
-  ).toBeVisible();
+  await tab(page, "Jogos Bestas", /^Para comprar/);
   await expect(row(page, "Jogos Bestas para comprar")).toHaveCount(1);
   await expect(row(page, "Jogos Bestas para comprar")).toContainText("Besta à venda");
+  await tab(page, "Jogos Bestas", /^De graça/);
   await expect(row(page, "Jogos Bestas de graça")).toContainText(["Besta de graça"]);
   await expect(page.getByText("Besta sem família")).toHaveCount(0);
   expect(await overflow(page)).toBe(0);
@@ -264,9 +289,12 @@ test("uma falha no grupo ou na loja não derruba o resto da família", async ({ 
   await open(page, "/familia");
   await page.route("**/api/shop/**", (route) => route.fulfill({ status: 502, json: {} }));
   await page.reload();
-  // Uma vez em cada lugar que depende dela: compras e Jogos Bestas.
-  await expect(page.getByText(/A loja da Steam não respondeu/)).toHaveCount(2);
-  await expect(row(page, "Próximos para jogar")).toHaveCount(1);
+  await expect(
+    page
+      .getByRole("region", { name: "Próximas compras" })
+      .getByText(/A loja da Steam não respondeu/),
+  ).toBeVisible();
+  await expect(row(page, "Jogos em comum")).toHaveCount(3);
   await expect(row(page, "Jogos Bestas da família")).toHaveCount(1);
   await page.route("**/api/family/group", (route) => route.fulfill({ status: 500, json: {} }));
   await page.reload();
@@ -282,7 +310,7 @@ test("com uma pessoa só no site, explica o que falta", async ({ page }) => {
   );
   await page.reload();
   await expect(page.getByText(/Ainda falta gente para falar em gosto da família/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Jogos bons para comprar" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: /Para revezar/ })).toHaveCount(0);
 });
 
 /** Marca uma opção no painel de filtros e o fecha. */
@@ -388,4 +416,49 @@ test("falha da família não impede a Biblioteca", async ({ page }) => {
   await expect(page.getByText("Não foi possível carregar os jogos")).toHaveCount(0);
   await open(page, "/familia", {}, 500);
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+});
+
+test("a lista de desejos lê aos poucos, separa o que já há na família e diz quem falta", async ({
+  page,
+}) => {
+  await open(page, "/familia");
+  let asked = 0;
+  await page.route("**/api/family/wishlist", (route) => {
+    if (route.request().method() === "POST") {
+      asked += 1;
+      return route.fulfill({ json: { pending: 2 - asked } });
+    }
+    const games = [
+      { game: offer(70, "Desejado por dois", [], { price: null }), wantedBy: ["2", "1"] },
+      { game: offer(71, "Desejado em promoção", []), wantedBy: ["2"] },
+      { game: offer(1, "Aventura emprestada", []), wantedBy: ["1"] },
+    ];
+    return route.fulfill({
+      json: {
+        people: [
+          { steamId: "1", total: 2 },
+          { steamId: "2", total: asked < 2 ? null : 0 },
+        ],
+        games: asked < 2 ? [] : games,
+        pending: 2 - asked,
+      },
+    });
+  });
+  await page.goto("/familia");
+  const section = page.getByRole("region", { name: "Próximas compras" });
+  await expect(names(page, "Próximas compras")).toHaveCount(0);
+  const buy = row(page, "Próximas compras");
+  await expect(buy).toHaveText([/Desejado por dois.*Você e Bia querem/, /Desejado em promoção/]);
+  await expect(buy.nth(1)).toContainText("50%");
+  const only = (name: RegExp) =>
+    section.getByRole("group", { name: "Mostrar nas compras" }).getByRole("button", { name });
+  await only(/^Mais de uma pessoa quer/).click();
+  await expect(buy).toHaveCount(1);
+  await only(/^A família já tem/).click();
+  await expect(row(page, "Desejados que a família já tem")).toContainText("Quem tem: Bia");
+  await section.getByText("De onde vêm os desejos").click();
+  await expect(section.getByText(/Nenhum jogo visível: Bia/)).toBeVisible();
+  await expect(section.getByText(/por não usar este site: Caio/)).toBeVisible();
+  expect(asked).toBe(2);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });

@@ -15,6 +15,8 @@ import {
 import { GameCover } from "@/components/game-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { storeUrl } from "@/lib/links";
+import { GameMenu } from "@/features/games/game-menu";
+import { WishMark } from "@/features/wishes/wish-mark";
 import { cn } from "@/lib/utils";
 
 import { Showcase } from "./showcase";
@@ -172,14 +174,17 @@ export function Shelf({
 /** Jogo que a pessoa ainda não tem: leva à página dele na loja. */
 export function StoreCard({
   game,
+  className = SHELF_ITEM,
   children,
 }: {
-  game: { appId: number; name: string; imageUrl: string };
+  game: { appId: number; name: string; imageUrl: string; free?: boolean };
+  /** Fora de uma fileira, a grade dá a largura. */
+  className?: string;
   /** Linhas embaixo do nome: avaliação, preço ou motivo. */
   children: ReactNode;
 }) {
   return (
-    <li className={cn(SHELF_ITEM, "group/game")}>
+    <GameMenu game={game} className={cn("group/game min-w-0", className)}>
       <Showcase
         game={game}
         href={storeUrl(game.appId)}
@@ -202,7 +207,10 @@ export function StoreCard({
           rel="noreferrer"
           className="group flex flex-col gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
-          <GameCover src={game.imageUrl} className="w-full" />
+          <span className="relative">
+            <GameCover src={game.imageUrl} className="w-full" />
+            <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
+          </span>
           <span className="flex flex-col text-sm">
             <span
               className="truncate text-base font-semibold group-hover:underline"
@@ -215,6 +223,6 @@ export function StoreCard({
           </span>
         </a>
       </Showcase>
-    </li>
+    </GameMenu>
   );
 }

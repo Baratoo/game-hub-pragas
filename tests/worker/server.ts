@@ -51,6 +51,16 @@ export async function startFakeSteam() {
     campaigns: [] as number[],
     /** Quantas conquistas, além de A, B e C, o jogo tem: E0, E1... */
     extra: {} as Record<number, number>,
+    /** Listas de desejos públicas. Sem entrada, a Steam responde vazio, como na lista fechada. */
+    wishlists: {} as Record<string, { appid: number; priority: number; date_added: number }[]>,
+    /** Preço e desconto por jogo, em centavos. Sem entrada, a loja não informa o preço. */
+    prices: {} as Record<number, [now: number, percent: number]>,
+    /** Fim das promoções. null: a loja não informa. */
+    dealEnd: null as number | null,
+    /** Nomes pesquisados na loja. */
+    searched: [] as string[],
+    /** Anúncios por jogo. */
+    news: {} as Record<number, object[]>,
   };
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://steam");
@@ -76,6 +86,13 @@ export async function startFakeSteam() {
         response: { achievements: [item("A", "80.5"), item("B", "2.1", true), item("C", "0.0")] },
       });
     }
+    if (url.pathname === "/api/IWishlistService/GetWishlist/v1/") {
+      return send({ response: { items: state.wishlists[url.searchParams.get("steamid") ?? ""] } });
+    }
+    if (url.pathname === "/api/ISteamNews/GetNewsForApp/v2/") {
+      if (state.broken.includes(appid)) return send({}, 403);
+      return send({ appnews: { appid, newsitems: state.news[appid] ?? [] } });
+    }
     if (url.pathname === "/api/IStoreService/GetTagList/v1/") {
       return send({ response: { tags: [{ tagid: 5, name: "Aventura" }] } });
     }
@@ -91,6 +108,20 @@ export async function startFakeSteam() {
       // Como a loja de verdade: a lista só vem dentro de "basic".
       const data = url.searchParams.get("filters") === "basic" ? { dlc: [801, 999] } : {};
       return send({ [id]: { success: true, data } });
+    }
+    if (url.pathname === "/api/IStoreQueryService/SearchSuggestions/v1/") {
+      const input = JSON.parse(url.searchParams.get("input_json") ?? "{}") as {
+        search_term: string;
+      };
+      state.searched.push(input.search_term);
+      if (input.search_term === "nada") return send({ response: {} });
+      const item = (appid: number, type = 0) => ({
+        appid,
+        type,
+        name: `Achado ${appid}`,
+        assets: { asset_url_format: `steam/apps/${appid}/${"$"}{FILENAME}`, header: "header.jpg" },
+      });
+      return send({ response: { store_items: [item(8301), item(8302, 4)] } });
     }
     if (url.pathname.startsWith("/api/")) {
       const method = url.pathname.split("/")[3];
@@ -265,6 +296,12 @@ export async function startFakeSteam() {
     const found = ids.filter(({ appid }) => appid !== 999);
     const store_items = found.map(({ appid }) => ({
       appid,
+      best_purchase_option: state.prices[appid] && {
+        final_price_in_cents: String(state.prices[appid][0]),
+        original_price_in_cents: "10000",
+        discount_pct: state.prices[appid][1],
+        active_discounts: state.dealEnd ? [{ discount_end_date: state.dealEnd }] : [],
+      },
       success: 1,
       type: appid === 72 ? 6 : 0,
       tagids: [appid * 10, 5, 6],

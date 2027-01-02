@@ -49,10 +49,17 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `ShopShelf`                                  | `src/features/shop/shop-shelf.tsx`          | Fileira da Loja: a capa cresce com trailer e detalhes, sem cobrir as outras       |
 | `PriceTag`                                   | `src/features/shop/price.tsx`               | Preço, com desconto em destaque. Some quando a Steam não informa                  |
 | `PlayTogether`                               | `src/features/family/play-together.tsx`     | Escolha de quem vai jogar e os jogos que dão para esse grupo                      |
+| `Purchases`                                  | `src/features/family/purchases.tsx`         | Próximas compras da família: desejos e sugestões, uma vez cada jogo               |
+| `Tiles`, `GroupTabs`                         | `src/features/family/tiles.tsx`             | Uma linha de capas com o resto a pedido, e grupos em abas                         |
+| `GameMenu`, `MenuButton`                     | `src/features/games/game-menu.tsx`          | Menu do botão direito e botão de opções do toque. Use em todo jogo do site        |
+| `WishMark`                                   | `src/features/wishes/wish-mark.tsx`         | Etiqueta "Na lista de desejos" na capa                                            |
+| `StoreSearch`                                | `src/features/shop/store-search.tsx`        | Busca de jogos da Steam por nome, na Loja                                         |
+| `Notice`                                     | `src/features/version/notice.tsx`           | Aviso no canto da tela: versão nova e preços                                      |
+| `GameNews`                                   | `src/features/home/game-news.tsx`           | Anúncios dos jogos que a pessoa está jogando                                      |
 | `StoreNews`, `FamilyPicks`, `HistorySummary` | `src/features/home/`                        | Blocos do Início, um por aba, com o botão `GoTo` até ela                          |
 | `Halves`, `Continue`, `SimilarTo`            | `src/features/home/`                        | Topo do Início ao meio: último jogo (ou parecidos, se zerado) e novidades da Loja |
 | `Similar`                                    | `src/features/shop/similar.tsx`             | Na Loja, parecidos com o que a pessoa zerou ou jogou                              |
-| `GroupSections`                              | `src/features/family/group-sections.tsx`    | Página Família: gosto em comum, próximos, compras e Jogos Bestas                  |
+| `GroupSections`                              | `src/features/family/group-sections.tsx`    | Página Família: visão geral, jogos em comum e Jogos Bestas                        |
 | `LibraryFamily`                              | `src/features/games/library-family.tsx`     | Números e membros da família na Biblioteca; escolher uma pessoa filtra a lista    |
 | `SteamLink`                                  | `src/features/shop/steam-link.tsx`          | Botão da Loja que abre o jogo na Steam                                            |
 | `Showcase`, `Tags`                           | `src/features/home/showcase.tsx`            | Capa que se expande com o mouse, e gêneros                                        |
@@ -61,7 +68,7 @@ Archivo, uma família só. `type-title` (larga e pesada, como o letreiro do embl
 | `GameBanner`                                 | `src/components/game-banner.tsx`            | Banner largo; no celular ou sem banner, a capa horizontal                         |
 | `GameCapsule`                                | `src/components/game-capsule.tsx`           | Capa vertical 600x900, na Biblioteca e na página do jogo; nunca fica vazia        |
 | `LibraryCard`                                | `src/features/games/library-card.tsx`       | Jogo na Biblioteca, com progresso das conquistas                                  |
-| `StatusBand`, `StatusMenu`                   | `src/features/games/game-status.tsx`        | Faixa de estado no pé da capa, e menu do botão direito que o muda                 |
+| `StatusBand`, `StatusItems`                  | `src/features/games/game-status.tsx`        | Faixa de estado no pé da capa, e os itens de estado do `GameMenu`                 |
 | `Avatar`, `Owners`                           | `src/features/family/owners.tsx`            | Pessoa da família; donos e cópias de um jogo                                      |
 | `CollectorNotice`                            | `src/features/account/collector-notice.tsx` | Aviso de que a tela precisa de uma versão do coletor (`src/lib/collector.ts`)     |
 | `VersionNotices`, `VersionFooter`            | `src/features/version/notices.tsx`          | Aviso de versão nova, embaixo à direita, e versões no rodapé                      |

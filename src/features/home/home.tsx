@@ -18,6 +18,7 @@ import { playUrl } from "@/lib/links";
 import { Continue } from "./continue";
 import { useDiscover } from "./discover";
 import { FamilyPicks } from "./family-picks";
+import { GameNews } from "./game-news";
 import { GoTo } from "./go-to";
 import { HALF_ITEMS, Halves } from "./halves";
 import { HistorySummary } from "./history-summary";
@@ -148,6 +149,7 @@ function Overview() {
         <StoreNews />
       </Halves>
       <FamilyPicks />
+      <GameNews />
 
       {/* Sem jogo zerado, o que retomar e o caminho da Biblioteca já estão no topo. */}
       {finished && (

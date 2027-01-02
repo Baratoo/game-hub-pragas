@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { GENRES } from "@/features/games/catalog";
 import { formatDate } from "@/features/history/format";
 import { Tags, TrailerVideo, useStoreDetails } from "@/features/home/showcase";
+import { GameMenu } from "@/features/games/game-menu";
+import { WishMark } from "@/features/wishes/wish-mark";
 import { cn } from "@/lib/utils";
 
 import { PriceTag } from "./price";
@@ -95,7 +97,10 @@ function Details({
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-3">
         <PriceTag game={game} now={now} large />
-        <SteamLink game={game} large className="max-sm:w-full" />
+        <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
+          <WishMark appId={game.appId} className="px-0 text-sm" />
+          <SteamLink game={game} large className="max-sm:w-full" />
+        </div>
       </div>
     </div>
   );
@@ -246,7 +251,9 @@ export function Highlights({
       data-half={half || undefined}
       className="group/highlights flex flex-col gap-4"
     >
-      <div
+      <GameMenu
+        game={current.game}
+        render={<div />}
         className={cn(
           "grid overflow-hidden",
           half
@@ -291,7 +298,7 @@ export function Highlights({
             />
           ))}
         </div>
-      </div>
+      </GameMenu>
       {banners.length > 1 && (
         <div
           role="group"
@@ -300,29 +307,35 @@ export function Highlights({
           className="-m-1 flex [scrollbar-width:none] justify-center-safe gap-2 overflow-x-auto p-1 sm:gap-3 xl:gap-4"
         >
           {banners.map(({ game }) => (
-            <button
+            <GameMenu
               key={game.appId}
-              type="button"
-              aria-label={game.name}
-              aria-pressed={game.appId === current.game.appId}
-              title={game.name}
-              onClick={({ currentTarget, nativeEvent }) => {
-                if ((nativeEvent as PointerEvent).pointerType === "mouse") pin();
-                lastChosen = game.appId;
-                setChosen(game.appId);
-                // Logo que a página abre, a primeira arte ainda não avisou que cobre o espaço.
-                setCovering((appId) => appId ?? current.game.appId);
-                currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
-              }}
-              onPointerEnter={() => warm(game.bannerUrl)}
-              onFocus={() => warm(game.bannerUrl)}
+              game={game}
+              button={null}
+              render={
+                <button
+                  type="button"
+                  aria-label={game.name}
+                  aria-pressed={game.appId === current.game.appId}
+                  title={game.name}
+                  onClick={({ currentTarget, nativeEvent }) => {
+                    if ((nativeEvent as PointerEvent).pointerType === "mouse") pin();
+                    lastChosen = game.appId;
+                    setChosen(game.appId);
+                    // Logo que a página abre, a primeira arte ainda não avisou que cobre o espaço.
+                    setCovering((appId) => appId ?? current.game.appId);
+                    currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  }}
+                  onPointerEnter={() => warm(game.bannerUrl)}
+                  onFocus={() => warm(game.bannerUrl)}
+                />
+              }
               className="group/thumb max-w-60 min-w-32 flex-1 rounded-md border-2 border-transparent p-0.5 transition-[border-color,scale] duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-shop-vivid motion-safe:active:scale-[0.97] 3xl:max-w-72"
             >
               <GameCover
                 src={game.imageUrl}
                 className="w-full opacity-50 transition-opacity duration-150 ease-out group-hover/thumb:opacity-100 group-aria-pressed/thumb:opacity-100"
               />
-            </button>
+            </GameMenu>
           ))}
         </div>
       )}

@@ -39,6 +39,10 @@ Em troca, não usamos Server Actions nem páginas montadas no servidor. Páginas
 | `owned_games`, `steam_sync`         | Jogos da conta Steam; última leitura e o resultado dela                |
 | `removed_games`                     | Jogos que a pessoa tirou da biblioteca (D-030)                         |
 | `player_progress`                   | Conquistas da pessoa e estatísticas, uma linha por jogo                |
+| `wishlists`                         | Lista de desejos pública de cada pessoa                                |
+| `user_wishes`, `wish_settings`      | Lista de desejos do site e as preferências de cada pessoa              |
+| `price_changes`, `wish_alerts`      | Preços que o site já viu, um por mudança; promoções avisadas           |
+| `wishlist_games`, `game_news`       | Preços dos desejados e anúncios dos jogos, iguais para todos (cache)   |
 | `game_details`, `store_labels`      | Dados públicos da loja e listas da aba Loja, iguais para todos (cache) |
 | `families`, `family_members`        | Família Steam e quem participa dela (D-031)                            |
 | `family_apps`, `family_playtime`    | Jogos da família com os donos; tempo de quem conectou                  |

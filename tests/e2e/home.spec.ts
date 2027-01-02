@@ -103,6 +103,24 @@ async function signedIn(page: Page) {
       },
     }),
   );
+  await page.route("**/api/news", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            appId: 11,
+            name: "Jogo fictício 1",
+            imageUrl: null,
+            title: "Um título de novidade muito comprido ".repeat(4),
+            url: "https://store.steampowered.com/news/1",
+            at: Math.floor(Date.now() / 1000) - 7_200,
+            patch: true,
+          },
+        ],
+        pending: 0,
+      },
+    }),
+  );
   await page.route("**/api/family/group", (route) =>
     route.fulfill({ json: { people: [], games: [] } }),
   );
@@ -175,6 +193,7 @@ test("o Início destaca o último jogo, mostra um pouco de cada aba e leva até 
     "Continuar jogando",
     "Novidades da Loja",
     "Na sua Família",
+    "Novidades dos seus jogos",
     "No seu Histórico",
   ]);
   for (const [region, link, href] of [
@@ -753,4 +772,23 @@ test("a página acompanha monitores maiores que o Full HD", async ({ page, isMob
     });
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   }
+});
+
+test("as novidades dos jogos abrem na Steam, e uma falha não derruba o Início", async ({
+  page,
+}) => {
+  await signedIn(page);
+  await page.goto("/");
+  const news = page.getByRole("region", { name: "Novidades dos seus jogos" });
+  await expect(news.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://store.steampowered.com/news/1",
+  );
+  await expect(news.getByText("Atualização, há 2 horas")).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  await page.route("**/api/news", (route) => route.fulfill({ status: 500, json: {} }));
+  await page.reload();
+  await expect(news.getByText("As novidades dos jogos não carregaram")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Continuar jogando" })).toBeVisible();
 });

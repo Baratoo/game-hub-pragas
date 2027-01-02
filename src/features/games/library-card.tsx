@@ -17,7 +17,8 @@ import {
   progressOf,
 } from "./catalog";
 import { ChoiceFailed, GameActions, useChoice } from "./game-card";
-import { StatusBand, StatusMenu } from "./game-status";
+import { GameMenu } from "./game-menu";
+import { StatusBand } from "./game-status";
 import { ProgressBar } from "./progress-bar";
 
 function timeText(game: Game) {
@@ -56,9 +57,12 @@ export function LibraryCard({
   const origin = copies && borrowed ? null : originText(game);
   // Sem cópia que a pessoa possa usar, não há o que jogar nem acompanhar.
   const canChoose = game.canChoose && !locked;
-  const className = "flex min-w-0 flex-col gap-2";
-  const content = (
-    <>
+  return (
+    <GameMenu
+      game={game}
+      status={canChoose ? { game, onChoose: (status) => choose({ status }) } : undefined}
+      className="flex min-w-0 flex-col gap-2"
+    >
       <div className="group/game relative flex flex-1 flex-col gap-2">
         <div className="relative">
           <GameCapsule game={game} priority={priority} className="w-full" />
@@ -111,13 +115,6 @@ export function LibraryCard({
         />
       )}
       {failed && <ChoiceFailed />}
-    </>
-  );
-  return canChoose ? (
-    <StatusMenu game={game} onChoose={(status) => choose({ status })} className={className}>
-      {content}
-    </StatusMenu>
-  ) : (
-    <li className={className}>{content}</li>
+    </GameMenu>
   );
 }

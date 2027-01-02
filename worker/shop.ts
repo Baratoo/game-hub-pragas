@@ -1,6 +1,14 @@
 import * as db from "./db/shop";
 import { HttpError, json, now } from "./http";
-import { fetchMostPlayed, fetchTopSellers, queryShop, type ShopGame, SORT } from "./steam";
+import {
+  fetchMostPlayed,
+  fetchShopGames,
+  fetchTopSellers,
+  queryShop,
+  searchByName,
+  type ShopGame,
+  SORT,
+} from "./steam";
 
 // Dados públicos da aba Loja, iguais para todos. Quem escolhe o que combina com a pessoa é o
 // navegador dela, com a biblioteca que ele já tem: nada pessoal passa por aqui.
@@ -9,6 +17,7 @@ const HOUR = 60 * 60;
 const NEW_FOR = 90 * 24 * HOUR;
 const PER_PIECE = 50;
 const SEARCH_COUNT = 50;
+const FOUND_COUNT = 24;
 
 const isGood = ({ reviews }: ShopGame) =>
   reviews !== null && reviews.positive >= 75 && reviews.count >= 200;
@@ -127,4 +136,28 @@ export async function searchShop(env: Env, params: URLSearchParams) {
     warn(error);
     throw new HttpError(502, "steam_unavailable");
   }
+}
+
+/** Pesquisa da Loja pelo nome. Só o texto digitado vai para a Steam. */
+export async function findGames(env: Env, params: URLSearchParams) {
+  const name = (params.get("q") ?? "").trim();
+  if (name.length < 2 || name.length > 60) throw new HttpError(400, "invalid_search");
+  try {
+    const url = `${env.STEAM_API_URL}IStoreQueryService/SearchSuggestions/v1/`;
+    return json({ games: await searchByName(url, name, FOUND_COUNT), checkedAt: now() });
+  } catch (error) {
+    warn(error);
+    throw new HttpError(502, "steam_unavailable");
+  }
+}
+
+/** Um jogo da loja, para a página de quem ainda não o tem. */
+export async function getShopGame(env: Env, appId: number) {
+  const found = await fetchShopGames(env.STEAM_STORE_URL, [appId]).catch((error: unknown) => {
+    warn(error);
+    throw new HttpError(502, "steam_unavailable");
+  });
+  const game = found.get(appId);
+  if (!game) throw new HttpError(404, "not_found");
+  return json(game);
 }

@@ -241,6 +241,12 @@ export function chooseForGroup(input: Input) {
     (game) => 2 * silliness(game) + deal(game),
   ).map(({ game }) => game);
   return {
+    /** Quantos há ao todo, e não só os que cabem na página. */
+    totals: {
+      common: common.length,
+      finished: group.games.filter(({ finished }) => finished.length > 0).length,
+      unplayed: unplayed.length,
+    },
     genres: commonGenres(people),
     common: common.slice(0, LIMITS.common),
     next: next.slice(0, LIMITS.next),
