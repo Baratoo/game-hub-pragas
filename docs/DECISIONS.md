@@ -293,6 +293,15 @@ Em `src/features/shop/taste.ts`, com testes em `tests/unit/taste.test.ts`:
 - **Leitura ao abrir a página**, um passo por pedido, em vez da tarefa periódica: ela já está cheia, e cada pedido tem 10 ms de processamento.
 - **Separado do "Quero jogar"**, que é uma escolha feita no site. Nada lido da Steam muda o estado de um jogo.
 
+## D-041: A entrada se renova com o uso
+
+01/01/2027 · Parte das melhorias pedidas por um dos responsáveis.
+
+- **Motivo:** a entrada vencia 30 dias depois do login, mesmo para quem usa o site todo dia.
+- **Regra:** abrir o site renova a entrada por mais 30 dias, no máximo uma vez por dia. Trinta dias sem uso, e ela vence como antes.
+- **Não muda:** o cookie tem as mesmas proteções, sair apaga a entrada na hora e tirar alguém da lista vale no pedido seguinte.
+- **Limite aceito:** um cookie copiado de um computador também se renova enquanto for usado. Sair naquele navegador o invalida.
+
 ## D-042: Lista de desejos própria, sem escrever na Steam
 
 01/01/2027 · Pedida por um dos responsáveis. Completa a D-040.

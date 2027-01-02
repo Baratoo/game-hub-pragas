@@ -48,9 +48,6 @@ const session = (id: number, appId: number, change = {}) => ({
   ...change,
 });
 async function signedIn(page: Page, items: unknown[] = []) {
-  await page.route("**/api/discover", (route) =>
-    route.fulfill({ json: { banners: [], notGames: [], recommended: [], popular: [] } }),
-  );
   await page.route("**/api/news", (route) => route.fulfill({ json: { items: [], pending: 0 } }));
   await page.route("**/api/family", (route) =>
     route.fulfill({ json: { family: null, games: [] } }),
@@ -67,6 +64,7 @@ async function signedIn(page: Page, items: unknown[] = []) {
         releasedAt: null,
         reviews: null,
         trailer: [],
+        bannerUrl: null,
       },
     }),
   );
@@ -117,7 +115,10 @@ async function mark(page: Page, option: string) {
 
 test("lista os jogos, busca, filtra e mantém a escolha ao voltar", async ({ page }) => {
   await signedIn(page, [session(0, 1), session(1, 4)]);
-  await reply(page, library);
+  // Um jogo que só tem sessão vem na lista do servidor, com o resumo dela.
+  const measured = { sessions: 1, seconds: 5400, lastPlayedAt: at };
+  const onlySession = game(4, { steamLocal: null, collector: measured });
+  await reply(page, { ...library, games: [...library.games, onlySession] });
   await page.goto("/coleta");
   await expect(page).toHaveURL(/\/biblioteca$/);
 
@@ -396,15 +397,17 @@ test("orienta quem não entrou, quem não tem dados e quem está sem conexão", 
   await expect(page.getByText("Nenhuma sessão ainda")).toBeVisible();
 });
 
-test("vai do início à biblioteca e ao histórico, sem erros", async ({ page, isMobile }) => {
+test("vai do início à biblioteca e ao histórico, sem erros", async ({ page }) => {
   const missing: string[] = [];
   page.on("response", (response) => response.status() >= 400 && missing.push(response.url()));
   await signedIn(page);
   await reply(page, { games: [game(1, { installed: [place] })], events: [] });
-  const open = async (name: string) => {
-    if (isMobile) await page.getByRole("button", { name: "Abrir o menu" }).click();
-    await page.getByRole("link", { name, exact: true }).click();
-  };
+  // No celular, as mesmas páginas ficam na barra de baixo, sem abrir o menu.
+  const open = (name: string) =>
+    page
+      .getByRole("navigation", { name: "Principal" })
+      .getByRole("link", { name, exact: true })
+      .click();
   await page.goto("/");
   await expect(page.getByText("Nenhuma sessão ainda")).toBeVisible();
   await open("Biblioteca");

@@ -11,6 +11,8 @@ import { ChoiceFailed, useChoice } from "./game-card";
 import { mayBeFinished, situationOf } from "./library";
 
 const MAX_QUESTIONS = 6;
+/** No toque, o botão pequeno seria difícil de acertar com o dedo. */
+const ANSWER = "pointer-coarse:h-11 pointer-coarse:px-4";
 
 /** As duas respostas viram estado do jogo: a pergunta não volta e dá para mudar depois. */
 function Answers({ game }: { game: Game }) {
@@ -21,6 +23,7 @@ function Answers({ game }: { game: Game }) {
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
+          className={ANSWER}
           aria-label={`Sim, zerei ${title}`}
           onClick={() => choose({ status: "finished" })}
         >
@@ -29,6 +32,7 @@ function Answers({ game }: { game: Game }) {
         <Button
           size="sm"
           variant="secondary"
+          className={ANSWER}
           aria-label={`Ainda não zerei ${title}`}
           onClick={() => choose({ status: "playing" })}
         >

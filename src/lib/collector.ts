@@ -36,6 +36,19 @@ export const outdated = (devices: Device[], latest: string, now = Date.now() / 1
 
 export const updatesItself = (device: Device) => isAtLeast(device.version, SELF_UPDATING);
 
+/** O coletor fala com o site pouco depois de cada jogo: um atraso menor que este é normal. */
+const SILENCE = 6 * 60 * 60;
+
+/**
+ * A Steam registrou um jogo depois do último contato de todos os coletores. Devolve a data desse
+ * contato, ou null quando está tudo bem. É só uma pista: o jogo pode ter sido em outro aparelho.
+ */
+export function silentSince(devices: Device[], lastPlayedAt: number, now = Date.now() / 1000) {
+  if (devices.length === 0) return null;
+  const contact = Math.max(...devices.map((device) => device.lastSeenAt ?? device.createdAt));
+  return lastPlayedAt > contact && now - contact > SILENCE ? contact : null;
+}
+
 /** Basta um computador em dia: é ele que envia o dado. */
 export function collectorState(devices: Device[], need: Need): "missing" | "old" | "ready" {
   if (devices.length === 0) return "missing";

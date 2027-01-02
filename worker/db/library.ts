@@ -232,8 +232,13 @@ export async function saveStats(
 }
 
 /** Situação da sincronização e quantos jogos ainda esperam a consulta das conquistas. */
-export async function readSync(db: D1Database, userId: number, retryBefore: number) {
-  const [state, pending] = await db.batch([
+export async function readSync(
+  db: D1Database,
+  userId: number,
+  retryBefore: number,
+  endingsBefore: number,
+) {
+  const [state, pending, endings] = await db.batch([
     db
       .prepare(
         `SELECT attempted_at AS attemptedAt, synced_at AS syncedAt, library_state AS library,
@@ -241,7 +246,12 @@ export async function readSync(db: D1Database, userId: number, retryBefore: numb
       )
       .bind(userId),
     db.prepare(`SELECT COUNT(*) AS games ${PENDING}`).bind(userId, retryBefore),
+    db
+      .prepare(`SELECT COUNT(*) AS games ${WITHOUT_ENDINGS} AND p.user_id = ?2`)
+      .bind(endingsBefore, userId),
   ]);
+  const count = (answer: D1Result | undefined) =>
+    (answer?.results[0] as { games: number } | undefined)?.games ?? 0;
   const row = state?.results[0] as
     | {
         attemptedAt: number;
@@ -255,26 +265,36 @@ export async function readSync(db: D1Database, userId: number, retryBefore: numb
     syncedAt: row?.syncedAt ?? null,
     library: row?.library ?? null,
     achievements: row?.achievements ?? null,
-    pendingAchievements: (pending?.results[0] as { games: number } | undefined)?.games ?? 0,
+    pendingAchievements: count(pending),
+    pendingEndings: count(endings),
   };
 }
 
 // ---- Fim da campanha
 
+/** ?1 é a data a partir da qual a resposta ainda vale. */
+const WITHOUT_ENDINGS = `
+  FROM player_progress p LEFT JOIN game_details d ON d.app_id = p.app_id
+  WHERE p.unlocked > 0 AND COALESCE(d.endings_checked_at, 0) < ?1`;
+
 /**
  * Jogos em que alguém tem conquistas e ainda não se sabe quais delas encerram a campanha, dos lidos
- * por último em diante. A lista muda pouco: volta a ser lida depois de alguns meses.
+ * por último em diante. A lista muda pouco: volta a ser lida depois de alguns meses. Com "userId", só
+ * os dessa pessoa.
  */
-export async function gamesWithoutEndings(db: D1Database, before: number, limit: number) {
+export async function gamesWithoutEndings(
+  db: D1Database,
+  before: number,
+  limit: number,
+  userId?: number,
+) {
   const { results } = await db
     .prepare(
-      `SELECT p.app_id AS appId FROM player_progress p
-       LEFT JOIN game_details d ON d.app_id = p.app_id
-       WHERE p.unlocked > 0 AND COALESCE(d.endings_checked_at, 0) < ?1
+      `SELECT p.app_id AS appId ${WITHOUT_ENDINGS} AND (?3 IS NULL OR p.user_id = ?3)
        GROUP BY p.app_id ORDER BY d.endings_checked_at IS NOT NULL, MAX(p.checked_at) DESC, p.app_id
        LIMIT ?2`,
     )
-    .bind(before, limit)
+    .bind(before, limit, userId ?? null)
     .all<{ appId: number }>();
   return results.map((row) => row.appId);
 }

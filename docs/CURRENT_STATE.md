@@ -4,6 +4,8 @@ Atualizado em 01/01/2027.
 
 ## Em que ponto estamos
 
+**Pronto, ainda não publicado** (GH-095, GH-096 e GH-099, D-041): Biblioteca e Início mais rápidos, aviso de coletor parado, volta ao mesmo lugar da Biblioteca, entrada que se renova com o uso, barra embaixo no celular, prévia da Loja no toque e telas de erro em português. Sem migration. Depois de publicar, medir `/api/sessions`, que passou a mandar 500 sessões por pedido.
+
 **Pronto, ainda não publicado** (GH-100 e GH-101, D-042): página Desejos, com lista própria, preços, menor preço visto e aviso automático de promoção. O jogo entra e sai pelo menu do botão direito, igual em todo o site. A página Família foi reorganizada em cinco blocos (GH-101). Exige as migrations `0014` e `0015`, nessa ordem, antes do site. Falta conferir com contas reais, com uma lista aberta na Steam e medir o processamento na Cloudflare.
 
 **Pronto, ainda não publicado** (GH-097 e GH-098, D-040): lista de desejos da família e novidades dos jogos no Início. Exige a migration `0014` antes do site. Falta conferir com contas reais. A D-040 espera a confirmação dos dois.

@@ -1,6 +1,5 @@
 import { gameTitle } from "@/components/game-link";
 import { isShared, type SharedGame } from "@/features/family/family";
-import type { PlaySession } from "@/lib/api";
 
 import { lastPlayedAt, type Situation, situationOf, statusOf, steamMinutes } from "./library";
 import type { GameStatus, LocalEvent, LocalGame } from "./types";
@@ -48,10 +47,9 @@ const EMPTY: Omit<Game, "appId" | "name" | "imageUrl"> = {
 const latest = (...times: (number | null | undefined)[]) =>
   Math.max(...times.map((time) => time ?? 0)) || null;
 
-/** Junta a biblioteca com os jogos da família e os que só aparecem em sessões ou instalações. */
+/** Junta a biblioteca com os jogos da família e os que só aparecem em instalações antigas. */
 export function buildCatalog(
   local: LocalGame[],
-  sessions: PlaySession[],
   events: LocalEvent[] = [],
   shared: SharedGame[] = [],
 ): Game[] {
@@ -61,8 +59,8 @@ export function buildCatalog(
     games.set(game.appId, {
       ...game,
       steamSeconds: minutes === null ? null : minutes * 60,
-      sessionSeconds: 0,
-      sessions: 0,
+      sessionSeconds: game.collector?.seconds ?? 0,
+      sessions: game.collector?.sessions ?? 0,
       lastPlayedAt: lastPlayedAt(game) || null,
       canChoose: true,
       shared: null,
@@ -99,24 +97,8 @@ export function buildCatalog(
       hidden: game.removed || (!isShared(game) && !game.mine),
     });
   }
-  const find = ({ appId, name, imageUrl }: PlaySession | LocalEvent) => {
-    const known = games.get(appId);
-    if (known) return known;
-    const game: Game = { ...EMPTY, appId, name, imageUrl };
-    games.set(appId, game);
-    return game;
-  };
-  events.forEach(find);
-  for (const session of sessions) {
-    const game = find(session);
-    game.sessionSeconds += session.endedAt - session.startedAt;
-    game.sessions += 1;
-    game.lastPlayedAt = latest(game.lastPlayedAt, session.endedAt);
-    // Sem resumo do servidor, o tempo do cartão vem das próprias sessões.
-    if (!game.canChoose) {
-      const { sessions: count, sessionSeconds: seconds } = game;
-      game.collector = { sessions: count, seconds, lastPlayedAt: game.lastPlayedAt! };
-    }
+  for (const { appId, name, imageUrl } of events) {
+    if (!games.has(appId)) games.set(appId, { ...EMPTY, appId, name, imageUrl });
   }
   return [...games.values()];
 }

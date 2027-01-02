@@ -29,7 +29,7 @@ function ContextMenuContent({
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Positioner
-        className="z-30 outline-none"
+        className="z-60 outline-none"
         collisionPadding={{ top: 72, right: 12, bottom: 12, left: 12 }}
       >
         <ContextMenuPrimitive.Popup

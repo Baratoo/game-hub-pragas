@@ -20,6 +20,7 @@ import { WishMark } from "@/features/wishes/wish-mark";
 import { cn } from "@/lib/utils";
 
 import { Showcase } from "./showcase";
+import { useTouchPreview } from "./touch-preview";
 
 /** Largura que faz caber um número inteiro de capas. No celular, a próxima aparece um pouco. */
 export const SHELF_ITEM = "w-(--shelf-item) shrink-0 snap-start";
@@ -183,46 +184,42 @@ export function StoreCard({
   /** Linhas embaixo do nome: avaliação, preço ou motivo. */
   children: ReactNode;
 }) {
+  const action = (
+    <a href={storeUrl(game.appId)} target="_blank" rel="noreferrer" className={buttonVariants()}>
+      Ver na Steam
+    </a>
+  );
+  const touch = useTouchPreview(game, action, children);
   return (
-    <GameMenu game={game} className={cn("group/game min-w-0", className)}>
-      <Showcase
-        game={game}
-        href={storeUrl(game.appId)}
-        external
-        action={
+    <>
+      <GameMenu game={game} className={cn("group/game min-w-0", className)}>
+        <Showcase game={game} href={storeUrl(game.appId)} external action={action}>
           <a
+            data-game-link
+            {...touch.link}
             href={storeUrl(game.appId)}
             target="_blank"
             rel="noreferrer"
-            className={buttonVariants()}
+            className="group flex flex-col gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
-            Ver na Steam
-          </a>
-        }
-      >
-        <a
-          data-game-link
-          href={storeUrl(game.appId)}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex flex-col gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <span className="relative">
-            <GameCover src={game.imageUrl} className="w-full" />
-            <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
-          </span>
-          <span className="flex flex-col text-sm">
-            <span
-              className="truncate text-base font-semibold group-hover:underline"
-              title={game.name}
-            >
-              {game.name}
+            <span className="relative">
+              <GameCover src={game.imageUrl} className="w-full" />
+              <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
             </span>
-            {children}
-            <span className="sr-only">Abre a loja da Steam em outra aba</span>
-          </span>
-        </a>
-      </Showcase>
-    </GameMenu>
+            <span className="flex flex-col text-sm">
+              <span
+                className="truncate text-base font-semibold group-hover:underline"
+                title={game.name}
+              >
+                {game.name}
+              </span>
+              {children}
+              <span className="sr-only">Abre a loja da Steam em outra aba</span>
+            </span>
+          </a>
+        </Showcase>
+      </GameMenu>
+      {touch.panel}
+    </>
   );
 }

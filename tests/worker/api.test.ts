@@ -54,6 +54,34 @@ describe("entrada com a Steam", () => {
     expect((await api.site(session, "/api/me")).status).toBe(401);
   });
 
+  it("renova a entrada de quem usa o site, no máximo uma vez por dia", async () => {
+    const { session } = await api.login(ANA);
+    const { DB } = (await api.worker.getEnv()) as { DB: D1Like };
+    const expiry = async () =>
+      (await DB.prepare("SELECT MAX(expires_at) AS at FROM web_sessions").all()).results[0] as {
+        at: number;
+      };
+    const day = 86_400;
+    // Recém-entrou: nada a renovar.
+    expect((await api.site(session, "/api/me")).headers.getSetCookie()).toEqual([]);
+
+    await DB.prepare(`UPDATE web_sessions SET expires_at = expires_at - ${2 * day}`).run();
+    const { at: before } = await expiry();
+    const renewed = (await api.site(session, "/api/me")).headers.getSetCookie();
+    expect(renewed).toHaveLength(1);
+    // O mesmo cookie, com mais 30 dias e as mesmas proteções.
+    expect(renewed[0]).toContain(`${session};`);
+    expect(renewed[0]).toMatch(/HttpOnly; Secure; SameSite=Lax; Max-Age=2592000/);
+    expect((await expiry()).at).toBeGreaterThanOrEqual(before + 2 * day - 5);
+    expect((await api.site(session, "/api/me")).headers.getSetCookie()).toEqual([]);
+
+    // Entrada vencida não volta a valer.
+    await DB.prepare("UPDATE web_sessions SET expires_at = 1").run();
+    const late = await api.site(session, "/api/me");
+    expect(late.status).toBe(401);
+    expect(late.headers.getSetCookie()).toEqual([]);
+  });
+
   it("recusa quem está fora da lista", async () => {
     const { response, session } = await api.login(INTRUSO);
     expect(response.headers.get("Location")).toBe("/?erro=not_allowed");
@@ -126,6 +154,18 @@ describe("proteção da API", () => {
     });
     expect(response.status).toBe(403);
     expect((await api.site(session, "/api/me")).status).toBe(200);
+  });
+
+  it("recebe a falha do navegador só de quem entrou, com os campos previstos", async () => {
+    const { session } = await api.login(ANA);
+    const good = { page: "/biblioteca", message: "x is not a function", stack: "" };
+    const send = async (from: string | undefined, body: unknown) =>
+      (await api.site(from, "/api/errors", "POST", body)).status;
+    expect(await send(session, good)).toBe(204);
+    expect(await send(undefined, good)).toBe(401);
+    expect(await send(session, { ...good, extra: 1 })).toBe(400);
+    expect(await send(session, { ...good, message: 1 })).toBe(400);
+    expect(await send(session, { ...good, stack: "x".repeat(20_000) })).toBe(413);
   });
 
   it("recusa rota e cursor inválidos", async () => {
@@ -250,25 +290,28 @@ describe("sincronização", () => {
   it("pagina sem repetir nem pular", async () => {
     const { session } = await api.login(BIA);
     const { token } = await pairedToken(session);
-    const many = Array.from({ length: 100 }, (_, i) =>
-      jogo({
-        appId: 30 + (i % 2),
-        startedAt: START + 100_000 + 200 * (i >> 1),
-        endedAt: START + 100_100 + 200 * (i >> 1),
-      }),
-    );
-    expect(
-      (await api.post("/api/sync/sessions", { steamId: BIA, sessions: many }, token)).status,
-    ).toBe(200);
+    // Mais que uma página, em envios do tamanho máximo.
+    for (let part = 0; part < 6; part += 1) {
+      const sessions = Array.from({ length: 100 }, (_, index) => {
+        const i = part * 100 + index;
+        const startedAt = START + 100_000 + 200 * (i >> 1);
+        return jogo({ appId: 30 + (i % 2), startedAt, endedAt: startedAt + 100 });
+      });
+      const sent = await api.post("/api/sync/sessions", { steamId: BIA, sessions }, token);
+      expect(sent.status).toBe(200);
+    }
 
     const seen: number[] = [];
+    let pages = 0;
     let next: string | null = null;
     do {
       const query: string = next ? `?before=${next}` : "";
       const page = await (await api.site(session, `/api/sessions${query}`)).json();
       seen.push(...page.items.map((item: { id: number }) => item.id));
       next = page.next;
+      pages += 1;
     } while (next);
+    expect(pages).toBe(2);
     expect(new Set(seen).size).toBe(seen.length);
     const me = await (await api.site(session, "/api/me")).json();
     expect(seen.length).toBe(me.summary.sessions);

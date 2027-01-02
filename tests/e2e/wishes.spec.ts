@@ -225,7 +225,8 @@ test("o menu fecha com Esc e ao clicar fora, cabe na tela e não muda o clique c
     "https://store.steampowered.com/app/30",
   );
   await expect(menu.getByText(/Definir preço/)).toHaveCount(0);
-  await page.mouse.click(3, height - 3);
+  // Na margem vazia: no pé da tela fica a barra do celular.
+  await page.mouse.click(3, height / 2);
   await expect(menu).toHaveCount(0);
   await expect(card.locator("[data-game-link]")).toHaveAttribute(
     "href",

@@ -5,7 +5,8 @@ import { fetchProfileName, loginUrl, verifyLogin } from "./steam";
 
 const SESSION_COOKIE = "__Host-ghp_session";
 const LOGIN_COOKIE = "__Host-ghp_login";
-const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const DAY = 24 * 60 * 60;
+const SESSION_SECONDS = 30 * DAY;
 const NEXT_PATH = /^\/conectar\?[\w=&%.-]{1,400}$/;
 
 /** Responsáveis: os SteamIDs do segredo. Entram sempre e liberam outras pessoas pelo site. */
@@ -69,13 +70,25 @@ export async function finishLogin(request: Request, url: URL, env: Env): Promise
   }
 }
 
-export async function requireUser(request: Request, env: Env): Promise<db.User> {
+export async function requireUser(request: Request, env: Env): Promise<db.WebUser> {
   const token = readCookie(request, SESSION_COOKIE);
   const user = token && (await db.findWebUser(env.DB, await sha256(token), now()));
   // Conferido a cada chamada: retirar alguém da lista vale na hora.
   if (!user || !(user.invited || isAdmin(env, user.steamId)))
     throw new HttpError(401, "login_required");
   return user;
+}
+
+/**
+ * Quem usa o site não precisa entrar de novo: a entrada volta a valer 30 dias, no máximo uma vez por
+ * dia. Sem uso, ela continua vencendo. Devolve o cookie a enviar, ou null quando ainda é cedo.
+ */
+export async function renewLogin(request: Request, env: Env, user: db.WebUser) {
+  const time = now();
+  const token = readCookie(request, SESSION_COOKIE);
+  if (!token || user.expiresAt > time + SESSION_SECONDS - DAY) return null;
+  const renewed = await db.extendWebSession(env.DB, await sha256(token), time + SESSION_SECONDS);
+  return renewed ? cookie(SESSION_COOKIE, token, SESSION_SECONDS) : null;
 }
 
 export async function logout(request: Request, env: Env): Promise<Response> {

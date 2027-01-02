@@ -19,6 +19,8 @@ type StoreDetails = {
   releasedAt: number | null;
   reviews: { positive: number; count: number } | null;
   trailer: { type: string; url: string }[];
+  /** Banner largo, para os jogos novos que não o têm no endereço antigo. */
+  bannerUrl: string | null;
 };
 
 // São dados públicos da loja: basta buscar uma vez por visita.

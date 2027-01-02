@@ -39,7 +39,6 @@ const me = {
 
 const empty = {
   "/api/local": () => Response.json({ games: [], events: [] }),
-  "/api/discover": () => Response.json({ banners: [], notGames: [], recommended: [], popular: [] }),
   "/api/family": () => Response.json({ family: null, games: [] }),
   "/api/wishlist": () => Response.json({ items: [], alerts: [], settings: {}, pending: 0 }),
   "/api/news": () => Response.json({ items: [], pending: 0 }),

@@ -83,7 +83,7 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 
 - **Sem caixa por padrão.** Título, espaço e linha fina separam. `card` só quando o conteúdo é uma peça única.
 - **Capa horizontal sempre inteira**, sem texto por cima, a não ser a faixa de estado. Até cerca de 500 px de largura, para não borrar.
-- **Menu sempre no topo**, na horizontal. O traço roxo marca a página atual. No celular, os itens ficam atrás de um botão.
+- **Menu sempre no topo**, na horizontal. O traço roxo marca a página atual. No celular, as seis páginas ficam em uma barra fixa embaixo, e o resto, atrás de um botão no topo. Menus, filtros e painéis abrem por cima da barra.
 - **Fileira sem barra de rolagem.** Cabe um número inteiro de capas, com setas nas margens e marcadores de página. Abaixo de 1024 px, as setas ficam ao lado dos marcadores.
 - **Estado do jogo** na Biblioteca e no Início: faixa opaca no pé da capa, com ícone. Roxo para finalizado, roxo claro para quero jogar, branco para em andamento, grafite para pausado e preto para abandonado. Sem estado, nada aparece. Muda pelo botão direito ou segurando o dedo, e a página do jogo sempre tem a lista visível.
 - **Imagem da Steam** só por `GameCover`, `GameCapsule` e `GameBanner`: eles trocam a que falha e reservam o espaço. Miniatura de até 146 px usa `small`.
@@ -102,8 +102,8 @@ Tela nova: crie a página em `src/app/(app)/`, use `Page` e `Section` e inclua o
 - **Texto diz o que é.** Sem slogan, frase decorativa ou explicação do óbvio.
 - **Movimento** só em resposta a uma ação, e desligado para quem prefere menos animação. Botão encolhe para 97% ao clicar (150 ms); painel entra em 250 ms e sai em 200 ms, sempre com `ease-out`. Nomeie as propriedades, nunca `transition-all`. Troca de página não é animada.
 - **Capa clicável** ganha contorno claro com o mouse: ponha `group/game` no bloco. Ela nunca aumenta na fileira, para não ser cortada.
-- **Prévia da Loja** (`ShopShelf`): a capa cresce para o lado, dentro da fileira, e ocupa duas vagas; as vizinhas à vista encolhem e continuam inteiras. A altura da fileira não muda.
-- **Vitrine** nas fileiras do Início, da Família e dos parecidos da Loja: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre.
+- **Prévia da Loja** (`ShopShelf`): a capa cresce para o lado, dentro da fileira, e ocupa duas vagas; as vizinhas à vista encolhem e continuam inteiras. A altura da fileira não muda. No toque, a prévia abre em um painel embaixo (`useTouchPreview`), com o menu do jogo e o botão da Steam.
+- **Vitrine** nas fileiras do Início, da Família e dos parecidos da Loja: com o mouse parado, a capa abre uma peça maior por cima, com trailer sem som, gêneros e sinopse. Tudo o que ela mostra é um extra: nenhuma função pode existir só ali, porque no toque ela não abre. Jogos da loja são a exceção: usam o painel de baixo.
 - **Largura:** `max-w-page` em toda página e no menu. Até o Full HD, 104rem; acima, cresce com a tela e mantém as margens. Telas grandes usam `3xl` (Quad HD), `4xl` (ultralarga) e `5xl` (4K): ganham mais capas por linha, não capas enormes. Texto corrido continua com até 70 letras por linha.
 - Confira em 390, 820, 1440, 1920 e 2560 px de largura, só com o teclado, e com nomes de jogo compridos.
 - Contraste mínimo: 4,5 em textos e 3 em barras e contornos.

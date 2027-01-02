@@ -46,6 +46,24 @@ it("finaliza com a conquista da campanha, e não com 100% de um punhado de conqu
   expect(await game(100, bia)).toMatchObject({ campaignEnd: null });
 });
 
+it("a própria página adianta os finais, sem esperar a tarefa do servidor", async () => {
+  api.steam.state.campaigns = [100];
+  api.steam.state.accounts[ANA] = {
+    games: games.slice(0, 2),
+    unlocked: { 100: { A: AT }, 101: { A: AT } },
+  };
+  await sync();
+  const ask = async (session = ana) =>
+    (await api.site(session, "/api/library/achievements", "POST")).json();
+  // Primeiro as conquistas; os finais, no pedido seguinte.
+  expect((await game(100))?.hasEnding).toBeNull();
+  expect(await ask(bia)).toMatchObject({ pendingEndings: 0 });
+  expect((await game(100))?.hasEnding).toBeNull();
+  expect(await ask()).toMatchObject({ pendingAchievements: 0, pendingEndings: 0 });
+  expect(await game(100)).toMatchObject({ campaignEnd: { at: AT, counts: true } });
+  expect(await game(101)).toMatchObject({ campaignEnd: null, hasEnding: false });
+});
+
 it("a escolha da pessoa vale mais, a não ser que ela tenha terminado depois", async () => {
   await start();
   await choose(100, "paused");

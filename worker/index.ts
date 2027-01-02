@@ -1,4 +1,4 @@
-import { finishLogin, isAdmin, logout, requireUser, startLogin } from "./auth";
+import { finishLogin, isAdmin, logout, renewLogin, requireUser, startLogin } from "./auth";
 import { approvePairing, finishPairing, syncSessions } from "./collector";
 import * as db from "./db/queries";
 import { getFamily, getFamilyGroup } from "./family";
@@ -15,6 +15,7 @@ import {
 } from "./library";
 import { getNews, readMoreNews } from "./news";
 import { handlePeople } from "./people";
+import { reportError } from "./reports";
 import { findGames, getShopGame, getShopList, searchShop } from "./shop";
 import {
   addWish,
@@ -28,7 +29,8 @@ import {
 } from "./user-wishes";
 import { getWishlist, readMoreWishes } from "./wishlist";
 
-const PAGE_SIZE = 50;
+/** Cada página é um pedido: com poucas sessões por vez, o histórico demorava a chegar inteiro. */
+const PAGE_SIZE = 500;
 /** Intervalo da tarefa periódica, como em wrangler.jsonc. */
 const PASS = 10 * 60 * 1000;
 
@@ -70,12 +72,16 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const user = await requireUser(request, env);
 
   if (key === "GET /api/me") {
-    const [summary, devices] = await Promise.all([
+    const [summary, devices, renewed] = await Promise.all([
       db.summarize(env.DB, user.id),
       db.listDevices(env.DB, user.id),
+      renewLogin(request, env, user),
     ]);
     const admin = isAdmin(env, user.steamId);
-    return json({ name: user.name, steamId: user.steamId, admin, summary, devices });
+    return json(
+      { name: user.name, steamId: user.steamId, admin, summary, devices },
+      { headers: renewed ? { "Set-Cookie": renewed } : undefined },
+    );
   }
   if (key === "GET /api/sessions") {
     const before = parseCursor(url.searchParams.get("before"));
@@ -103,6 +109,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (key === "GET /api/news") return getNews(env, user);
   if (key === "POST /api/news") return readMoreNews(env, user);
   if (key === "GET /api/discover") return getDiscover(env, user);
+  if (key === "POST /api/errors") return reportError(request);
   if (key === "POST /api/library/sync") return requestSync(env, user);
   if (key === "POST /api/library/achievements") return requestProgress(env, user);
   const page = /^GET \/api\/games\/([1-9]\d{0,9})(\/achievements)?$/.exec(key);

@@ -66,13 +66,11 @@ export function Continue({
   played,
   session,
   game,
-  banner,
   children,
 }: {
   played: Pick<PlaySession, "appId" | "imageUrl"> & { name: string | null };
   session: PlaySession | undefined;
   game: LocalGame | undefined;
-  banner: string | undefined;
   /** A fileira de baixo enquanto o jogo não foi zerado. */
   children: ReactNode;
 }) {
@@ -87,7 +85,7 @@ export function Continue({
         <GameBanner
           game={played}
           // O endereço conhecido não espera a loja; o dela cobre os jogos novos.
-          sources={[heroImage(played.appId), banner]}
+          sources={[heroImage(played.appId), details?.bannerUrl]}
           className="aspect-460/215 w-full sm:aspect-5/2"
         />
         {game && <StatusBand game={game} className="rounded-none" />}

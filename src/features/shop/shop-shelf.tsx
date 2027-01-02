@@ -13,6 +13,7 @@ import { GameCover } from "@/components/game-cover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { measure, Shelf, SHELF_ITEM } from "@/features/home/shelf";
 import { Tags, Trailer, useStoreDetails } from "@/features/home/showcase";
+import { useTouchPreview } from "@/features/home/touch-preview";
 import { storeUrl } from "@/lib/links";
 import { GameMenu } from "@/features/games/game-menu";
 import { WishMark } from "@/features/wishes/wish-mark";
@@ -171,93 +172,108 @@ function Card({
   onLeave: () => void;
 }) {
   const { game, price, note, rank } = item;
+  const touch = useTouchPreview(
+    game,
+    <SteamLink large game={game} />,
+    <>
+      {price}
+      {note}
+    </>,
+  );
   // A prévia fica até sumir de vez, com a largura que tinha: o texto não se rearruma no caminho.
   const [kept, setKept] = useState<number | null>(null);
   if (open && width !== undefined && kept !== width) setKept(width);
   return (
-    <GameMenu
-      game={game}
-      render={
-        <li
-          style={{ width }}
-          onPointerEnter={(event) => event.pointerType === "mouse" && onPoint(event.currentTarget)}
-          onPointerLeave={onLeave}
-          // Com o menu aberto, a prévia não abre por trás dele.
-          onContextMenu={onLeave}
-          onFocus={(event) =>
-            event.target.matches(":focus-visible") && onPoint(event.currentTarget)
-          }
-        />
-      }
-      // A margem acompanha a capa vizinha, que encolhe para baixo (em margem, 100% é a largura).
-      button="absolute top-0 left-2 z-10 mt-[max(0.5rem,calc((var(--shelf-item)-100%)*215/460+0.5rem))]"
-      className={cn(
-        SHELF_ITEM,
-        // Aberta, ela já se destaca: o contorno da capa ficaria preso em volta do trailer.
-        !open && "group/game",
-        "relative rounded-sm outline-ring transition-[width] duration-250 ease-out has-[[data-game-link]:focus-visible]:outline-3",
-      )}
-    >
-      <a
-        data-game-link
-        href={storeUrl(game.appId)}
-        target="_blank"
-        rel="noreferrer"
-        // Na capa aberta, este conteúdo fica por baixo da prévia e não cresce com ela.
-        className="group flex max-w-(--shelf-item) flex-col gap-2 rounded-sm outline-none"
+    <>
+      <GameMenu
+        game={game}
+        render={
+          <li
+            style={{ width }}
+            onPointerEnter={(event) =>
+              event.pointerType === "mouse" && onPoint(event.currentTarget)
+            }
+            onPointerLeave={onLeave}
+            // Com o menu aberto, a prévia não abre por trás dele.
+            onContextMenu={onLeave}
+            onFocus={(event) => {
+              if (!touch.isTouch() && event.target.matches(":focus-visible"))
+                onPoint(event.currentTarget);
+            }}
+          />
+        }
+        // A margem acompanha a capa vizinha, que encolhe para baixo (em margem, 100% é a largura).
+        button="absolute top-0 left-2 z-10 mt-[max(0.5rem,calc((var(--shelf-item)-100%)*215/460+0.5rem))]"
+        className={cn(
+          SHELF_ITEM,
+          // Aberta, ela já se destaca: o contorno da capa ficaria preso em volta do trailer.
+          !open && "group/game",
+          "relative rounded-sm outline-ring transition-[width] duration-250 ease-out has-[[data-game-link]:focus-visible]:outline-3",
+        )}
       >
-        {/* O espaço não encolhe com a capa: nome e preço das vizinhas ficam parados. */}
-        <span className="flex h-[calc(var(--shelf-item)*215/460)] items-end">
-          <span className="relative w-full">
-            <GameCover src={game.imageUrl} className="w-full" />
-            <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
-          </span>
-        </span>
-        <span className="flex min-w-0 gap-3 text-sm">
-          {rank !== undefined && (
-            <span className="text-4xl leading-none type-title text-muted-foreground tabular-nums">
-              {rank}
-              <span className="sr-only">º lugar: </span>
-            </span>
-          )}
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span
-              className="truncate text-base font-semibold group-hover:underline"
-              title={game.name}
-            >
-              {game.name}
-            </span>
-            {price}
-            {note}
-            <span className="sr-only">Abre a loja da Steam em outra aba</span>
-          </span>
-        </span>
-      </a>
-      {kept !== null && (
-        <div
-          data-slot="shop-preview"
-          inert={!open}
-          onTransitionEnd={(event) => {
-            if (!open && event.target === event.currentTarget) setKept(null);
-          }}
-          className={cn(
-            "absolute inset-0 overflow-hidden rounded-lg bg-popover text-popover-foreground transition-opacity duration-150 ease-out",
-            !open && "opacity-0",
-          )}
+        <a
+          data-game-link
+          href={storeUrl(game.appId)}
+          target="_blank"
+          rel="noreferrer"
+          {...touch.link}
+          // Na capa aberta, este conteúdo fica por baixo da prévia e não cresce com ela.
+          className="group flex max-w-(--shelf-item) flex-col gap-2 rounded-sm outline-none"
         >
-          <div className="h-full" style={{ width: kept }}>
-            <Preview {...item} />
+          {/* O espaço não encolhe com a capa: nome e preço das vizinhas ficam parados. */}
+          <span className="flex h-[calc(var(--shelf-item)*215/460)] items-end">
+            <span className="relative w-full">
+              <GameCover src={game.imageUrl} className="w-full" />
+              <WishMark appId={game.appId} className="absolute bottom-2 left-2" />
+            </span>
+          </span>
+          <span className="flex min-w-0 gap-3 text-sm">
+            {rank !== undefined && (
+              <span className="text-4xl leading-none type-title text-muted-foreground tabular-nums">
+                {rank}
+                <span className="sr-only">º lugar: </span>
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span
+                className="truncate text-base font-semibold group-hover:underline"
+                title={game.name}
+              >
+                {game.name}
+              </span>
+              {price}
+              {note}
+              <span className="sr-only">Abre a loja da Steam em outra aba</span>
+            </span>
+          </span>
+        </a>
+        {kept !== null && (
+          <div
+            data-slot="shop-preview"
+            inert={!open}
+            onTransitionEnd={(event) => {
+              if (!open && event.target === event.currentTarget) setKept(null);
+            }}
+            className={cn(
+              "absolute inset-0 overflow-hidden rounded-lg bg-popover text-popover-foreground transition-opacity duration-150 ease-out",
+              !open && "opacity-0",
+            )}
+          >
+            <div className="h-full" style={{ width: kept }}>
+              <Preview {...item} />
+            </div>
           </div>
-        </div>
-      )}
-    </GameMenu>
+        )}
+      </GameMenu>
+      {touch.panel}
+    </>
   );
 }
 
 /**
  * Fileira da Loja. Com o mouse parado ou o foco do teclado, a capa cresce para o lado, com trailer e
  * detalhes, e as vizinhas cedem espaço: nada fica coberto e a altura não muda. A altura mínima é a
- * que a prévia precisa. No toque, a capa é só um link, como no Início.
+ * que a prévia precisa. No toque, a prévia abre em um painel embaixo.
  */
 export function ShopShelf({
   label,

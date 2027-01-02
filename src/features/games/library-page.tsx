@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 
 import { GameCover } from "@/components/game-cover";
 import { GameLink } from "@/components/game-link";
@@ -28,6 +28,7 @@ import { FinishedQuestions } from "./finished-question";
 import { LibraryCard } from "./library-card";
 import { LibraryFamily } from "./library-family";
 import { LibraryFilters } from "./library-filters";
+import { limitFor, rememberPlace, takeScroll } from "./library-place";
 import { SteamSync } from "./steam-sync";
 import type { LocalEvent, SyncStatus } from "./types";
 import { useCatalog } from "./use-catalog";
@@ -84,7 +85,12 @@ function Summary({ games, sync }: { games: Game[]; sync: SyncStatus }) {
 function GameGrid({ games, waiting }: { games: Game[]; waiting: boolean }) {
   const params = useSearchParams();
   const [view, setView] = useState<View>(() => readView(new URLSearchParams(params)));
-  const [limit, setLimit] = useState(GAMES_PER_STEP);
+  const [limit, setLimit] = useState(() => limitFor(new URLSearchParams(params)) ?? GAMES_PER_STEP);
+  useLayoutEffect(() => {
+    const scroll = takeScroll();
+    // Na hora: a rolagem suave mostraria a lista inteira passando.
+    if (scroll !== null) window.scrollTo({ top: scroll, behavior: "instant" });
+  }, []);
   const { data } = useFamily();
   const owner = data?.family?.members.find(({ steamId }) => steamId === view.owner);
   // Quem saiu da família não pode deixar a lista vazia sem explicação.
@@ -142,7 +148,12 @@ function GameGrid({ games, waiting }: { games: Game[]; waiting: boolean }) {
                 Segure o dedo em um jogo para marcar o estado dele.
               </span>
             </p>
-            <ul aria-label="Jogos" className={GRID}>
+            <ul
+              aria-label="Jogos"
+              className={GRID}
+              // Vale para o toque, o mouse e o teclado, sem um evento em cada capa.
+              onClickCapture={() => rememberPlace(limit)}
+            >
               {found.slice(0, limit).map((game, index) => (
                 <LibraryCard
                   key={game.appId}
